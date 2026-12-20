@@ -8,6 +8,9 @@ function encodeCursor(createdAt, id) {
 }
 
 function ownerSummary(owner) {
+  if (!owner) {
+    return { _id: null, name: 'Former member', department: '', year: null };
+  }
   return {
     _id: owner._id,
     name: owner.name,
@@ -67,12 +70,18 @@ async function lostFoundFeed(input) {
 async function lostFoundById(id, user) {
   const post = await LostFoundPost.findById(id).populate('owner', 'name department year').lean();
   if (!post) throw new AppError(404, 'Lost & Found post not found', { code: 'LOST_FOUND_NOT_FOUND' });
-  const ownerId = String(post.owner._id);
+  const ownerId = post.owner ? String(post.owner._id) : null;
   if (post.status === 'REMOVED') throw new AppError(404, 'Lost & Found post not found', { code: 'LOST_FOUND_NOT_FOUND' });
   if (post.status === 'DONE' && ownerId !== String(user._id) && user.role !== 'ADMIN') {
     throw new AppError(404, 'Lost & Found post not found', { code: 'LOST_FOUND_NOT_FOUND' });
   }
-  return { post: { ...post, owner: ownerSummary(post.owner) } };
+  return {
+    post: {
+      ...post,
+      ...(post.owner ? {} : { contact: undefined }),
+      owner: ownerSummary(post.owner),
+    },
+  };
 }
 
 async function lostFoundMine(user, input) {
@@ -139,12 +148,12 @@ async function teamMine(user, input) {
 async function teamById(id, user) {
   const team = await TeamPost.findById(id).populate('owner', 'name department year email').lean();
   if (!team || team.status === 'REMOVED') throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
-  const isOwner = String(team.owner._id) === String(user._id);
+  const isOwner = Boolean(team.owner && String(team.owner._id) === String(user._id));
   const myRequest = await TeamRequest.findOne({ team: team._id, applicant: user._id }).lean();
   if (team.status === 'DONE' && !isOwner && myRequest?.status !== 'ACCEPTED' && user.role !== 'ADMIN') {
     throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
   }
-  const includeOwnerContact = myRequest?.status === 'ACCEPTED';
+  const includeOwnerContact = Boolean(team.owner && myRequest?.status === 'ACCEPTED' && team.owner.email);
   return {
     team: {
       ...team,
@@ -172,7 +181,7 @@ async function teamApply(user, teamId, input) {
 async function teamRequests(user, teamId) {
   const team = await TeamPost.findById(teamId).lean();
   if (!team) throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
-  if (String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can view requests', { code: 'NOT_TEAM_OWNER' });
+  if (!team.owner || String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can view requests', { code: 'NOT_TEAM_OWNER' });
   const rows = await TeamRequest.find({ team: teamId }).populate('applicant', 'name department year').sort({ createdAt: -1 }).lean();
   return { requests: rows.map((request) => ({ ...request, applicant: ownerSummary(request.applicant) })) };
 }
@@ -180,7 +189,7 @@ async function teamRequests(user, teamId) {
 async function teamRequestDecision(user, teamId, requestId, input) {
   const team = await TeamPost.findById(teamId).lean();
   if (!team) throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
-  if (String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can decide requests', { code: 'NOT_TEAM_OWNER' });
+  if (!team.owner || String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can decide requests', { code: 'NOT_TEAM_OWNER' });
   if (team.status !== 'ACTIVE') throw new AppError(409, 'Team is not active', { code: 'TEAM_NOT_ACTIVE' });
   const request = await TeamRequest.findOneAndUpdate(
     { _id: requestId, team: teamId, status: 'PENDING' },
@@ -194,7 +203,7 @@ async function teamRequestDecision(user, teamId, requestId, input) {
 async function teamDone(user, teamId) {
   const team = await TeamPost.findById(teamId).lean();
   if (!team || team.status === 'REMOVED') throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
-  if (String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can mark this done', { code: 'NOT_TEAM_OWNER' });
+  if (!team.owner || String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can mark this done', { code: 'NOT_TEAM_OWNER' });
   const updated = await TeamPost.findOneAndUpdate(
     { _id: teamId, owner: user._id, status: 'ACTIVE' },
     { $set: { status: 'DONE', doneAt: new Date() } },
@@ -212,7 +221,10 @@ async function teamMyRequests(user, input) {
   const hasMore = rows.length > input.limit;
   const page = hasMore ? rows.slice(0, input.limit) : rows;
   const last = page[page.length - 1];
-  return { items: page, nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null };
+  return {
+    items: page.filter((row) => row.team),
+    nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
+  };
 }
 
 module.exports = {
