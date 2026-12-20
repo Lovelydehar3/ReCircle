@@ -10,10 +10,10 @@ const CONTACT_ICONS = {
 };
 
 const PRICE_TONES = {
-  free: 'text-sell',
-  price: 'text-ink',
-  budget: 'text-accent-300',
-  open: 'text-accent-300',
+  free: 'text-emerald-600',
+  price: 'text-neutral-950',
+  budget: 'text-[#7c3aed]',
+  open: 'text-[#7c3aed]',
 };
 
 // Instagram-style card: owner row, big image area, then the details.
@@ -30,26 +30,26 @@ export default function PostCard({ post }) {
       <Link
         to={`/post/${post._id}`}
         state={{ from: `${location.pathname}${location.search}` }}
-        className="group block overflow-hidden rounded-3xl border border-line bg-surface shadow-lg shadow-black/20 transition-colors duration-200 hover:border-white/25 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
+        className="group block overflow-hidden rounded-3xl border border-neutral-200 bg-white text-neutral-950 shadow-2xl shadow-black/40 transition-colors duration-200 hover:border-[#8430f5]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
       >
         <div className="flex items-center justify-between gap-3 px-4 py-3 sm:px-5">
           <div className="flex min-w-0 items-center gap-3">
             <span
               aria-hidden="true"
-              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent-500/30 bg-accent-600/20 text-xs font-bold text-accent-300"
+              className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold text-[#7c3aed]"
             >
               {getInitials(owner.name)}
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-sm font-semibold text-ink">{owner.name}</p>
-              <p className="mt-0.5 truncate text-xs text-ink-dim">
+              <p className="truncate text-sm font-semibold text-neutral-950">{owner.name}</p>
+              <p className="mt-0.5 truncate text-xs text-neutral-600">
                 {[owner.department, owner.year ? `Year ${owner.year}` : null]
                   .filter(Boolean)
                   .join(', ')}
               </p>
             </div>
           </div>
-          <time dateTime={post.createdAt} className="shrink-0 text-xs text-ink-dim">
+          <time dateTime={post.createdAt} className="shrink-0 text-xs text-neutral-500">
             {relativeTime(post.createdAt)}
           </time>
         </div>
@@ -61,7 +61,7 @@ export default function PostCard({ post }) {
           />
           <span
             className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur ${
-              isRequest ? 'bg-black/60 text-white' : 'bg-accent-600 text-white'
+              isRequest ? 'bg-black/60 text-white' : 'bg-[#8430f5] text-white'
             }`}
           >
             {isRequest ? (
@@ -75,7 +75,7 @@ export default function PostCard({ post }) {
 
         <div className="space-y-3 px-4 pb-5 pt-4 sm:px-5">
           <div className="flex items-start justify-between gap-4">
-            <h3 className="min-w-0 break-words text-lg font-bold leading-snug text-ink">
+            <h3 className="min-w-0 break-words text-lg font-bold leading-snug text-neutral-950">
               {post.title}
             </h3>
             <p
@@ -86,7 +86,7 @@ export default function PostCard({ post }) {
           </div>
 
           {post.description ? (
-            <p className="line-clamp-2 break-words text-sm leading-relaxed text-ink-dim">
+            <p className="line-clamp-2 break-words text-sm leading-relaxed text-neutral-600">
               {post.description}
             </p>
           ) : null}
@@ -97,7 +97,7 @@ export default function PostCard({ post }) {
                 {meta.map((item) => (
                   <li
                     key={item}
-                    className="rounded-full border border-line px-2.5 py-1 text-xs text-ink-dim"
+                    className="rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-xs text-neutral-700"
                   >
                     {item}
                   </li>
@@ -120,7 +120,7 @@ export default function PostCard({ post }) {
                     <li
                       key={method}
                       title={label}
-                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-accent-600/15 text-accent-400"
+                      className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#8430f5]/10 text-[#7c3aed]"
                     >
                       <Icon size={16} aria-hidden="true" />
                     </li>

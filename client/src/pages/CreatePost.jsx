@@ -6,11 +6,11 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { ChevronDown, CircleAlert, HandHeart, LoaderCircle, Tag } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import {
-  errorClass,
-  fieldClass,
-  labelClass,
-  primaryButtonClass,
-  textareaClass,
+  authErrorClass,
+  authFieldClass,
+  authLabelClass,
+  authPrimaryButtonClass,
+  authTextareaClass,
 } from '../components/auth/formStyles';
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
@@ -39,18 +39,20 @@ const FORM_FIELDS = new Set([
   'contact',
 ]);
 
-const helperClass = 'mt-1.5 text-xs leading-relaxed text-ink-dim';
+const helperClass = 'mt-1.5 text-xs leading-relaxed text-neutral-600';
 
 function Field({ id, label, hint, error, helper, children }) {
   return (
     <div>
-      <label htmlFor={id} className={labelClass}>
+      <label htmlFor={id} className={authLabelClass}>
         {label}
-        {hint ? <span className="ml-1.5 font-medium normal-case tracking-normal">{hint}</span> : null}
+        {hint ? (
+          <span className="ml-1.5 font-normal text-neutral-500">{hint}</span>
+        ) : null}
       </label>
       <div className="mt-1.5">{children}</div>
       {error ? (
-        <p id={`${id}-error`} role="alert" className={errorClass}>
+        <p id={`${id}-error`} role="alert" className={authErrorClass}>
           {error}
         </p>
       ) : helper ? (
@@ -146,12 +148,12 @@ export default function CreatePost() {
           if (formError) setFormError('');
         }}
         noValidate
-        className="mt-6 space-y-6 rounded-[2rem] border border-line bg-surface p-5 sm:p-8"
+        className="mt-6 space-y-6 rounded-3xl bg-white p-5 text-neutral-950 shadow-2xl shadow-black/60 [color-scheme:light] sm:p-8"
       >
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-sm font-medium text-danger"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>
@@ -159,8 +161,8 @@ export default function CreatePost() {
         ) : null}
 
         <fieldset>
-          <legend className={labelClass}>I want to</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-full border border-line bg-field p-1">
+          <legend className={authLabelClass}>I want to</legend>
+          <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
             {[
               { value: 'SELL', label: 'Sell or donate', icon: Tag },
               { value: 'REQUEST', label: 'Request', icon: HandHeart },
@@ -172,7 +174,7 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('type')}
                 />
-                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-ink-dim transition-colors duration-150 hover:text-ink peer-checked:bg-accent-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-neutral-600 transition-colors duration-150 hover:text-neutral-950 peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   <option.icon size={16} aria-hidden="true" />
                   {option.label}
                 </span>
@@ -195,7 +197,7 @@ export default function CreatePost() {
             placeholder={isSell ? 'Redmi Note 10' : 'Laptop charger, 65W Type-C'}
             aria-invalid={invalid('title')}
             aria-describedby={describedBy(id('title'), errors.title, true)}
-            className={fieldClass(Boolean(errors.title))}
+            className={authFieldClass(Boolean(errors.title))}
             {...register('title')}
           />
         </Field>
@@ -206,7 +208,7 @@ export default function CreatePost() {
               id={id('category')}
               aria-invalid={invalid('category')}
               aria-describedby={describedBy(id('category'), errors.category, false)}
-              className={`${fieldClass(Boolean(errors.category))} appearance-none pr-11`}
+              className={`${authFieldClass(Boolean(errors.category))} appearance-none pr-11`}
               {...register('category')}
             >
               <option value="">Select a category</option>
@@ -219,7 +221,7 @@ export default function CreatePost() {
             <ChevronDown
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-dim"
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
             />
           </div>
         </Field>
@@ -234,7 +236,7 @@ export default function CreatePost() {
               placeholder="Xiaomi"
               aria-invalid={invalid('brand')}
               aria-describedby={describedBy(id('brand'), errors.brand, false)}
-              className={fieldClass(Boolean(errors.brand))}
+              className={authFieldClass(Boolean(errors.brand))}
               {...register('brand')}
             />
           </Field>
@@ -247,7 +249,7 @@ export default function CreatePost() {
               placeholder="Note 10"
               aria-invalid={invalid('model')}
               aria-describedby={describedBy(id('model'), errors.model, false)}
-              className={fieldClass(Boolean(errors.model))}
+              className={authFieldClass(Boolean(errors.model))}
               {...register('model')}
             />
           </Field>
@@ -269,7 +271,7 @@ export default function CreatePost() {
               placeholder={isSell ? '2' : '3'}
               aria-invalid={invalid('ageYears')}
               aria-describedby={describedBy(id('ageYears'), errors.ageYears, isSell)}
-              className={fieldClass(Boolean(errors.ageYears))}
+              className={authFieldClass(Boolean(errors.ageYears))}
               {...register('ageYears')}
             />
           </Field>
@@ -288,17 +290,17 @@ export default function CreatePost() {
               placeholder="0"
               aria-invalid={invalid('price')}
               aria-describedby={describedBy(id('price'), errors.price, true)}
-              className={fieldClass(Boolean(errors.price))}
+              className={authFieldClass(Boolean(errors.price))}
               {...register('price')}
             />
           </Field>
         </div>
 
         <fieldset aria-describedby={errors.condition ? id('condition-error') : undefined}>
-          <legend className={labelClass}>
+          <legend className={authLabelClass}>
             Condition
             {isSell ? null : (
-              <span className="ml-1.5 font-medium normal-case tracking-normal">(optional)</span>
+              <span className="ml-1.5 font-normal text-neutral-500">(optional)</span>
             )}
           </legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -311,14 +313,14 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('condition')}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-line bg-field text-sm font-semibold text-ink-dim transition-colors duration-150 hover:border-white/25 hover:text-ink peer-checked:border-accent-500 peer-checked:bg-accent-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-800 transition-colors duration-150 hover:border-neutral-400 hover:text-neutral-950 peer-checked:border-[#8430f5] peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   {option.label}
                 </span>
               </label>
             ))}
           </div>
           {errors.condition ? (
-            <p id={id('condition-error')} role="alert" className={errorClass}>
+            <p id={id('condition-error')} role="alert" className={authErrorClass}>
               {errors.condition.message}
             </p>
           ) : null}
@@ -332,20 +334,22 @@ export default function CreatePost() {
             placeholder="Working condition, what is included, any scratches or faults."
             aria-invalid={invalid('description')}
             aria-describedby={describedBy(id('description'), errors.description, false)}
-            className={textareaClass(Boolean(errors.description))}
+            className={authTextareaClass(Boolean(errors.description))}
             {...register('description')}
           />
-          <p className="mt-1.5 text-right text-xs text-ink-dim" aria-hidden="true">
+          <p className="mt-1.5 text-right text-xs text-neutral-500" aria-hidden="true">
             {descriptionLength}/1000
           </p>
         </Field>
 
         <fieldset
           aria-describedby={`${id('contact-help')}${errors.contact ? ` ${id('contact-error')}` : ''}`}
-          className="space-y-4 rounded-2xl border border-line p-4 sm:p-5"
+          className="space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:p-5"
         >
-          <legend className={`${labelClass} px-2`}>How should people reach you?</legend>
-          <p id={id('contact-help')} className="text-sm leading-relaxed text-ink-dim">
+          <legend className={`${authLabelClass} rounded-md bg-white px-2`}>
+            How should people reach you?
+          </legend>
+          <p id={id('contact-help')} className="text-sm leading-relaxed text-neutral-600">
             Add at least one. Only logged-in students can see these details.
           </p>
 
@@ -359,7 +363,7 @@ export default function CreatePost() {
               placeholder="@yourhandle"
               aria-invalid={invalid('instagram')}
               aria-describedby={describedBy(id('instagram'), errors.instagram, false)}
-              className={fieldClass(Boolean(errors.instagram))}
+              className={authFieldClass(Boolean(errors.instagram))}
               {...register('instagram')}
             />
           </Field>
@@ -372,7 +376,7 @@ export default function CreatePost() {
               placeholder="you@example.com"
               aria-invalid={invalid('email')}
               aria-describedby={describedBy(id('email'), errors.email, false)}
-              className={fieldClass(Boolean(errors.email))}
+              className={authFieldClass(Boolean(errors.email))}
               {...register('email')}
             />
           </Field>
@@ -386,20 +390,20 @@ export default function CreatePost() {
               placeholder="9876543210"
               aria-invalid={invalid('phone')}
               aria-describedby={describedBy(id('phone'), errors.phone, false)}
-              className={fieldClass(Boolean(errors.phone))}
+              className={authFieldClass(Boolean(errors.phone))}
               {...register('phone')}
             />
           </Field>
 
           {errors.contact ? (
-            <p id={id('contact-error')} role="alert" className={`${errorClass} flex items-center gap-2`}>
+            <p id={id('contact-error')} role="alert" className={`${authErrorClass} flex items-center gap-2`}>
               <CircleAlert size={16} aria-hidden="true" className="shrink-0" />
               {errors.contact.message}
             </p>
           ) : null}
         </fieldset>
 
-        <button type="submit" className={primaryButtonClass} disabled={busy} aria-busy={busy}>
+        <button type="submit" className={authPrimaryButtonClass} disabled={busy} aria-busy={busy}>
           {busy ? (
             <>
               <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />

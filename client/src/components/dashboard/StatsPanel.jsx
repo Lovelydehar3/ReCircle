@@ -26,9 +26,9 @@ function StatsSkeleton() {
   return (
     <div aria-hidden="true" className="grid grid-cols-2 gap-3 md:grid-cols-3">
       {Array.from({ length: 6 }, (_value, index) => (
-        <div key={index} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-          <div className="skeleton h-3 w-2/3 rounded-md motion-safe:animate-shimmer" />
-          <div className="skeleton mt-3 h-8 w-1/2 rounded-lg motion-safe:animate-shimmer" />
+        <div key={index} className="rounded-2xl bg-white p-4 shadow-lg shadow-black/30 sm:p-5">
+          <div className="h-3 w-2/3 animate-pulse rounded-md bg-neutral-200" />
+          <div className="mt-3 h-8 w-1/2 animate-pulse rounded-lg bg-neutral-200" />
         </div>
       ))}
     </div>
@@ -93,11 +93,14 @@ export default function StatsPanel() {
         <>
           <dl className="grid grid-cols-2 gap-3 md:grid-cols-3">
             {tiles.map((tile) => (
-              <div key={tile.label} className="rounded-2xl border border-line bg-surface p-4 sm:p-5">
-                <dt className="text-[11px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-ink-dim">
+              <div
+                key={tile.label}
+                className="rounded-2xl bg-white p-4 text-neutral-950 shadow-lg shadow-black/30 sm:p-5"
+              >
+                <dt className="text-[11px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-neutral-500">
                   {tile.label}
                 </dt>
-                <dd className="mt-2 break-words text-2xl font-extrabold tracking-tight text-accent-400 sm:text-3xl">
+                <dd className="mt-2 break-words text-2xl font-extrabold tracking-tight text-[#7c3aed] sm:text-3xl">
                   {tile.value}
                 </dd>
               </div>

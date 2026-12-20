@@ -49,7 +49,7 @@ function HistoryCard({ post, currentUserId }) {
   const isRequest = post.type === 'REQUEST';
   const isFreeSell = !isRequest && Number(post.finalPrice) === 0;
   const priceText = isFreeSell ? 'FREE' : formatINR(post.finalPrice);
-  const priceTone = isFreeSell ? 'text-sell' : 'text-ink';
+  const priceTone = isFreeSell ? 'text-emerald-600' : 'text-neutral-950';
   const meta = [categoryLabels[post.category] || post.category];
   // On deals where I am the counterparty, `counterparty` is me; avoid "With <my name>".
   const isOtherCounterparty =
@@ -63,14 +63,14 @@ function HistoryCard({ post, currentUserId }) {
       <Link
         to={`/post/${post._id}`}
         state={{ from: '/dashboard' }}
-        className="block rounded-3xl border border-line bg-surface p-4 shadow-lg shadow-black/20 transition-colors duration-200 hover:border-white/25 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:p-5"
+        className="block rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950 shadow-lg shadow-black/30 transition-colors duration-200 hover:border-[#8430f5]/50 hover:bg-neutral-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:p-5"
       >
         <div className="flex flex-wrap items-center gap-2">
-          <span className="inline-flex items-center gap-1 rounded-full border border-sell/30 bg-sell/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-sell">
+          <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-emerald-700">
             <Check size={12} aria-hidden="true" />
             Done
           </span>
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface-2 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-dim">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-700">
             {isRequest ? (
               <HandHeart size={12} aria-hidden="true" />
             ) : (
@@ -78,18 +78,18 @@ function HistoryCard({ post, currentUserId }) {
             )}
             {isRequest ? 'Request' : 'Sell'}
           </span>
-          <time dateTime={post.doneAt} className="ml-auto text-xs text-ink-dim">
+          <time dateTime={post.doneAt} className="ml-auto text-xs text-neutral-500">
             {relativeTime(post.doneAt)}
           </time>
         </div>
 
         <div className="mt-3 flex items-start justify-between gap-4">
           <div className="min-w-0">
-            <h3 className="break-words text-base font-bold leading-snug text-ink">{post.title}</h3>
-            <p className="mt-1 break-words text-xs text-ink-dim">{meta.join(' · ')}</p>
+            <h3 className="break-words text-base font-bold leading-snug text-neutral-950">{post.title}</h3>
+            <p className="mt-1 break-words text-xs text-neutral-600">{meta.join(' · ')}</p>
           </div>
           <div className="shrink-0 text-right">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-ink-dim">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
               Final
             </p>
             <p className={`mt-0.5 text-lg font-extrabold tracking-tight ${priceTone}`}>

@@ -6,15 +6,15 @@ const BUTTON =
 
 export function EmptyState() {
   return (
-    <div className="rounded-[2rem] border border-line bg-surface px-6 py-12 text-center">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-600/15 text-accent-400">
+    <div className="rounded-3xl bg-white px-6 py-12 text-center text-neutral-950 shadow-2xl shadow-black/40">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-[#7c3aed]">
         <Inbox size={28} aria-hidden="true" />
       </span>
-      <h2 className="mt-5 text-xl font-bold text-ink">No posts yet</h2>
-      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-dim">
+      <h2 className="mt-5 text-xl font-bold text-neutral-950">No posts yet</h2>
+      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
         Nothing is listed on campus right now. List a device or ask for what you need.
       </p>
-      <Link to="/create" className={`${BUTTON} mt-6 bg-accent-600 text-white hover:bg-accent-700`}>
+      <Link to="/create" className={`${BUTTON} mt-6 bg-[#8430f5] text-white hover:bg-[#7323dc]`}>
         <Plus size={18} aria-hidden="true" />
         Create the first post
       </Link>
@@ -26,20 +26,20 @@ export function ErrorState({ message, onRetry, retrying = false }) {
   return (
     <div
       role="alert"
-      className="rounded-[2rem] border border-danger/30 bg-surface px-6 py-12 text-center"
+      className="rounded-3xl border border-red-200 bg-white px-6 py-12 text-center text-neutral-950 shadow-2xl shadow-black/40"
     >
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-danger/10 text-danger">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
         <CloudOff size={28} aria-hidden="true" />
       </span>
-      <h2 className="mt-5 text-xl font-bold text-ink">Couldn&apos;t load the feed</h2>
-      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-dim">
+      <h2 className="mt-5 text-xl font-bold text-neutral-950">Couldn&apos;t load the feed</h2>
+      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
         {message || 'Something went wrong. Check your connection and try again.'}
       </p>
       <button
         type="button"
         onClick={onRetry}
         disabled={retrying}
-        className={`${BUTTON} mt-6 bg-accent-600 text-white hover:bg-accent-700`}
+        className={`${BUTTON} mt-6 bg-[#8430f5] text-white hover:bg-[#7323dc]`}
       >
         <RefreshCw size={18} aria-hidden="true" className={retrying ? 'animate-spin' : undefined} />
         Retry
@@ -52,14 +52,14 @@ export function PaginationError({ onRetry, retrying = false }) {
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-2xl border border-danger/30 bg-surface px-5 py-5 text-center sm:flex-row sm:justify-between sm:text-left"
+      className="flex flex-col items-center gap-3 rounded-2xl border border-red-200 bg-white px-5 py-5 text-center text-neutral-950 shadow-lg shadow-black/30 sm:flex-row sm:justify-between sm:text-left"
     >
-      <p className="text-sm text-ink-dim">Couldn&apos;t load more posts.</p>
+      <p className="text-sm text-neutral-700">Couldn&apos;t load more posts.</p>
       <button
         type="button"
         onClick={onRetry}
         disabled={retrying}
-        className={`${BUTTON} border border-line bg-surface-2 text-ink hover:bg-white/10`}
+        className={`${BUTTON} border border-neutral-300 bg-neutral-100 text-neutral-900 hover:bg-neutral-200`}
       >
         <RefreshCw size={16} aria-hidden="true" className={retrying ? 'animate-spin' : undefined} />
         Retry
@@ -86,18 +86,18 @@ export function EndOfFeed() {
 
 export function FilteredEmptyState({ onClearFilters }) {
   return (
-    <div className="rounded-[2rem] border border-line bg-surface px-6 py-12 text-center">
-      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-accent-600/15 text-accent-400">
+    <div className="rounded-3xl bg-white px-6 py-12 text-center text-neutral-950 shadow-2xl shadow-black/40">
+      <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-[#7c3aed]">
         <Inbox size={28} aria-hidden="true" />
       </span>
-      <h2 className="mt-5 text-xl font-bold text-ink">No posts match your filters</h2>
-      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-ink-dim">
+      <h2 className="mt-5 text-xl font-bold text-neutral-950">No posts match your filters</h2>
+      <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
         Try a different search or clear a filter to see all posts.
       </p>
       <button
         type="button"
         onClick={onClearFilters}
-        className={`${BUTTON} mt-6 bg-accent-600 text-white hover:bg-accent-700`}
+        className={`${BUTTON} mt-6 bg-[#8430f5] text-white hover:bg-[#7323dc]`}
       >
         <Plus size={18} aria-hidden="true" />
         Clear filters

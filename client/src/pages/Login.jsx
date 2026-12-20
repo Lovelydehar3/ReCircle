@@ -7,10 +7,11 @@ import AuthLayout from '../components/auth/AuthLayout';
 import AuthLoader from '../components/auth/AuthLoader';
 import PasswordInput from '../components/auth/PasswordInput';
 import {
-  errorClass,
-  fieldClass,
-  labelClass,
-  primaryButtonClass,
+  authErrorClass,
+  authFieldClass,
+  authLabelClass,
+  authLinkClass,
+  authPrimaryButtonClass,
   textLinkClass,
 } from '../components/auth/formStyles';
 import { useAuth } from '../hooks/useAuth';
@@ -102,7 +103,7 @@ export default function Login() {
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-sm font-medium text-danger"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>
@@ -110,7 +111,7 @@ export default function Login() {
         ) : null}
 
         <div>
-          <label htmlFor="login-email" className={labelClass}>
+          <label htmlFor="login-email" className={authLabelClass}>
             Email
           </label>
           <input
@@ -121,11 +122,11 @@ export default function Login() {
             placeholder="you@example.com"
             aria-invalid={errors.email ? 'true' : undefined}
             aria-describedby={errors.email ? 'login-email-error' : undefined}
-            className={`${fieldClass(Boolean(errors.email))} mt-1.5`}
+            className={`${authFieldClass(Boolean(errors.email))} mt-1.5`}
             {...register('email')}
           />
           {errors.email ? (
-            <p id="login-email-error" role="alert" className={errorClass}>
+            <p id="login-email-error" role="alert" className={authErrorClass}>
               {errors.email.message}
             </p>
           ) : null}
@@ -134,26 +135,16 @@ export default function Login() {
         <PasswordInput
           id="login-password"
           label="Password"
+          variant="light"
           autoComplete="current-password"
           placeholder="Enter your password"
           error={errors.password?.message}
-          action={
-            <button
-              type="button"
-              className={`${textLinkClass} inline-flex h-11 items-center px-1 text-sm`}
-              onClick={() =>
-                toast.error('Password reset is not available yet. Ask an admin for help.')
-              }
-            >
-              Forgot password?
-            </button>
-          }
           {...register('password')}
         />
 
         <button
           type="submit"
-          className={primaryButtonClass}
+          className={authPrimaryButtonClass}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
         >
@@ -166,6 +157,18 @@ export default function Login() {
             'Log in'
           )}
         </button>
+
+        <div className="text-center">
+          <button
+            type="button"
+            className={`${authLinkClass} inline-flex min-h-11 items-center px-2 text-sm`}
+            onClick={() =>
+              toast.error('Password reset is not available yet. Ask an admin for help.')
+            }
+          >
+            Forgot password?
+          </button>
+        </div>
       </form>
 
     </AuthLayout>

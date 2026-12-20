@@ -1,6 +1,13 @@
 import { useId, useState } from 'react';
 import { Eye, EyeOff } from 'lucide-react';
-import { errorClass, fieldClass, labelClass } from './formStyles';
+import {
+  authErrorClass,
+  authFieldClass,
+  authLabelClass,
+  errorClass,
+  fieldClass,
+  labelClass,
+} from './formStyles';
 
 export default function PasswordInput({
   id,
@@ -8,6 +15,7 @@ export default function PasswordInput({
   error,
   helper,
   action,
+  variant = 'default',
   ref,
   name,
   onChange,
@@ -22,6 +30,10 @@ export default function PasswordInput({
   const errorId = `${inputId}-error`;
   const helperId = `${inputId}-helper`;
   const describedBy = error ? errorId : helper ? helperId : undefined;
+  const isLight = variant === 'light';
+  const resolvedLabelClass = isLight ? authLabelClass : labelClass;
+  const resolvedFieldClass = isLight ? authFieldClass : fieldClass;
+  const resolvedErrorClass = isLight ? authErrorClass : errorClass;
 
   return (
     <div>
@@ -30,7 +42,7 @@ export default function PasswordInput({
           action ? 'min-h-11' : ''
         }`}
       >
-        <label htmlFor={inputId} className={labelClass}>
+        <label htmlFor={inputId} className={resolvedLabelClass}>
           {label}
         </label>
         {action}
@@ -47,7 +59,7 @@ export default function PasswordInput({
           placeholder={placeholder}
           aria-invalid={error ? 'true' : undefined}
           aria-describedby={describedBy}
-          className={`${fieldClass(Boolean(error))} pr-12`}
+          className={`${resolvedFieldClass(Boolean(error))} pr-12`}
           {...inputProps}
         />
         <button
@@ -56,7 +68,11 @@ export default function PasswordInput({
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
           title={visible ? 'Hide password' : 'Show password'}
-          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-ink-dim transition-colors duration-150 hover:bg-accent-600/10 hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+          className={`absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${
+            isLight
+              ? 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-[#8430f5]'
+              : 'text-ink-dim hover:bg-accent-600/10 hover:text-ink focus-visible:ring-accent-400'
+          }`}
         >
           {visible ? (
             <EyeOff size={18} aria-hidden="true" />
@@ -66,11 +82,16 @@ export default function PasswordInput({
         </button>
       </div>
       {error ? (
-        <p id={errorId} role="alert" className={errorClass}>
+        <p id={errorId} role="alert" className={resolvedErrorClass}>
           {error}
         </p>
       ) : helper ? (
-        <p id={helperId} className="mt-1.5 text-xs leading-relaxed text-ink-dim">
+        <p
+          id={helperId}
+          className={`mt-1.5 text-xs leading-relaxed ${
+            isLight ? 'text-neutral-600' : 'text-ink-dim'
+          }`}
+        >
           {helper}
         </p>
       ) : null}

@@ -7,10 +7,10 @@ import AuthLayout from '../components/auth/AuthLayout';
 import AuthLoader from '../components/auth/AuthLoader';
 import PasswordInput from '../components/auth/PasswordInput';
 import {
-  errorClass,
-  fieldClass,
-  labelClass,
-  primaryButtonClass,
+  authErrorClass,
+  authFieldClass,
+  authLabelClass,
+  authPrimaryButtonClass,
   textLinkClass,
 } from '../components/auth/formStyles';
 import { useAuth } from '../hooks/useAuth';
@@ -106,7 +106,7 @@ export default function Register() {
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-danger/30 bg-danger/10 px-3.5 py-3 text-sm font-medium text-danger"
+            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>
@@ -114,7 +114,7 @@ export default function Register() {
         ) : null}
 
         <div>
-          <label htmlFor="register-name" className={labelClass}>
+          <label htmlFor="register-name" className={authLabelClass}>
             Full name
           </label>
           <input
@@ -124,18 +124,18 @@ export default function Register() {
             placeholder="Asha Verma"
             aria-invalid={errors.name ? 'true' : undefined}
             aria-describedby={errors.name ? 'register-name-error' : undefined}
-            className={`${fieldClass(Boolean(errors.name))} mt-1.5`}
+            className={`${authFieldClass(Boolean(errors.name))} mt-1.5`}
             {...register('name')}
           />
           {errors.name ? (
-            <p id="register-name-error" role="alert" className={errorClass}>
+            <p id="register-name-error" role="alert" className={authErrorClass}>
               {errors.name.message}
             </p>
           ) : null}
         </div>
 
         <div>
-          <label htmlFor="register-email" className={labelClass}>
+          <label htmlFor="register-email" className={authLabelClass}>
             Email
           </label>
           <input
@@ -146,11 +146,11 @@ export default function Register() {
             placeholder="you@example.com"
             aria-invalid={errors.email ? 'true' : undefined}
             aria-describedby={errors.email ? 'register-email-error' : undefined}
-            className={`${fieldClass(Boolean(errors.email))} mt-1.5`}
+            className={`${authFieldClass(Boolean(errors.email))} mt-1.5`}
             {...register('email')}
           />
           {errors.email ? (
-            <p id="register-email-error" role="alert" className={errorClass}>
+            <p id="register-email-error" role="alert" className={authErrorClass}>
               {errors.email.message}
             </p>
           ) : null}
@@ -159,6 +159,7 @@ export default function Register() {
         <PasswordInput
           id="register-password"
           label="Password"
+          variant="light"
           autoComplete="new-password"
           placeholder="Create a password"
           helper="8–72 characters. Use something only you know."
@@ -167,7 +168,7 @@ export default function Register() {
         />
 
         <div>
-          <label htmlFor="register-department" className={labelClass}>
+          <label htmlFor="register-department" className={authLabelClass}>
             Department
           </label>
           <div className="relative mt-1.5">
@@ -176,7 +177,7 @@ export default function Register() {
               defaultValue=""
               aria-invalid={errors.department ? 'true' : undefined}
               aria-describedby={errors.department ? 'register-department-error' : undefined}
-              className={`${fieldClass(Boolean(errors.department))} appearance-none pr-11`}
+              className={`${authFieldClass(Boolean(errors.department))} appearance-none pr-11`}
               {...register('department')}
             >
               <option value="">Select your department</option>
@@ -189,18 +190,18 @@ export default function Register() {
             <ChevronDown
               size={18}
               aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-ink-dim"
+              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
             />
           </div>
           {errors.department ? (
-            <p id="register-department-error" role="alert" className={errorClass}>
+            <p id="register-department-error" role="alert" className={authErrorClass}>
               {errors.department.message}
             </p>
           ) : null}
         </div>
 
         <fieldset aria-describedby={errors.year ? 'register-year-error' : undefined}>
-          <legend className={labelClass}>Year</legend>
+          <legend className={authLabelClass}>Year</legend>
           <div className="mt-1.5 grid grid-cols-4 gap-2">
             {YEAR_OPTIONS.map((option) => (
               <label key={option.value} className="relative block cursor-pointer">
@@ -211,14 +212,14 @@ export default function Register() {
                   className="peer sr-only"
                   {...register('year')}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-transparent bg-field text-sm font-semibold text-ink transition-colors duration-150 hover:border-white/25 peer-checked:border-accent-600 peer-checked:bg-accent-600 peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-surface">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:border-neutral-400 peer-checked:border-[#8430f5] peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   {option.label}
                 </span>
               </label>
             ))}
           </div>
           {errors.year ? (
-            <p id="register-year-error" role="alert" className={errorClass}>
+            <p id="register-year-error" role="alert" className={authErrorClass}>
               {errors.year.message}
             </p>
           ) : null}
@@ -226,7 +227,7 @@ export default function Register() {
 
         <button
           type="submit"
-          className={primaryButtonClass}
+          className={authPrimaryButtonClass}
           disabled={isSubmitting}
           aria-busy={isSubmitting}
         >

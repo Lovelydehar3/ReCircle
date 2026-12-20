@@ -16,7 +16,7 @@ const TABS = Object.freeze([
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
 const CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-dim';
+  'inline-flex max-w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-700';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -35,35 +35,35 @@ export default function Dashboard() {
     <div className="mx-auto w-full max-w-4xl">
       <section
         aria-labelledby="profile-name"
-        className="rounded-[2rem] border border-line bg-surface p-5 shadow-lg shadow-black/20 sm:p-6"
+        className="rounded-3xl bg-white p-5 text-neutral-950 shadow-2xl shadow-black/40 sm:p-6"
       >
         <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-accent-600/20 text-lg font-extrabold text-accent-300 ring-2 ring-accent-500/50 sm:h-20 sm:w-20 sm:text-xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-lg font-extrabold text-[#7c3aed] ring-2 ring-[#8430f5]/40 sm:h-20 sm:w-20 sm:text-xl"
             >
               {getInitials(user?.name || '')}
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-accent-300">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7c3aed]">
                 Profile
               </p>
               <h1
                 id="profile-name"
-                className="mt-1.5 break-words text-2xl font-extrabold uppercase leading-none tracking-tight text-ink sm:text-3xl"
+                className="mt-1.5 break-words text-2xl font-extrabold uppercase leading-none tracking-tight text-neutral-950 sm:text-3xl"
               >
                 {user?.name || 'Student'}
               </h1>
               {user?.email ? (
-                <p className="mt-2 break-all text-sm text-ink-dim">{user.email}</p>
+                <p className="mt-2 break-all text-sm text-neutral-600">{user.email}</p>
               ) : null}
             </div>
           </div>
 
           <Link
             to="/create"
-            className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 md:inline-flex"
+            className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#8430f5] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#7323dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 md:inline-flex"
           >
             <Plus size={18} aria-hidden="true" />
             New post
@@ -75,7 +75,7 @@ export default function Dashboard() {
             {user?.department ? <span className={CHIP}>{user.department}</span> : null}
             {user?.year ? <span className={CHIP}>Year {user.year}</span> : null}
             {memberSince ? (
-              <span className={`${CHIP} border-accent-500/30 bg-accent-600/15 text-accent-300`}>
+              <span className={`${CHIP} border-[#8430f5]/25 bg-[#8430f5]/10 text-[#7c3aed]`}>
                 Since {memberSince}
               </span>
             ) : null}

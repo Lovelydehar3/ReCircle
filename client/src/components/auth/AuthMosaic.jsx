@@ -1,37 +1,35 @@
-import { HandHeart, Tag } from 'lucide-react';
 import DeviceArt from '../art/DeviceArt';
 
 // Sample listings shown on the logged-out screen. Purely decorative.
 const COLUMNS = [
   [
-    { photo: 'laptop-1', category: 'LAPTOP', type: 'SELL', title: 'Old Dell laptop, works fine' },
-    { photo: 'charger-1', category: 'CHARGER', type: 'REQUEST', title: 'Need a type-C charger' },
-    { photo: 'phone-1', category: 'PHONE', type: 'SELL', title: 'Redmi Note, cracked screen' },
-    { photo: 'battery-1', category: 'BATTERY', type: 'SELL', title: 'Power bank 10000 mAh' },
+    { photo: 'laptop-1', category: 'LAPTOP' },
+    { photo: 'charger-1', category: 'CHARGER' },
+    { photo: 'phone-1', category: 'PHONE' },
+    { photo: 'battery-1', category: 'BATTERY' },
   ],
   [
-    { photo: 'earphones-1', category: 'EARPHONES', type: 'SELL', title: 'Wired earphones, like new' },
-    { photo: 'tablet-1', category: 'TABLET', type: 'REQUEST', title: 'Looking for a used tablet' },
-    { photo: 'phone-2', category: 'PHONE', type: 'SELL', title: 'Spare phone for parts' },
-    { photo: 'laptop-2', category: 'LAPTOP', type: 'REQUEST', title: 'Need a laptop for coding' },
+    { photo: 'earphones-1', category: 'EARPHONES' },
+    { photo: 'tablet-1', category: 'TABLET' },
+    { photo: 'phone-2', category: 'PHONE' },
+    { photo: 'laptop-2', category: 'LAPTOP' },
   ],
   [
-    { photo: 'tablet-2', category: 'TABLET', type: 'SELL', title: 'Samsung tab, 3 years old' },
-    { photo: 'accessory-1', category: 'ACCESSORY', type: 'SELL', title: 'Keyboard and mouse combo' },
-    { photo: 'battery-2', category: 'BATTERY', type: 'REQUEST', title: 'Laptop battery wanted' },
-    { photo: 'earphones-2', category: 'EARPHONES', type: 'SELL', title: 'Bluetooth neckband' },
+    { photo: 'tablet-2', category: 'TABLET' },
+    { photo: 'accessory-1', category: 'ACCESSORY' },
+    { photo: 'battery-2', category: 'BATTERY' },
+    { photo: 'earphones-2', category: 'EARPHONES' },
   ],
 ];
 
-// Middle column drifts down, the outer ones drift up. Offsets stagger the rows.
+// Middle column drifts down; outer columns stay aligned and drift up in sync.
 const COLUMN_STYLES = [
   { animation: 'animate-drift-up', offset: 'mt-0', duration: '45s' },
   { animation: 'animate-drift-down', offset: '-mt-24', duration: '52s' },
-  { animation: 'animate-drift-up', offset: 'mt-12', duration: '48s' },
+  { animation: 'animate-drift-up', offset: 'mt-0', duration: '45s' },
 ];
 
 function MosaicCard({ item }) {
-  const isRequest = item.type === 'REQUEST';
   return (
     <div className="overflow-hidden rounded-2xl border border-line bg-surface">
       <div className="relative aspect-[4/3]">
@@ -47,17 +45,6 @@ function MosaicCard({ item }) {
           }}
           className="absolute inset-0 h-full w-full object-cover"
         />
-      </div>
-      <div className="space-y-1 p-3">
-        <span
-          className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider ${
-            isRequest ? 'bg-white/10 text-ink' : 'bg-accent-600/20 text-accent-300'
-          }`}
-        >
-          {isRequest ? <HandHeart size={10} aria-hidden="true" /> : <Tag size={10} aria-hidden="true" />}
-          {isRequest ? 'Request' : 'Sell'}
-        </span>
-        <p className="truncate text-sm font-semibold text-ink">{item.title}</p>
       </div>
     </div>
   );

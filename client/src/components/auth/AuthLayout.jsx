@@ -17,13 +17,13 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           </span>
         </Link>
 
-        <section className="mt-6 w-full max-w-md rounded-[2rem] border border-line bg-paper p-6 text-ink shadow-2xl shadow-black/50 sm:p-8">
+        <section className="mt-6 w-full max-w-md rounded-3xl bg-white p-6 text-neutral-950 shadow-2xl shadow-black/60 [color-scheme:light] sm:p-8">
           <header>
-            <h1 className="text-2xl font-extrabold uppercase leading-tight tracking-tight text-ink sm:text-[1.75rem]">
+            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-neutral-950 sm:text-[1.75rem]">
               {title}
             </h1>
             {subtitle ? (
-              <p className="mt-2 text-sm leading-relaxed text-ink-dim">{subtitle}</p>
+              <p className="mt-2 text-sm leading-relaxed text-neutral-600">{subtitle}</p>
             ) : null}
           </header>
           {children}
