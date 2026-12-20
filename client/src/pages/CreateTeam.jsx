@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import SectionHeading from '../components/ui/SectionHeading';
+import RoundedSelect from '../components/ui/RoundedSelect';
 import { useToast } from '../hooks/useToast';
 import { createTeam } from '../lib/simpleFeaturesApi';
 
@@ -44,9 +45,35 @@ export default function CreateTeam() {
         <label className="block text-sm font-semibold">Skills (comma separated)<input name="skills" value={values.skills} onChange={update} placeholder="React, Python, UI/UX" className={inputClass} /></label>
         <div className="grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold">Spots needed<input name="spotsNeeded" type="number" min="1" max="10" value={values.spotsNeeded} onChange={update} className={inputClass} /></label>
-          <label className="block text-sm font-semibold">Preference<select name="genderPref" value={values.genderPref} onChange={update} className={inputClass}><option value="ANY">Any</option><option value="FEMALE">Female</option><option value="MALE">Male</option></select></label>
+          <div className="block text-sm font-semibold">
+            <span className="mb-1.5 block">Preference</span>
+            <RoundedSelect
+              name="genderPref"
+              ariaLabel="Preference"
+              value={values.genderPref}
+              onChange={(nextValue) => setValues((old) => ({ ...old, genderPref: nextValue }))}
+              options={[
+                { value: 'ANY', label: 'Any' },
+                { value: 'FEMALE', label: 'Female' },
+                { value: 'MALE', label: 'Male' },
+              ]}
+            />
+          </div>
         </div>
-        <label className="block text-sm font-semibold">Mode<select name="mode" value={values.mode} onChange={update} className={inputClass}><option value="ONLINE">Online</option><option value="OFFLINE">Offline</option><option value="HYBRID">Hybrid</option></select></label>
+        <div className="block text-sm font-semibold">
+          <span className="mb-1.5 block">Mode</span>
+          <RoundedSelect
+            name="mode"
+            ariaLabel="Mode"
+            value={values.mode}
+            onChange={(nextValue) => setValues((old) => ({ ...old, mode: nextValue }))}
+            options={[
+              { value: 'ONLINE', label: 'Online' },
+              { value: 'OFFLINE', label: 'Offline' },
+              { value: 'HYBRID', label: 'Hybrid' },
+            ]}
+          />
+        </div>
         <label className="block text-sm font-semibold">Description<textarea name="description" value={values.description} onChange={update} maxLength={500} rows={4} className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white p-3 text-sm text-neutral-950" /></label>
         <button type="submit" disabled={mutation.isPending} className="h-11 w-full rounded-full bg-accent-600 text-sm font-semibold text-white disabled:opacity-60">{mutation.isPending ? 'Publishing…' : 'Publish team post'}</button>
       </form>

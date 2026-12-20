@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { ChevronDown, CircleAlert, LoaderCircle } from 'lucide-react';
+import { CircleAlert, LoaderCircle } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import AuthLoader from '../components/auth/AuthLoader';
 import PasswordInput from '../components/auth/PasswordInput';
+import RoundedSelect from '../components/ui/RoundedSelect';
 import {
   authErrorClass,
   authFieldClass,
@@ -31,13 +32,17 @@ export default function Register() {
     register,
     handleSubmit,
     setError,
+    setValue,
     clearErrors,
+    control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '', department: '', year: '' },
     mode: 'onTouched',
   });
+
+  const selectedDepartment = useWatch({ control, name: 'department' }) || '';
 
   if (status === 'loading') {
     return <AuthLoader />;
@@ -171,26 +176,24 @@ export default function Register() {
           <label htmlFor="register-department" className={authLabelClass}>
             Department
           </label>
-          <div className="relative mt-1.5">
-            <select
+          <div className="mt-1.5">
+            <RoundedSelect
               id="register-department"
-              defaultValue=""
-              aria-invalid={errors.department ? 'true' : undefined}
-              aria-describedby={errors.department ? 'register-department-error' : undefined}
-              className={`${authFieldClass(Boolean(errors.department))} appearance-none pr-11`}
-              {...register('department')}
-            >
-              <option value="">Select your department</option>
-              {DEPARTMENTS.map((department) => (
-                <option key={department} value={department}>
-                  {department}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
+              value={selectedDepartment}
+              onChange={(nextValue) =>
+                setValue('department', nextValue, {
+                  shouldValidate: true,
+                  shouldDirty: true,
+                  shouldTouch: true,
+                })
+              }
+              placeholder="Select your department"
+              ariaLabel="Department"
+              ariaInvalid={errors.department ? 'true' : undefined}
+              ariaDescribedBy={errors.department ? 'register-department-error' : undefined}
+              hasError={Boolean(errors.department)}
+              options={DEPARTMENTS.map((department) => ({ value: department, label: department }))}
+              triggerClassName="h-12 text-base"
             />
           </div>
           {errors.department ? (

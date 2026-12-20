@@ -1,22 +1,40 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Plus } from 'lucide-react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import {
+  Check,
+  HandHeart,
+  Package,
+  Plus,
+  Search,
+  ShoppingBag,
+  Tag,
+  User,
+  Users,
+} from 'lucide-react';
+import {
+  DashboardListRow,
+  DashboardSidebar,
+  DashboardTabHeader,
+  GLASS_CARD,
+} from '../components/dashboard/DashboardUI';
 import HistoryList from '../components/dashboard/HistoryList';
 import ImpactCard from '../components/dashboard/ImpactCard';
+import { EmptyList, ListError, ListSkeleton } from '../components/dashboard/ListStates';
 import MyPostsList from '../components/dashboard/MyPostsList';
 import StatsPanel from '../components/dashboard/StatsPanel';
 import { useAuth } from '../hooks/useAuth';
 import { getInitials } from '../lib/postFormat';
 import { getMyLostFound, getMyTeams, getMyTeamRequests } from '../lib/simpleFeaturesApi';
-import { useInfiniteQuery } from '@tanstack/react-query';
 
 const TABS = Object.freeze([
-  { value: 'my', label: 'My posts' },
-  { value: 'bought', label: 'Bought' },
-  { value: 'sold', label: 'Sold' },
-  { value: 'fulfilled', label: 'Fulfilled' },
-  { value: 'lost-found', label: 'Lost & Found' },
-  { value: 'teams', label: 'Teams' },
+  { value: 'profile', label: 'Profile', icon: User },
+  { value: 'my', label: 'My posts', icon: Package },
+  { value: 'bought', label: 'Bought', icon: ShoppingBag },
+  { value: 'sold', label: 'Sold', icon: Tag },
+  { value: 'fulfilled', label: 'Fulfilled', icon: HandHeart },
+  { value: 'lost-found', label: 'Lost & Found', icon: Search },
+  { value: 'teams', label: 'Teams', icon: Users },
 ]);
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
@@ -28,22 +46,67 @@ function SimpleLostFoundMine() {
     getNextPageParam: (last) => last.nextCursor || undefined,
   });
   const items = query.data?.pages.flatMap((page) => page.items) || [];
-  if (query.isPending) return <p className="text-sm text-ink-dim">Loading your Lost & Found posts…</p>;
-  if (query.isError) return <p role="alert" className="text-sm text-danger">{query.error.message}</p>;
-  if (!items.length) return <div className="rounded-3xl bg-white p-8 text-center text-neutral-950">No Lost & Found posts yet.</div>;
+  const subtitle = query.isPending
+    ? 'Loading your Lost & Found posts…'
+    : `${items.length} ${items.length === 1 ? 'post' : 'posts'} in Lost & Found`;
+
   return (
-    <ul className="space-y-3">
-      {items.map((post) => (
-        <li key={post._id}>
-          <Link to={`/lost-found/${post._id}`} className="block rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7c3aed]">{post.status}</p>
-            <h3 className="mt-2 font-bold">{post.itemName}</h3>
-            <p className="mt-1 text-sm text-neutral-600">{post.place} · {post.eventDate}</p>
-            {post.resolverName ? <p className="mt-1 text-sm text-neutral-600">Resolved by {post.resolverName}</p> : null}
-          </Link>
-        </li>
-      ))}
-    </ul>
+    <div>
+      <DashboardTabHeader title="Lost & Found" subtitle={subtitle} />
+      {query.isPending ? <ListSkeleton /> : null}
+      {query.isError ? (
+        <ListError
+          title="Couldn't load Lost & Found posts"
+          message={query.error.message}
+          onRetry={() => query.refetch()}
+          retrying={query.isFetching}
+        />
+      ) : null}
+      {!query.isPending && !query.isError && !items.length ? (
+        <EmptyList
+          icon={Search}
+          title="Nothing here yet"
+          message="Lost & Found posts you create will show up here."
+          ctaTo="/create/lost-found"
+          ctaLabel="Create a post"
+          ctaIcon={Plus}
+        />
+      ) : null}
+      {items.length > 0 ? (
+        <ul className="space-y-3">
+          {items.map((post) => {
+            const isDone = post.status === 'DONE';
+            const chips = [
+              {
+                label: post.kind || post.status,
+                className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]',
+              },
+            ];
+            if (isDone) {
+              chips.push({
+                label: 'Done',
+                icon: Check,
+                className: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400',
+              });
+            }
+            const meta = [post.place, post.eventDate];
+            if (post.resolverName) meta.push(`Resolved by ${post.resolverName}`);
+
+            return (
+              <DashboardListRow
+                key={post._id}
+                to={`/lost-found/${post._id}`}
+                state={{ from: '/dashboard?tab=lost-found' }}
+                icon={Search}
+                title={post.itemName}
+                chips={chips}
+                meta={meta.filter(Boolean).join(' · ')}
+              />
+            );
+          })}
+        </ul>
+      ) : null}
+    </div>
   );
 }
 
@@ -61,43 +124,120 @@ function SimpleTeamsMine() {
     initialPageParam: null,
     getNextPageParam: (last) => last.nextCursor || undefined,
   });
-  const items = (view === 'teams' ? teamsQuery.data?.pages : requestsQuery.data?.pages)?.flatMap((page) => page.items) || [];
-  const pending = view === 'teams' ? teamsQuery.isPending : requestsQuery.isPending;
-  const error = view === 'teams' ? teamsQuery.error : requestsQuery.error;
+
+  const isTeams = view === 'teams';
+  const items = (isTeams ? teamsQuery.data?.pages : requestsQuery.data?.pages)?.flatMap((page) => page.items) || [];
+  const pending = isTeams ? teamsQuery.isPending : requestsQuery.isPending;
+  const error = isTeams ? teamsQuery.error : requestsQuery.error;
+  const activeQuery = isTeams ? teamsQuery : requestsQuery;
+
+  const subtitle = pending
+    ? 'Loading your teams…'
+    : `${items.length} ${isTeams ? (items.length === 1 ? 'team post' : 'team posts') : (items.length === 1 ? 'request' : 'requests')}`;
+
   return (
     <div>
+      <DashboardTabHeader title="Teams" subtitle={subtitle} />
+
       <div className="mb-4 flex gap-2">
-        <button type="button" onClick={() => setView('teams')} className={`h-11 rounded-full px-4 text-xs font-semibold uppercase ${view === 'teams' ? 'bg-accent-600 text-white' : 'border border-line bg-surface text-ink-dim'}`}>My teams</button>
-        <button type="button" onClick={() => setView('requests')} className={`h-11 rounded-full px-4 text-xs font-semibold uppercase ${view === 'requests' ? 'bg-accent-600 text-white' : 'border border-line bg-surface text-ink-dim'}`}>My requests</button>
+        <button
+          type="button"
+          onClick={() => setView('teams')}
+          className={`h-9 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-150 ${
+            isTeams
+              ? 'bg-[#7c3aed] text-white ring-1 ring-white/25'
+              : 'border border-white/[0.08] bg-white/[0.03] text-white/55 hover:bg-white/[0.07] hover:text-white'
+          }`}
+        >
+          My teams
+        </button>
+        <button
+          type="button"
+          onClick={() => setView('requests')}
+          className={`h-9 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-150 ${
+            !isTeams
+              ? 'bg-[#7c3aed] text-white ring-1 ring-white/25'
+              : 'border border-white/[0.08] bg-white/[0.03] text-white/55 hover:bg-white/[0.07] hover:text-white'
+          }`}
+        >
+          My requests
+        </button>
       </div>
-      {pending ? <p className="text-sm text-ink-dim">Loading…</p> : null}
-      {error ? <p role="alert" className="text-sm text-danger">{error.message}</p> : null}
-      {!pending && !error && items.length === 0 ? <div className="rounded-3xl bg-white p-8 text-center text-neutral-950">No {view === 'teams' ? 'team posts' : 'requests'} yet.</div> : null}
-      <ul className="space-y-3">
-        {items.map((item) => (
-          <li key={item._id}>
-            {view === 'teams' ? (
-              <Link to={`/teams/${item._id}`} className="block rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950"><p className="text-[11px] font-semibold uppercase text-[#7c3aed]">{item.status}</p><h3 className="mt-2 font-bold">{item.hackathonName}</h3><p className="mt-1 text-sm text-neutral-600">{item.eventDate}</p></Link>
-            ) : (
-              <div className="rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950"><p className="text-[11px] font-semibold uppercase text-[#7c3aed]">{item.status}</p><h3 className="mt-2 font-bold">{item.team?.hackathonName || 'Team'}</h3>{item.message ? <p className="mt-1 text-sm text-neutral-600">{item.message}</p> : null}</div>
-            )}
-          </li>
-        ))}
-      </ul>
+
+      {pending ? <ListSkeleton /> : null}
+      {error ? (
+        <ListError
+          title="Couldn't load teams"
+          message={error.message}
+          onRetry={() => activeQuery.refetch()}
+          retrying={activeQuery.isFetching}
+        />
+      ) : null}
+      {!pending && !error && items.length === 0 ? (
+        <EmptyList
+          icon={Users}
+          title="Nothing here yet"
+          message={
+            isTeams
+              ? 'Hackathon team posts you create will show up here.'
+              : 'Join requests you send to teams will show up here.'
+          }
+          ctaTo={isTeams ? '/create/team' : '/teams'}
+          ctaLabel={isTeams ? 'Create a team' : 'Browse teams'}
+          ctaIcon={isTeams ? Plus : Search}
+        />
+      ) : null}
+
+      {items.length > 0 ? (
+        <ul className="space-y-3">
+          {items.map((item) => {
+            const isDone = item.status === 'DONE' || item.status === 'ACCEPTED';
+            const chips = [
+              {
+                label: item.status,
+                icon: isDone ? Check : undefined,
+                className: isDone
+                  ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400'
+                  : 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]',
+              },
+            ];
+
+            if (isTeams) {
+              return (
+                <DashboardListRow
+                  key={item._id}
+                  to={`/teams/${item._id}`}
+                  state={{ from: '/dashboard?tab=teams' }}
+                  icon={Users}
+                  title={item.hackathonName}
+                  chips={chips}
+                  meta={item.eventDate}
+                />
+              );
+            }
+
+            return (
+              <DashboardListRow
+                key={item._id}
+                to={item.team?._id ? `/teams/${item.team._id}` : undefined}
+                state={item.team?._id ? { from: '/dashboard?tab=teams' } : undefined}
+                icon={Users}
+                title={item.team?.hackathonName || 'Team'}
+                chips={chips}
+                meta={item.message || undefined}
+              />
+            );
+          })}
+        </ul>
+      ) : null}
     </div>
   );
 }
 
-const CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-[#8430f5]/40 bg-[#8430f5]/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5b21b6]';
+const PROFILE_CHIP =
+  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c4b5fd]';
 
-export default function Dashboard() {
-  const { user } = useAuth();
-  const [searchParams] = useSearchParams();
-  const requestedTab = searchParams.get('tab');
-  const activeTab = TAB_VALUES.has(requestedTab) ? requestedTab : 'my';
-  const activeTabLabel = TABS.find((tab) => tab.value === activeTab)?.label || 'My posts';
-
+function ProfileTab({ user }) {
   const joinedDate = user?.createdAt ? new Date(user.createdAt) : null;
   const memberSince =
     joinedDate && !Number.isNaN(joinedDate.getTime())
@@ -105,87 +245,87 @@ export default function Dashboard() {
       : null;
 
   return (
-    <div className="mx-auto w-full max-w-4xl">
-      <section
-        aria-labelledby="profile-name"
-        className="rounded-3xl bg-white p-5 text-neutral-950 shadow-2xl shadow-black/40 sm:p-6"
-      >
-        <div className="flex flex-col gap-5 sm:flex-row sm:items-start sm:justify-between">
+    <div className="space-y-4 sm:space-y-6">
+      <section aria-labelledby="profile-name" className={`${GLASS_CARD} p-5 sm:p-6`}>
+        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-lg font-extrabold text-[#7c3aed] ring-2 ring-[#8430f5]/40 sm:h-20 sm:w-20 sm:text-xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/60 bg-[#7c3aed]/15 text-xl font-extrabold uppercase text-[#c4b5fd]"
             >
               {getInitials(user?.name || '')}
             </span>
             <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#7c3aed]">
-                Profile
-              </p>
               <h1
                 id="profile-name"
-                className="mt-1.5 break-words text-2xl font-extrabold uppercase leading-none tracking-tight text-neutral-950 sm:text-3xl"
+                className="break-words text-xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-2xl"
               >
                 {user?.name || 'Student'}
               </h1>
               {user?.email ? (
-                <p className="mt-2 break-all text-sm text-neutral-600">{user.email}</p>
+                <p className="mt-1 break-all text-xs text-white/50 sm:text-sm">{user.email}</p>
               ) : null}
             </div>
           </div>
 
           <Link
             to="/create"
-            className="hidden h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-[#8430f5] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#7323dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 md:inline-flex"
+            className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#7c3aed] px-5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:w-auto sm:text-sm"
           >
-            <Plus size={18} aria-hidden="true" />
+            <Plus size={16} aria-hidden="true" />
             New post
           </Link>
         </div>
 
         {user?.department || user?.year || memberSince ? (
-          <div className="mt-4 flex flex-wrap gap-2">
-            {user?.department ? <span className={CHIP}>{user.department}</span> : null}
-            {user?.year ? <span className={CHIP}>Year {user.year}</span> : null}
-            {memberSince ? <span className={CHIP}>Since {memberSince}</span> : null}
+          <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
+            {user?.department ? <span className={PROFILE_CHIP}>{user.department}</span> : null}
+            {user?.year ? <span className={PROFILE_CHIP}>Year {user.year}</span> : null}
+            {memberSince ? <span className={PROFILE_CHIP}>Since {memberSince}</span> : null}
           </div>
         ) : null}
       </section>
 
-      <div className="mt-6">
-        <StatsPanel />
-      </div>
+      <StatsPanel />
 
-      <div className="mt-4">
-        <ImpactCard />
-      </div>
+      <ImpactCard />
+    </div>
+  );
+}
 
-      <div className="mt-8">
-        <nav
-          aria-label="Dashboard sections"
-          className="-mx-1 flex gap-2 overflow-x-auto px-1 py-1 scrollbar-slim"
-        >
-          {TABS.map((tab) => {
-            const active = tab.value === activeTab;
-            return (
-              <Link
-                key={tab.value}
-                to={tab.value === 'my' ? '/dashboard' : `/dashboard?tab=${tab.value}`}
-                aria-current={active ? 'page' : undefined}
-                className={`inline-flex h-11 shrink-0 items-center rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
-                  active
-                    ? 'border-accent-600 bg-accent-600 text-white'
-                    : 'border-line bg-surface text-ink-dim hover:bg-surface-2 hover:text-ink'
-                }`}
-              >
-                {tab.label}
-              </Link>
-            );
-          })}
-        </nav>
+export default function Dashboard() {
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const requestedTab = searchParams.get('tab');
+  const activeTab = TAB_VALUES.has(requestedTab) ? requestedTab : 'profile';
+  const activeTabLabel = TABS.find((tab) => tab.value === activeTab)?.label || 'Profile';
 
-        <div className="mt-4" role="region" aria-label={`${activeTabLabel} list`}>
-          {activeTab === 'my' ? (
+  const handleSelectTab = (tabValue) => {
+    setSearchParams(
+      (previous) => {
+        const next = new URLSearchParams(previous);
+        if (tabValue === 'profile') next.delete('tab');
+        else next.set('tab', tabValue);
+        return next;
+      },
+      { replace: true },
+    );
+  };
+
+  return (
+    <div className="mx-auto w-full max-w-[1200px] px-4 sm:px-6 lg:px-8">
+      <div className="flex flex-col lg:flex-row lg:items-start lg:gap-6">
+        <DashboardSidebar
+          user={user}
+          tabs={TABS}
+          activeTab={activeTab}
+          onSelectTab={handleSelectTab}
+        />
+
+        <div className="min-w-0 flex-1" role="region" aria-label={`${activeTabLabel} section`}>
+          {activeTab === 'profile' ? (
+            <ProfileTab user={user} />
+          ) : activeTab === 'my' ? (
             <MyPostsList />
           ) : activeTab === 'lost-found' ? (
             <SimpleLostFoundMine />

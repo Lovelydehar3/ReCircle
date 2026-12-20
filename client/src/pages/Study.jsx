@@ -1,17 +1,31 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
-import SectionHeading from '../components/ui/SectionHeading';
+import {
+  CardGrid,
+  CategorySelect,
+  FilterPills,
+  PageContainer,
+  PageHeader,
+  SearchBar,
+} from '../components/feed/FeedLayout';
 import PostCard from '../components/feed/PostCard';
 import { getFeedPage } from '../lib/postsApi';
 
+const TYPE_OPTIONS = [
+  { value: '', label: 'ALL' },
+  { value: 'SELL', label: 'SELL' },
+  { value: 'REQUEST', label: 'REQUEST' },
+  { value: 'FREE_ONLY', label: 'FREE ONLY' },
+];
+
 const STUDY_CATEGORIES = [
-  ['ASSIGNMENT', 'Assignment'],
-  ['BOOKS', 'Books'],
-  ['PYQ', 'PYQ'],
-  ['DRAFTER', 'Drafter'],
-  ['OTHER', 'Other'],
+  { value: '', label: 'All categories' },
+  { value: 'ASSIGNMENT', label: 'Assignment' },
+  { value: 'BOOKS', label: 'Books' },
+  { value: 'PYQ', label: 'PYQ' },
+  { value: 'DRAFTER', label: 'Drafter' },
+  { value: 'OTHER', label: 'Other' },
 ];
 
 export default function Study() {
@@ -77,32 +91,72 @@ export default function Study() {
   const hasFilters = Boolean(type || category || q);
 
   return (
-    <section className="mx-auto w-full max-w-6xl">
-      <div className="flex items-start justify-between gap-4">
-        <SectionHeading as="h1" title="Study material" subtitle="Assignments, books and PYQs" />
-        <Link to="/create?section=STUDY" className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white md:inline-flex"><Plus size={18} />New post</Link>
+    <PageContainer>
+      <PageHeader
+        title="Study material"
+        subtitle="Assignments, books and PYQs"
+        createTo="/create?section=STUDY"
+      />
+      <div className="mt-4 space-y-3">
+        <SearchBar
+          id="study-search"
+          label="Search study material"
+          value={search}
+          onChange={setSearch}
+          placeholder="Search title or subject"
+        />
+        <FilterPills
+          ariaLabel="Content type"
+          options={TYPE_OPTIONS}
+          value={type}
+          onChange={setType}
+        />
+        <CategorySelect
+          ariaLabel="Study category"
+          value={category}
+          onChange={setCategory}
+          placeholder="All categories"
+          options={STUDY_CATEGORIES}
+        />
+        {hasFilters ? (
+          <button
+            type="button"
+            onClick={clearFilters}
+            className="h-[30px] rounded-full border border-line bg-surface-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"
+          >
+            Clear filters
+          </button>
+        ) : null}
       </div>
-      <div className="mt-6 space-y-4">
-        <div className="relative">
-          <Search size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-neutral-500" />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search study material" placeholder="Search title or subject" className="h-11 w-full rounded-full border border-neutral-300 bg-white pl-10 pr-4 text-sm text-neutral-950 [color-scheme:light]" />
-        </div>
-        <div className="flex gap-2 overflow-x-auto pb-1 scrollbar-slim">
-          {[['', 'ALL'], ['SELL', 'SELL'], ['REQUEST', 'REQUEST'], ['FREE_ONLY', 'FREE ONLY']].map(([value, label]) => {
-            const active = value === '' ? !type : type === value;
-            return <button key={value || 'all'} type="button" aria-pressed={active} onClick={() => setType(value)} className={`h-11 shrink-0 rounded-full px-4 text-xs font-semibold uppercase ${active ? 'bg-accent-600 text-white' : 'border border-line bg-surface text-ink-dim'}`}>{label}</button>;
-          })}
-        </div>
-        <select aria-label="Study category" value={category} onChange={(event) => setCategory(event.target.value)} className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light] sm:max-w-xs">
-          <option value="">All categories</option>
-          {STUDY_CATEGORIES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
-        </select>
-        {hasFilters ? <button type="button" onClick={clearFilters} className="h-11 rounded-full border border-line bg-surface-2 px-5 text-xs font-semibold uppercase text-ink">Clear filters</button> : null}
+      <div className="mt-5">
+        {query.isPending ? (
+          <CardGrid>
+            {[0, 1, 2, 3].map((n) => (
+              <li key={n} className="skeleton h-80 rounded-2xl" />
+            ))}
+          </CardGrid>
+        ) : null}
+        {query.isError ? (
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-surface p-5 text-danger">
+            {query.error.message}
+          </p>
+        ) : null}
+        {!query.isPending && items.length === 0 ? (
+          <div className="rounded-2xl bg-white p-8 text-center text-neutral-950">
+            No study posts found.
+          </div>
+        ) : null}
+        {items.length > 0 ? (
+          <>
+            <CardGrid>
+              {items.map((post) => (
+                <PostCard key={post._id} post={post} />
+              ))}
+            </CardGrid>
+            {query.hasNextPage ? <div ref={sentinelRef} className="h-px" /> : null}
+          </>
+        ) : null}
       </div>
-      {query.isPending ? <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">{[0,1,2].map((n) => <div key={n} className="skeleton h-96 rounded-3xl" />)}</div> : null}
-      {query.isError ? <p role="alert" className="mt-6 rounded-2xl border border-danger/30 bg-surface p-5 text-danger">{query.error.message}</p> : null}
-      {!query.isPending && items.length === 0 ? <div className="mt-6 rounded-3xl bg-white p-8 text-center text-neutral-950">No study posts found.</div> : null}
-      {items.length > 0 ? <><ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">{items.map((post) => <PostCard key={post._id} post={post} />)}</ul>{query.hasNextPage ? <div ref={sentinelRef} className="h-px" /> : null}</> : null}
-    </section>
+    </PageContainer>
   );
 }

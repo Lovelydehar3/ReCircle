@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import SectionHeading from '../components/ui/SectionHeading';
+import RoundedSelect from '../components/ui/RoundedSelect';
 import { useToast } from '../hooks/useToast';
 import { LOST_FOUND_CATEGORIES } from '../lib/constants';
 import { createLostFound } from '../lib/simpleFeaturesApi';
@@ -61,7 +62,16 @@ export default function CreateLostFound() {
             ))}
           </div>
         </fieldset>
-        <label className="block text-sm font-semibold">Category<select name="category" value={values.category} onChange={update} className={inputClass}>{LOST_FOUND_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
+        <div className="block text-sm font-semibold">
+          <span className="mb-1.5 block">Category</span>
+          <RoundedSelect
+            name="category"
+            ariaLabel="Category"
+            value={values.category}
+            onChange={(nextValue) => setValues((old) => ({ ...old, category: nextValue }))}
+            options={LOST_FOUND_CATEGORIES}
+          />
+        </div>
         <label className="block text-sm font-semibold">Item name<input name="itemName" value={values.itemName} onChange={update} maxLength={80} className={inputClass} /></label>
         <label className="block text-sm font-semibold">Place<input name="place" value={values.place} onChange={update} maxLength={80} className={inputClass} /></label>
         <label className="block text-sm font-semibold">Date<input name="eventDate" type="date" value={values.eventDate} onChange={update} className={inputClass} /></label>

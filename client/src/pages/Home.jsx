@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { LoaderCircle, Plus } from 'lucide-react';
-import SectionHeading from '../components/ui/SectionHeading';
+import { LoaderCircle } from 'lucide-react';
+import { CardGrid, PageContainer, PageHeader } from '../components/feed/FeedLayout';
 import PostCard from '../components/feed/PostCard';
 import FeedFilters from '../components/feed/FeedFilters';
 import FeedSkeleton from '../components/feed/FeedSkeleton';
@@ -175,22 +175,13 @@ export default function Home() {
   const showFilteredEmpty = hasActiveFilters && showEmpty;
 
   return (
-    <section aria-labelledby="feed-heading" className="mx-auto w-full max-w-6xl">
-      <div className="flex items-start justify-between gap-4">
-        <SectionHeading
-          as="h1"
-          id="feed-heading"
-          title="Latest posts"
-          subtitle="Campus device exchange"
-        />
-        <Link
-          to="/create"
-          className="hidden h-11 shrink-0 items-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-700 md:inline-flex"
-        >
-          <Plus size={18} aria-hidden="true" />
-          New post
-        </Link>
-      </div>
+    <PageContainer aria-labelledby="feed-heading">
+      <PageHeader
+        id="feed-heading"
+        title="Latest posts"
+        subtitle="Campus device exchange"
+        createTo="/create"
+      />
 
       <FeedFilters
         type={type}
@@ -208,7 +199,7 @@ export default function Home() {
         hasActiveFilters={hasActiveFilters}
       />
 
-      <div className="mt-6" aria-busy={isFetching}>
+      <div className="mt-5" aria-busy={isFetching}>
         {isPending ? (
           <>
             {isWaking ? <WakingNotice /> : null}
@@ -228,11 +219,11 @@ export default function Home() {
 
         {items.length > 0 ? (
           <>
-            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+            <CardGrid>
               {items.map((item) => (
                 <PostCard key={`post:${item._id}`} post={item} />
               ))}
-            </ul>
+            </CardGrid>
 
             {isFetchNextPageError ? (
               <div className="mt-4">
@@ -251,6 +242,6 @@ export default function Home() {
           </>
         ) : null}
       </div>
-    </section>
+    </PageContainer>
   );
 }

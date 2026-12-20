@@ -2,27 +2,27 @@ import { useQuery } from '@tanstack/react-query';
 import { Leaf, RefreshCw } from 'lucide-react';
 import { estimateImpactKg } from '../../lib/impact';
 import { getMyStats } from '../../lib/postsApi';
+import { DashboardSection } from './DashboardUI';
 import { BUTTON_BASE } from './ListStates';
 
 const kgFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
 function ImpactSkeleton() {
   return (
-    <div aria-hidden="true" className="mt-5 grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4">
+    <div aria-hidden="true" className="mt-4 grid grid-cols-2 gap-4 border-t border-white/[0.08] pt-4">
       <div>
-        <div className="h-3 w-24 animate-pulse rounded-md bg-neutral-200" />
-        <div className="mt-3 h-8 w-24 animate-pulse rounded-lg bg-neutral-200" />
+        <div className="h-2.5 w-24 animate-pulse rounded-md bg-white/10" />
+        <div className="mt-2.5 h-7 w-20 animate-pulse rounded-lg bg-white/10" />
       </div>
       <div>
-        <div className="h-3 w-20 animate-pulse rounded-md bg-neutral-200" />
-        <div className="mt-3 h-8 w-16 animate-pulse rounded-lg bg-neutral-200" />
+        <div className="h-2.5 w-20 animate-pulse rounded-md bg-white/10" />
+        <div className="mt-2.5 h-7 w-14 animate-pulse rounded-lg bg-white/10" />
       </div>
     </div>
   );
 }
 
 export default function ImpactCard() {
-  // Same query key as StatsPanel, so React Query shares the cached response.
   const { data, error, isPending, isError, isFetching, refetch } = useQuery({
     queryKey: ['users', 'stats'],
     queryFn: ({ signal }) => getMyStats({ signal }),
@@ -32,26 +32,12 @@ export default function ImpactCard() {
   const hasDeals = Boolean(data && data.doneDeals > 0);
 
   return (
-    <section
-      aria-labelledby="impact-heading"
-      aria-busy={isFetching}
-      className="rounded-3xl bg-white p-5 text-neutral-950 shadow-2xl shadow-black/40 sm:p-6"
+    <DashboardSection
+      id="impact-heading"
+      icon={Leaf}
+      title="E-waste kept in use"
+      badge="Estimate"
     >
-      <div className="flex flex-wrap items-center gap-3">
-        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-[#7c3aed]">
-          <Leaf size={22} aria-hidden="true" />
-        </span>
-        <h2
-          id="impact-heading"
-          className="text-base font-extrabold uppercase tracking-tight text-neutral-950 sm:text-lg"
-        >
-          E-waste kept in use
-        </h2>
-        <span className="ml-auto inline-flex items-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 px-2.5 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7c3aed]">
-          Estimate
-        </span>
-      </div>
-
       {isPending ? (
         <>
           <span className="sr-only" role="status">
@@ -64,11 +50,11 @@ export default function ImpactCard() {
       {isError && !data ? (
         <div
           role="alert"
-          className="mt-5 flex flex-col items-start gap-3 border-t border-neutral-200 pt-4 sm:flex-row sm:items-center sm:justify-between"
+          className="mt-4 flex flex-col items-start gap-3 border-t border-white/[0.08] pt-4 sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="text-sm font-semibold text-neutral-950">Couldn&apos;t estimate your impact</p>
-            <p className="mt-1 text-xs text-neutral-600">
+            <p className="text-sm font-semibold text-white">Couldn&apos;t estimate your impact</p>
+            <p className="mt-1 text-xs text-white/50">
               {error?.message || 'Something went wrong. Try again in a moment.'}
             </p>
           </div>
@@ -76,10 +62,10 @@ export default function ImpactCard() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className={`${BUTTON_BASE} shrink-0 border border-neutral-300 bg-neutral-100 text-neutral-900 hover:bg-neutral-200`}
+            className={`${BUTTON_BASE} shrink-0 border border-white/15 bg-white/[0.06] text-white hover:bg-white/10`}
           >
             <RefreshCw
-              size={16}
+              size={15}
               aria-hidden="true"
               className={isFetching ? 'animate-spin' : undefined}
             />
@@ -90,36 +76,35 @@ export default function ImpactCard() {
 
       {data ? (
         <>
-          <div className="mt-5 grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4">
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4c1d95]">
-                <span className="block sm:inline">Estimated</span>{' '}
-                <span className="block sm:inline">e-waste avoided</span>
+          <div className="mt-4 grid grid-cols-2 divide-x divide-white/[0.08] border-t border-white/[0.08] pt-4">
+            <div className="pr-4">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 sm:text-[11px]">
+                Estimated e-waste avoided
               </p>
-              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#7c3aed]">
+              <p className="mt-2 text-2xl font-extrabold leading-none tracking-tight text-[#a855f7] sm:text-3xl">
                 {kgFormatter.format(kg)}
-                <span className="ml-1 text-base font-bold text-[#4c1d95]">kg</span>
+                <span className="ml-1.5 text-sm font-semibold text-white/50">kg</span>
               </p>
             </div>
-            <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4c1d95]">
+            <div className="pl-4 sm:pl-6">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-white/50 sm:text-[11px]">
                 Devices reused
               </p>
-              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#4c1d95]">
+              <p className="mt-2 text-2xl font-extrabold leading-none tracking-tight text-[#a855f7] sm:text-3xl">
                 {data.doneDeals}
               </p>
             </div>
           </div>
           {hasDeals ? null : (
-            <p className="mt-4 text-sm leading-relaxed text-neutral-600">
+            <p className="mt-3 text-xs leading-relaxed text-white/50">
               No done deals yet. Mark a deal done and your estimate starts here.
             </p>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-[#4c1d95]">
+          <p className="mt-3 text-[11px] leading-relaxed text-white/40">
             A rough estimate based on average device weights by category; not a measured value.
           </p>
         </>
       ) : null}
-    </section>
+    </DashboardSection>
   );
 }

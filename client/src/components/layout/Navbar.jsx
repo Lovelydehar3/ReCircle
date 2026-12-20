@@ -1,6 +1,6 @@
-import { Link, NavLink, useLocation } from 'react-router-dom';
+import { Fragment } from 'react';
+import { Link, NavLink } from 'react-router-dom';
 import {
-  Home,
   LayoutDashboard,
   LogOut,
   Recycle,
@@ -10,9 +10,10 @@ import {
   Users,
 } from 'lucide-react';
 import IconButton from '../ui/IconButton';
+import CreateMenu from './CreateMenu';
 
 const NAV_ITEMS = [
-  { to: '/home', label: 'Home', icon: Home },
+  { to: '/home', label: 'E-waste', icon: Recycle },
   { to: '/study', label: 'Study', icon: BookOpen },
   { to: '/lost-found', label: 'Lost & Found', icon: Search },
   { to: '/teams', label: 'Teams', icon: Users },
@@ -33,14 +34,6 @@ function getInitials(name = '') {
 }
 
 export default function Navbar({ user, onLogout }) {
-  const location = useLocation();
-  const createTo = location.pathname.startsWith('/study')
-    ? '/create?section=STUDY'
-    : location.pathname.startsWith('/lost-found')
-    ? '/create/lost-found'
-    : location.pathname.startsWith('/teams')
-      ? '/create/team'
-      : '/create';
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
 
   return (
@@ -58,89 +51,37 @@ export default function Navbar({ user, onLogout }) {
         </div>
 
         <nav aria-label="Primary" className="flex items-center justify-center gap-1">
-          {items.slice(0, 1).map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end
-              title={item.label}
-              className={({ isActive }) =>
-                `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
-                  isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    size={20}
-                    aria-hidden="true"
-                    className={isActive ? 'text-accent-400' : undefined}
-                  />
-                  <span className={isActive ? undefined : 'sr-only'}>{item.label}</span>
-                  {isActive ? (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500"
-                    />
-                  ) : null}
-                </>
-              )}
-            </NavLink>
-          ))}
-          <NavLink
-            to={createTo}
-            title="Create"
-            aria-label="Create post"
-            className={({ isActive }) =>
-              `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
-                isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
-              }`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <Recycle size={20} aria-hidden="true" className={isActive ? 'text-accent-400' : undefined} />
-                {isActive ? (
+          {items.map((item) => (
+            <Fragment key={item.to}>
+              {item.to === '/dashboard' ? <CreateMenu placement="down" /> : null}
+              <NavLink
+                to={item.to}
+                end
+                title={item.label}
+                className={({ isActive }) =>
+                  `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
+                    isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
+                  }`
+                }
+              >
+                {({ isActive }) => (
                   <>
-                    <span>Create</span>
-                    <span aria-hidden="true" className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500" />
-                  </>
-                ) : (
-                  <span className="sr-only">Create</span>
-                )}
-              </>
-            )}
-          </NavLink>
-          {items.slice(1).map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              end
-              title={item.label}
-              className={({ isActive }) =>
-                `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
-                  isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
-                }`
-              }
-            >
-              {({ isActive }) => (
-                <>
-                  <item.icon
-                    size={20}
-                    aria-hidden="true"
-                    className={isActive ? 'text-accent-400' : undefined}
-                  />
-                  <span className={isActive ? undefined : 'sr-only'}>{item.label}</span>
-                  {isActive ? (
-                    <span
+                    <item.icon
+                      size={20}
                       aria-hidden="true"
-                      className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500"
+                      className={isActive ? 'text-accent-400' : undefined}
                     />
-                  ) : null}
-                </>
-              )}
-            </NavLink>
+                    <span className={isActive ? undefined : 'sr-only'}>{item.label}</span>
+                    {isActive ? (
+                      <span
+                        aria-hidden="true"
+                        className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500"
+                      />
+                    ) : null}
+                  </>
+                )}
+              </NavLink>
+            </Fragment>
           ))}
         </nav>
 

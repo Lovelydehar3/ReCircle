@@ -3,7 +3,11 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { LoaderCircle } from 'lucide-react';
-import { errorClass, fieldClass, labelClass } from '../auth/formStyles';
+import {
+  authErrorClass,
+  authFieldClass,
+  authLabelClass,
+} from '../auth/formStyles';
 import { useToast } from '../../hooks/useToast';
 import { ApiError } from '../../lib/api';
 import { markPostDone } from '../../lib/postsApi';
@@ -12,10 +16,10 @@ import { buildDonePayload, donePostSchema } from '../../lib/postSchemas';
 const DONE_FIELDS = new Set(['finalPrice', 'counterpartyEmail']);
 
 const SECONDARY_BUTTON =
-  'inline-flex h-11 items-center justify-center rounded-full border border-line bg-surface px-5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-sm font-semibold text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8430f5] disabled:cursor-not-allowed disabled:opacity-60';
 
 const SUBMIT_BUTTON =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#8430f5] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#7323dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8430f5] disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function DoneForm({ post, onCancel }) {
   const toast = useToast();
@@ -79,7 +83,7 @@ export default function DoneForm({ post, onCancel }) {
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mt-4 space-y-4">
       <div>
-        <label htmlFor={`${fieldId}-price`} className={labelClass}>
+        <label htmlFor={`${fieldId}-price`} className={authLabelClass}>
           Final price (₹)
         </label>
         <input
@@ -89,21 +93,21 @@ export default function DoneForm({ post, onCancel }) {
           autoComplete="off"
           aria-invalid={errors.finalPrice ? 'true' : undefined}
           aria-describedby={`${fieldId}-price-hint${errors.finalPrice ? ` ${priceErrorId}` : ''}`}
-          className={`${fieldClass(Boolean(errors.finalPrice))} mt-2`}
+          className={`${authFieldClass(Boolean(errors.finalPrice))} mt-1.5`}
           {...register('finalPrice')}
         />
-        <p id={`${fieldId}-price-hint`} className="mt-1.5 text-xs text-ink-dim">
+        <p id={`${fieldId}-price-hint`} className="mt-1.5 text-xs text-neutral-600">
           Defaults to the listed price. Enter 0 if you gave it for free.
         </p>
         {errors.finalPrice ? (
-          <p id={priceErrorId} role="alert" className={errorClass}>
+          <p id={priceErrorId} role="alert" className={authErrorClass}>
             {errors.finalPrice.message}
           </p>
         ) : null}
       </div>
 
       <div>
-        <label htmlFor={`${fieldId}-email`} className={labelClass}>
+        <label htmlFor={`${fieldId}-email`} className={authLabelClass}>
           Tag the student you dealt with (optional)
         </label>
         <input
@@ -114,14 +118,14 @@ export default function DoneForm({ post, onCancel }) {
           placeholder="student@example.com"
           aria-invalid={errors.counterpartyEmail ? 'true' : undefined}
           aria-describedby={`${fieldId}-email-hint${errors.counterpartyEmail ? ` ${emailErrorId}` : ''}`}
-          className={`${fieldClass(Boolean(errors.counterpartyEmail))} mt-2`}
+          className={`${authFieldClass(Boolean(errors.counterpartyEmail))} mt-1.5`}
           {...register('counterpartyEmail')}
         />
-        <p id={`${fieldId}-email-hint`} className="mt-1.5 text-xs text-ink-dim">
+        <p id={`${fieldId}-email-hint`} className="mt-1.5 text-xs text-neutral-600">
           Use the email on their ReCircle account. Only their name shows in history.
         </p>
         {errors.counterpartyEmail ? (
-          <p id={emailErrorId} role="alert" className={errorClass}>
+          <p id={emailErrorId} role="alert" className={authErrorClass}>
             {errors.counterpartyEmail.message}
           </p>
         ) : null}

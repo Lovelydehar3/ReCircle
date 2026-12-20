@@ -1,4 +1,4 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -108,7 +108,8 @@ export default function CreatePost() {
   const mutation = useMutation({ mutationFn: createPost });
 
   const type = useWatch({ control, name: 'type' });
-  const section = useWatch({ control, name: 'section' }) || initialSection;
+  const section = initialSection;
+  const isStudy = section === 'STUDY';
   const studyCategories = CATEGORIES.filter((item) => ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER', 'OTHER'].includes(item.value));
   const electronicsCategories = CATEGORIES.filter((item) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(item.value));
   const selectedCategory = useWatch({ control, name: 'category' }) || '';
@@ -116,16 +117,21 @@ export default function CreatePost() {
   const descriptionLength = (useWatch({ control, name: 'description' }) || '').length;
   const busy = isSubmitting || mutation.isPending;
 
+  useEffect(() => {
+    setValue('section', initialSection, { shouldDirty: false, shouldValidate: false });
+    setValue('category', '', { shouldDirty: false, shouldValidate: false });
+  }, [initialSection, setValue]);
+
   const id = (name) => `${baseId}-${name}`;
 
   const onSubmit = async (values) => {
     setFormError('');
     clearErrors();
     try {
-      await mutation.mutateAsync(buildPostPayload(values));
+      await mutation.mutateAsync(buildPostPayload({ ...values, section: initialSection }));
       toast.success('Post published');
       queryClient.invalidateQueries({ queryKey: ['posts'] });
-      navigate('/home');
+      navigate(isStudy ? '/study' : '/home');
     } catch (error) {
       const message =
         error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
@@ -157,8 +163,12 @@ export default function CreatePost() {
       <SectionHeading
         as="h1"
         id="create-heading"
-        title="Create a post"
-        subtitle="Sell or request a device"
+        title={isStudy ? 'Create study post' : 'Create e-waste post'}
+        subtitle={
+          isStudy
+            ? 'Sell, donate or request books & study material'
+            : 'Sell, donate or request electronics'
+        }
       />
 
       <form
@@ -180,8 +190,8 @@ export default function CreatePost() {
         ) : null}
 
         <fieldset>
-          <legend className={authLabelClass}>I want to</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
+          <legend className="sr-only">I want to</legend>
+          <div className="grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
             {[
               { value: 'SELL', label: 'Sell or donate', icon: Tag },
               { value: 'REQUEST', label: 'Request', icon: HandHeart },
@@ -202,30 +212,34 @@ export default function CreatePost() {
           </div>
         </fieldset>
 
-        <fieldset>
-          <legend className={authLabelClass}>Section</legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
-            {['ELECTRONICS', 'STUDY'].map((value) => (
-              <label key={value} className="relative block cursor-pointer">
-                <input type="radio" value={value} className="peer sr-only" {...register('section', { onChange: () => setValue('category', '', { shouldDirty: true, shouldValidate: true }) })} />
-                <span className="flex h-11 items-center justify-center rounded-full text-sm font-semibold text-neutral-600 peer-checked:bg-[#8430f5] peer-checked:text-white">{value === 'STUDY' ? 'Study material' : 'Electronics'}</span>
-              </label>
-            ))}
-          </div>
-        </fieldset>
-
         <Field
           id={id('title')}
           label="Title"
           error={errors.title?.message}
-          helper={isSell ? 'The device name, for example Redmi Note 10.' : 'What you are looking for.'}
+          helper={
+            isStudy
+              ? isSell
+                ? 'The item name, for example Engineering Maths book.'
+                : 'What book or study item you are looking for.'
+              : isSell
+                ? 'The device name, for example Redmi Note 10.'
+                : 'What you are looking for.'
+          }
         >
           <input
             id={id('title')}
             type="text"
             maxLength={80}
             autoComplete="off"
-            placeholder={isSell ? 'Redmi Note 10' : 'Laptop charger, 65W Type-C'}
+            placeholder={
+              isStudy
+                ? isSell
+                  ? 'Engineering Mathematics Vol. 1'
+                  : 'Previous year question papers'
+                : isSell
+                  ? 'Redmi Note 10'
+                  : 'Laptop charger, 65W Type-C'
+            }
             aria-invalid={invalid('title')}
             aria-describedby={describedBy(id('title'), errors.title, true)}
             className={authFieldClass(Boolean(errors.title))}
@@ -255,26 +269,36 @@ export default function CreatePost() {
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
-          <Field id={id('brand')} label="Brand" hint="(optional)" error={errors.brand?.message}>
+          <Field
+            id={id('brand')}
+            label={isStudy ? 'Subject / Author' : 'Brand'}
+            hint="(optional)"
+            error={errors.brand?.message}
+          >
             <input
               id={id('brand')}
               type="text"
               maxLength={40}
               autoComplete="off"
-              placeholder="Xiaomi"
+              placeholder={isStudy ? 'e.g. DSA / B.S. Grewal' : 'Xiaomi'}
               aria-invalid={invalid('brand')}
               aria-describedby={describedBy(id('brand'), errors.brand, false)}
               className={authFieldClass(Boolean(errors.brand))}
               {...register('brand')}
             />
           </Field>
-          <Field id={id('model')} label="Model" hint="(optional)" error={errors.model?.message}>
+          <Field
+            id={id('model')}
+            label={isStudy ? 'Batch / Semester' : 'Model'}
+            hint="(optional)"
+            error={errors.model?.message}
+          >
             <input
               id={id('model')}
               type="text"
               maxLength={60}
               autoComplete="off"
-              placeholder="Note 10"
+              placeholder={isStudy ? 'e.g. 2024–28 / Sem 3' : 'Note 10'}
               aria-invalid={invalid('model')}
               aria-describedby={describedBy(id('model'), errors.model, false)}
               className={authFieldClass(Boolean(errors.model))}
@@ -289,14 +313,20 @@ export default function CreatePost() {
             label={isSell ? 'Used for (years)' : 'Max used for (years)'}
             hint={isSell ? undefined : '(optional)'}
             error={errors.ageYears?.message}
-            helper={isSell ? 'Use 0 if brand new or under a year.' : undefined}
+            helper={
+              isSell
+                ? isStudy
+                  ? 'Use 0 if latest edition or under a year.'
+                  : 'Use 0 if brand new or under a year.'
+                : undefined
+            }
           >
             <input
               id={id('ageYears')}
               type="text"
               inputMode="decimal"
               autoComplete="off"
-              placeholder={isSell ? '2' : '3'}
+              placeholder={isStudy ? (isSell ? '1' : '2') : isSell ? '2' : '3'}
               aria-invalid={invalid('ageYears')}
               aria-describedby={describedBy(id('ageYears'), errors.ageYears, isSell)}
               className={authFieldClass(Boolean(errors.ageYears))}
@@ -359,7 +389,11 @@ export default function CreatePost() {
             id={id('description')}
             rows={5}
             maxLength={1000}
-            placeholder="Working condition, what is included, any scratches or faults."
+            placeholder={
+              isStudy
+                ? 'Topics covered, edition, handwritten or printed, any missing pages or highlights.'
+                : 'Working condition, what is included, any scratches or faults.'
+            }
             aria-invalid={invalid('description')}
             aria-describedby={describedBy(id('description'), errors.description, false)}
             className={authTextareaClass(Boolean(errors.description))}

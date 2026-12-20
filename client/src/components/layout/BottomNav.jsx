@@ -1,8 +1,9 @@
-import { NavLink, useLocation } from 'react-router-dom';
-import { Home, LayoutDashboard, Recycle, Search, Shield, Users, BookOpen } from 'lucide-react';
+import { NavLink } from 'react-router-dom';
+import { LayoutDashboard, Recycle, Search, Shield, Users, BookOpen } from 'lucide-react';
+import CreateMenu from './CreateMenu';
 
 const NAV_ITEMS = [
-  { to: '/home', label: 'Home', icon: Home },
+  { to: '/home', label: 'E-waste', icon: Recycle },
   { to: '/study', label: 'Study', icon: BookOpen },
   { to: '/lost-found', label: 'Lost & Found', icon: Search },
   { to: '/teams', label: 'Teams', icon: Users },
@@ -11,14 +12,6 @@ const NAV_ITEMS = [
 ];
 
 export default function BottomNav({ user = null }) {
-  const location = useLocation();
-  const createTo = location.pathname.startsWith('/study')
-    ? '/create?section=STUDY'
-    : location.pathname.startsWith('/lost-found')
-    ? '/create/lost-found'
-    : location.pathname.startsWith('/teams')
-      ? '/create/team'
-      : '/create';
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
 
   return (
@@ -51,27 +44,7 @@ export default function BottomNav({ user = null }) {
           )}
         </NavLink>
       ))}
-      <NavLink
-        to={createTo}
-        aria-label="Create post"
-        title="Create"
-        className={({ isActive }) =>
-          `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-3 transition-colors duration-150 ${
-            isActive ? 'bg-accent-600/15 text-accent-400' : 'text-ink-dim hover:text-ink'
-          }`
-        }
-      >
-        {({ isActive }) => (
-          <>
-            <Recycle size={20} aria-hidden="true" />
-            {isActive ? (
-              <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.12em]">Create</span>
-            ) : (
-              <span className="sr-only">Create</span>
-            )}
-          </>
-        )}
-      </NavLink>
+      <CreateMenu placement="up" />
       {items.filter((item) => item.to === '/dashboard' || (item.to === '/admin' && item.adminOnly)).filter((item) => item.to !== '/admin' || user?.role === 'ADMIN').map((item) => (
         <NavLink
           key={item.to}

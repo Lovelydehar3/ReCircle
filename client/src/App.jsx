@@ -25,40 +25,45 @@ function AuthenticatedShell() {
 
 export default function App() {
   return (
-    <Routes>
-      <Route path="/" element={<Login />} />
-      <Route path="/login" element={<Login />} />
-      <Route path="/register" element={<Register />} />
+    <>
+      <div className="app-bg" aria-hidden="true" />
+      <div className="relative z-10">
+        <Routes>
+          <Route path="/" element={<Login />} />
+          <Route path="/login" element={<Login />} />
+          <Route path="/register" element={<Register />} />
 
-      <Route element={<ProtectedRoute />}>
-        <Route element={<AuthenticatedShell />}>
-          <Route path="/home" element={<Home />} />
-          <Route path="/study" element={<Study />} />
-          <Route path="/create" element={<CreatePost />} />
-          <Route path="/post/:id" element={<PostDetail />} />
-          <Route path="/dashboard" element={<Dashboard />} />
-          <Route path="/lost-found" element={<LostFoundFeed />} />
-          <Route path="/lost-found/:id" element={<LostFoundDetail />} />
-          <Route path="/create/lost-found" element={<CreateLostFound />} />
-          <Route path="/teams" element={<TeamsFeed />} />
-          <Route path="/teams/:id" element={<TeamDetail />} />
-          <Route path="/create/team" element={<CreateTeam />} />
-          <Route element={<ProtectedRoute adminOnly />}>
-            <Route
-              path="/admin"
-              element={
-                <PlaceholderPage
-                  title="Admin"
-                  subtitle="Reports, users and campus stats"
-                  description="Moderation tools arrive in a later build slice."
+          <Route element={<ProtectedRoute />}>
+            <Route element={<AuthenticatedShell />}>
+              <Route path="/home" element={<Home />} />
+              <Route path="/study" element={<Study />} />
+              <Route path="/create" element={<CreatePost />} />
+              <Route path="/post/:id" element={<PostDetail />} />
+              <Route path="/dashboard" element={<Dashboard />} />
+              <Route path="/lost-found" element={<LostFoundFeed />} />
+              <Route path="/lost-found/:id" element={<LostFoundDetail />} />
+              <Route path="/create/lost-found" element={<CreateLostFound />} />
+              <Route path="/teams" element={<TeamsFeed />} />
+              <Route path="/teams/:id" element={<TeamDetail />} />
+              <Route path="/create/team" element={<CreateTeam />} />
+              <Route element={<ProtectedRoute adminOnly />}>
+                <Route
+                  path="/admin"
+                  element={
+                    <PlaceholderPage
+                      title="Admin"
+                      subtitle="Reports, users and campus stats"
+                      description="Moderation tools arrive in a later build slice."
+                    />
+                  }
                 />
-              }
-            />
+              </Route>
+            </Route>
           </Route>
-        </Route>
-      </Route>
 
-      <Route path="*" element={<NotFound />} />
-    </Routes>
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </div>
+    </>
   );
 }

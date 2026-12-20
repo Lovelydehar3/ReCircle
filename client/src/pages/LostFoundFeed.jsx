@@ -1,16 +1,28 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
-import { Plus, Search } from 'lucide-react';
-import SectionHeading from '../components/ui/SectionHeading';
-import RoundedSelect from '../components/ui/RoundedSelect';
+import { Search } from 'lucide-react';
+import {
+  CardGrid,
+  CategorySelect,
+  FilterPills,
+  PageContainer,
+  PageHeader,
+  SearchBar,
+} from '../components/feed/FeedLayout';
 import { getLostFoundFeed } from '../lib/simpleFeaturesApi';
 import { LOST_FOUND_CATEGORIES } from '../lib/constants';
 
+const KIND_OPTIONS = [
+  { value: '', label: 'ALL' },
+  { value: 'LOST', label: 'LOST' },
+  { value: 'FOUND', label: 'FOUND' },
+];
+
 function LostFoundArt() {
   return (
-    <div className="flex aspect-[16/8] items-center justify-center bg-accent-600/10" aria-hidden="true">
-      <Search size={42} className="text-accent-400" />
+    <div className="flex h-40 w-full items-center justify-center bg-accent-600/10" aria-hidden="true">
+      <Search size={36} className="text-accent-400" />
     </div>
   );
 }
@@ -69,27 +81,28 @@ export default function LostFoundFeed() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-6xl">
-      <div className="flex items-start justify-between gap-3">
-        <SectionHeading as="h1" title="Lost & Found" subtitle="Campus lost items" />
-        <Link to="/create/lost-found" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent-600 px-4 text-sm font-semibold text-white">
-          <Plus size={18} /> New post
-        </Link>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Lost & Found"
+        subtitle="Campus lost items"
+        createTo="/create/lost-found"
+      />
 
-      <div className="mt-6 space-y-3">
-        <div className="relative">
-          <Search size={16} className="absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500" />
-          <input value={search} onChange={(event) => setSearch(event.target.value)} aria-label="Search Lost & Found" placeholder="Search item or place" className="h-11 w-full rounded-full border border-neutral-300 bg-white pl-10 pr-4 text-sm text-neutral-950 [color-scheme:light]" />
-        </div>
-        <div className="flex gap-2 overflow-x-auto scrollbar-slim">
-          {[['', 'All'], ['LOST', 'Lost'], ['FOUND', 'Found']].map(([value, label]) => (
-            <button key={value || 'all'} type="button" onClick={() => setKind(value)} className={`h-11 shrink-0 rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.14em] ${kind === value ? 'border-accent-600 bg-accent-600 text-white' : 'border-line bg-surface text-ink-dim'}`}>
-              {label}
-            </button>
-          ))}
-        </div>
-        <RoundedSelect
+      <div className="mt-4 space-y-3">
+        <SearchBar
+          id="lost-found-search"
+          label="Search Lost & Found"
+          value={search}
+          onChange={setSearch}
+          placeholder="Search item or place"
+        />
+        <FilterPills
+          ariaLabel="Item status"
+          options={KIND_OPTIONS}
+          value={kind}
+          onChange={setKind}
+        />
+        <CategorySelect
           ariaLabel="Lost & Found category"
           value={category}
           onChange={(value) => {
@@ -104,32 +117,89 @@ export default function LostFoundFeed() {
         />
       </div>
 
-      {query.isPending ? <div className="mt-6 h-48 animate-pulse rounded-3xl bg-surface-2" /> : null}
-      {query.isError ? <p role="alert" className="mt-6 rounded-2xl border border-danger/30 bg-surface p-5 text-danger">{query.error.message}</p> : null}
-      {!query.isPending && items.length === 0 ? <div className="mt-6 rounded-3xl bg-white p-8 text-center text-neutral-950">No Lost & Found posts yet.</div> : null}
+      <div className="mt-5">
+        {query.isPending ? (
+          <CardGrid>
+            {[0, 1, 2, 3].map((n) => (
+              <li key={n} className="skeleton h-80 rounded-2xl" />
+            ))}
+          </CardGrid>
+        ) : null}
+        {query.isError ? (
+          <p role="alert" className="rounded-2xl border border-danger/30 bg-surface p-5 text-danger">
+            {query.error.message}
+          </p>
+        ) : null}
+        {!query.isPending && items.length === 0 ? (
+          <div className="rounded-2xl bg-white p-8 text-center text-neutral-950">
+            No Lost & Found posts yet.
+          </div>
+        ) : null}
 
-      <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
-        {items.map((post) => (
-          <li key={post._id}>
-            <Link to={`/lost-found/${post._id}`} state={{ from: '/lost-found' }} className="block overflow-hidden rounded-3xl border border-neutral-200 bg-white text-neutral-950 shadow-lg">
-              {post.imageUrl ? (
-                <img src={post.imageUrl} loading="lazy" referrerPolicy="no-referrer" onError={(event) => { event.currentTarget.style.display = 'none'; event.currentTarget.nextElementSibling?.removeAttribute('hidden'); }} className="aspect-[16/8] w-full object-cover" alt={post.itemName} />
-              ) : null}
-              <div hidden={Boolean(post.imageUrl)}><LostFoundArt /></div>
-              <div className="p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${post.kind === 'LOST' ? 'border border-accent-500 text-accent-700' : 'bg-accent-600 text-white'}`}>{post.kind}</span>
-                  <time className="text-xs text-neutral-500" dateTime={post.eventDate}>{post.eventDate}</time>
-                </div>
-                <h2 className="mt-3 text-lg font-bold">{post.itemName}</h2>
-                <p className="mt-1 text-sm text-neutral-600">{post.place}</p>
-                <p className="mt-3 text-xs text-neutral-600">{post.owner?.name} · {post.owner?.department} · Year {post.owner?.year}</p>
-              </div>
-            </Link>
-          </li>
-        ))}
-      </ul>
-      {query.hasNextPage ? <div ref={sentinelRef} className="h-px" /> : null}
-    </section>
+        {items.length > 0 ? (
+          <CardGrid>
+            {items.map((post) => (
+              <li key={post._id} className="flex">
+                <Link
+                  to={`/lost-found/${post._id}`}
+                  state={{ from: '/lost-found' }}
+                  className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-950 shadow-lg transition-colors duration-200 hover:border-[#8430f5]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
+                >
+                  {post.imageUrl ? (
+                    <img
+                      src={post.imageUrl}
+                      loading="lazy"
+                      referrerPolicy="no-referrer"
+                      onError={(event) => {
+                        event.currentTarget.style.display = 'none';
+                        event.currentTarget.nextElementSibling?.removeAttribute('hidden');
+                      }}
+                      className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+                      alt={post.itemName}
+                    />
+                  ) : null}
+                  <div hidden={Boolean(post.imageUrl)}>
+                    <LostFoundArt />
+                  </div>
+                  <div className="flex flex-1 flex-col p-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${
+                          post.kind === 'LOST'
+                            ? 'border border-accent-500 text-accent-700'
+                            : 'bg-accent-600 text-white'
+                        }`}
+                      >
+                        {post.kind}
+                      </span>
+                      <time className="text-[11px] text-neutral-500" dateTime={post.eventDate}>
+                        {post.eventDate}
+                      </time>
+                    </div>
+                    <h2 className="mt-2 truncate text-[15px] font-bold leading-snug text-neutral-950">
+                      {post.itemName}
+                    </h2>
+                    <div className="mt-1.5 space-y-1 text-xs text-neutral-600">
+                      <p className="truncate">{post.place}</p>
+                      <p className="truncate text-[11px] text-neutral-500">
+                        {[post.owner?.name, post.owner?.department, post.owner?.year ? `Year ${post.owner.year}` : null]
+                          .filter(Boolean)
+                          .join(' · ')}
+                      </p>
+                    </div>
+                    <div className="mt-auto pt-3">
+                      <span className="flex h-9 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-semibold text-[#5b21b6] transition-colors duration-150 group-hover:border-[#6d28d9] group-hover:bg-[#6d28d9] group-hover:text-white">
+                        View details
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </li>
+            ))}
+          </CardGrid>
+        ) : null}
+        {query.hasNextPage ? <div ref={sentinelRef} className="h-px" /> : null}
+      </div>
+    </PageContainer>
   );
 }
