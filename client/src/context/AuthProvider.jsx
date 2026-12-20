@@ -77,12 +77,42 @@ export default function AuthProvider({ children }) {
     [startSession],
   );
 
-  const register = useCallback(
-    async (payload) => {
-      const data = await apiRequest('/auth/register', { method: 'POST', body: payload });
+  const requestRegisterOtp = useCallback(
+    async (payload) =>
+      apiRequest('/auth/register/request-otp', { method: 'POST', body: payload }),
+    [],
+  );
+
+  const resendRegisterOtp = useCallback(
+    async ({ email }) =>
+      apiRequest('/auth/register/resend-otp', { method: 'POST', body: { email } }),
+    [],
+  );
+
+  const verifyRegisterOtp = useCallback(
+    async ({ email, otp }) => {
+      const data = await apiRequest('/auth/register/verify', {
+        method: 'POST',
+        body: { email, otp },
+      });
       return startSession(data);
     },
     [startSession],
+  );
+
+  const forgotPassword = useCallback(
+    async ({ email }) =>
+      apiRequest('/auth/forgot-password', { method: 'POST', body: { email } }),
+    [],
+  );
+
+  const resetPassword = useCallback(
+    async ({ email, otp, newPassword }) =>
+      apiRequest('/auth/reset-password', {
+        method: 'POST',
+        body: { email, otp, newPassword },
+      }),
+    [],
   );
 
   const logout = useCallback(() => {
@@ -102,8 +132,28 @@ export default function AuthProvider({ children }) {
   const user = token && meQuery.data ? meQuery.data : null;
 
   const value = useMemo(
-    () => ({ user, status, login, register, logout }),
-    [user, status, login, register, logout],
+    () => ({
+      user,
+      status,
+      login,
+      requestRegisterOtp,
+      resendRegisterOtp,
+      verifyRegisterOtp,
+      forgotPassword,
+      resetPassword,
+      logout,
+    }),
+    [
+      user,
+      status,
+      login,
+      requestRegisterOtp,
+      resendRegisterOtp,
+      verifyRegisterOtp,
+      forgotPassword,
+      resetPassword,
+      logout,
+    ],
   );
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;

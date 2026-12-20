@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { CircleAlert, LoaderCircle } from 'lucide-react';
+import { ArrowLeft, CircleAlert, LoaderCircle } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import AuthLoader from '../components/auth/AuthLoader';
 import PasswordInput from '../components/auth/PasswordInput';
@@ -11,22 +11,29 @@ import {
   authErrorClass,
   authFieldClass,
   authLabelClass,
+  authLinkClass,
   authPrimaryButtonClass,
   textLinkClass,
 } from '../components/auth/formStyles';
 import { useAuth } from '../hooks/useAuth';
+import { useCountdown } from '../hooks/useCountdown';
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
-import { registerSchema } from '../lib/authSchemas';
+import { registerSchema, verifyRegisterOtpSchema } from '../lib/authSchemas';
 import { DEPARTMENTS, YEAR_OPTIONS } from '../lib/constants';
 
 const REGISTER_FIELDS = new Set(['name', 'email', 'password', 'department', 'year']);
 
 export default function Register() {
-  const { status, register: registerAccount } = useAuth();
+  const { status, requestRegisterOtp, resendRegisterOtp, verifyRegisterOtp } = useAuth();
   const toast = useToast();
   const navigate = useNavigate();
+  const [step, setStep] = useState('details');
+  const [pendingEmail, setPendingEmail] = useState('');
   const [formError, setFormError] = useState('');
+  const [otpError, setOtpError] = useState('');
+  const [isResending, setIsResending] = useState(false);
+  const { seconds, start: startCountdown, stop: stopCountdown } = useCountdown();
 
   const {
     register,
@@ -39,6 +46,19 @@ export default function Register() {
   } = useForm({
     resolver: zodResolver(registerSchema),
     defaultValues: { name: '', email: '', password: '', department: '', year: '' },
+    mode: 'onTouched',
+  });
+
+  const {
+    register: registerOtp,
+    handleSubmit: handleOtpSubmit,
+    setError: setOtpFieldError,
+    clearErrors: clearOtpErrors,
+    reset: resetOtpForm,
+    formState: { errors: otpErrors, isSubmitting: isVerifyingOtp },
+  } = useForm({
+    resolver: zodResolver(verifyRegisterOtpSchema),
+    defaultValues: { otp: '' },
     mode: 'onTouched',
   });
 
@@ -56,15 +76,20 @@ export default function Register() {
     setFormError('');
     clearErrors();
     try {
-      await registerAccount({
+      const email = values.email.trim().toLowerCase();
+      await requestRegisterOtp({
         name: values.name,
-        email: values.email,
+        email,
         password: values.password,
         department: values.department,
         year: Number(values.year),
       });
-      toast.success('Account created. Welcome to ReCircle!');
-      navigate('/home', { replace: true });
+      setPendingEmail(email);
+      resetOtpForm({ otp: '' });
+      setOtpError('');
+      setStep('otp');
+      startCountdown(60);
+      toast.success('Verification code sent. Check your email.');
     } catch (error) {
       const message =
         error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
@@ -86,6 +111,162 @@ export default function Register() {
       toast.error(message);
     }
   };
+
+  const onVerifyOtp = async (values) => {
+    setOtpError('');
+    clearOtpErrors();
+    try {
+      await verifyRegisterOtp({ email: pendingEmail, otp: values.otp.trim() });
+      toast.success('Email verified. Welcome to ReCircle!');
+      navigate('/home', { replace: true });
+    } catch (error) {
+      const message =
+        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+      const issues =
+        error instanceof ApiError && Array.isArray(error.errors) ? error.errors : [];
+      let hasOtpIssue = false;
+      for (const issue of issues) {
+        if (issue.field === 'otp') {
+          setOtpFieldError('otp', { type: 'server', message: issue.message });
+          hasOtpIssue = true;
+        }
+      }
+      if (!hasOtpIssue) setOtpError(message);
+      toast.error(message);
+    }
+  };
+
+  const onResendOtp = async () => {
+    if (seconds > 0 || isResending) return;
+    setIsResending(true);
+    try {
+      await resendRegisterOtp({ email: pendingEmail });
+      startCountdown(60);
+      toast.success('A new verification code has been sent.');
+    } catch (error) {
+      const message =
+        error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
+      if (error instanceof ApiError && error.code === 'OTP_RESEND_COOLDOWN') {
+        startCountdown(60);
+      }
+      toast.error(message);
+    } finally {
+      setIsResending(false);
+    }
+  };
+
+  const onBackToDetails = () => {
+    setStep('details');
+    setPendingEmail('');
+    setOtpError('');
+    stopCountdown();
+    resetOtpForm({ otp: '' });
+    clearOtpErrors();
+  };
+
+  if (step === 'otp') {
+    return (
+      <AuthLayout
+        footer={
+          <>
+            Already have an account?{' '}
+            <Link to="/login" className={textLinkClass}>
+              Log in
+            </Link>
+          </>
+        }
+        title="Verify your email"
+        subtitle={`Enter the 6-digit code sent to ${pendingEmail}.`}
+      >
+        <form
+          onSubmit={handleOtpSubmit(onVerifyOtp)}
+          onChange={() => {
+            if (otpError) setOtpError('');
+          }}
+          noValidate
+          className="mt-6 space-y-4"
+        >
+          {otpError ? (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+            >
+              <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
+              <p>{otpError}</p>
+            </div>
+          ) : null}
+
+          <div>
+            <label htmlFor="register-otp" className={authLabelClass}>
+              Verification code
+            </label>
+            <input
+              id="register-otp"
+              type="text"
+              inputMode="numeric"
+              autoComplete="one-time-code"
+              pattern="[0-9]*"
+              maxLength={6}
+              placeholder="000000"
+              aria-invalid={otpErrors.otp ? 'true' : undefined}
+              aria-describedby={otpErrors.otp ? 'register-otp-error' : undefined}
+              className={`${authFieldClass(Boolean(otpErrors.otp))} mt-1.5 text-center text-lg font-semibold tracking-[0.4em]`}
+              {...registerOtp('otp')}
+            />
+            {otpErrors.otp ? (
+              <p id="register-otp-error" role="alert" className={authErrorClass}>
+                {otpErrors.otp.message}
+              </p>
+            ) : null}
+          </div>
+
+          <button
+            type="submit"
+            className={authPrimaryButtonClass}
+            disabled={isVerifyingOtp}
+            aria-busy={isVerifyingOtp}
+          >
+            {isVerifyingOtp ? (
+              <>
+                <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />
+                Verifying…
+              </>
+            ) : (
+              'Verify and create account'
+            )}
+          </button>
+
+          <div className="flex flex-col items-center gap-1 text-center">
+            <p className="text-sm text-neutral-600">Didn&apos;t get the code?</p>
+            <button
+              type="button"
+              onClick={onResendOtp}
+              disabled={seconds > 0 || isResending}
+              aria-busy={isResending}
+              className={`${authLinkClass} inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline`}
+            >
+              {isResending ? (
+                <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />
+              ) : null}
+              {isResending
+                ? 'Sending…'
+                : seconds > 0
+                  ? `Resend code in ${seconds}s`
+                  : 'Resend code'}
+            </button>
+            <button
+              type="button"
+              onClick={onBackToDetails}
+              className={`${authLinkClass} inline-flex min-h-11 items-center gap-1.5 px-2 text-sm`}
+            >
+              <ArrowLeft size={16} aria-hidden="true" />
+              Back to details
+            </button>
+          </div>
+        </form>
+      </AuthLayout>
+    );
+  }
 
   return (
     <AuthLayout
@@ -126,7 +307,7 @@ export default function Register() {
             id="register-name"
             type="text"
             autoComplete="name"
-            placeholder="Asha Verma"
+            placeholder="Lovepreet Singh"
             aria-invalid={errors.name ? 'true' : undefined}
             aria-describedby={errors.name ? 'register-name-error' : undefined}
             className={`${authFieldClass(Boolean(errors.name))} mt-1.5`}
@@ -237,10 +418,10 @@ export default function Register() {
           {isSubmitting ? (
             <>
               <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />
-              Creating account…
+              Sending code…
             </>
           ) : (
-            'Create account'
+            'Send verification code'
           )}
         </button>
       </form>

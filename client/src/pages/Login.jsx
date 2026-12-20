@@ -159,15 +159,12 @@ export default function Login() {
         </button>
 
         <div className="text-center">
-          <button
-            type="button"
-            className={`${authLinkClass} inline-flex min-h-11 items-center px-2 text-sm`}
-            onClick={() =>
-              toast.error('Password reset is not available yet. Ask an admin for help.')
-            }
+          <Link
+            to="/forgot-password"
+            className={`${authLinkClass} inline-flex min-h-11 items-center justify-center px-2 text-sm`}
           >
             Forgot password?
-          </button>
+          </Link>
         </div>
       </form>
 

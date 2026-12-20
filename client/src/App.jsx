@@ -8,6 +8,7 @@ import PostDetail from './pages/PostDetail';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import Register from './pages/Register';
+import ForgotPassword from './pages/ForgotPassword';
 import NotFound from './pages/NotFound';
 import LostFoundFeed from './pages/LostFoundFeed';
 import LostFoundDetail from './pages/LostFoundDetail';
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/" element={<Login />} />
           <Route path="/login" element={<Login />} />
           <Route path="/register" element={<Register />} />
+          <Route path="/forgot-password" element={<ForgotPassword />} />
 
           <Route element={<ProtectedRoute />}>
             <Route element={<AuthenticatedShell />}>
