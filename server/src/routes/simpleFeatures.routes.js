@@ -5,7 +5,6 @@ const { createLimiter, doneLimiter, teamRequestLimiter } = require('../middlewar
 
 const router = express.Router();
 
-router.get('/feed', requireAuth, controller.unifiedFeed);
 router.get('/lost-found', requireAuth, controller.lostFoundFeed);
 router.post('/lost-found', requireAuth, createLimiter, controller.lostFoundCreate);
 router.get('/lost-found/mine', requireAuth, controller.lostFoundMine);

@@ -2,7 +2,6 @@ const { z } = require('zod');
 const asyncHandler = require('../utils/asyncHandler');
 const service = require('../services/simpleFeature.service');
 const {
-  unifiedFeedSchema,
   lostFoundCreateSchema,
   lostFoundFeedSchema,
   teamCreateSchema,
@@ -16,11 +15,6 @@ const {
 function validateCursorQuery(schema, query) {
   return schema.parse(query ?? {});
 }
-
-const unifiedFeed = asyncHandler(async (req, res) => {
-  const input = unifiedFeedSchema.parse(req.query ?? {});
-  res.status(200).json(await service.unifiedFeed(input));
-});
 
 const lostFoundCreate = asyncHandler(async (req, res) => {
   const input = lostFoundCreateSchema.parse(req.body ?? {});
@@ -85,7 +79,6 @@ const teamMyRequests = asyncHandler(async (req, res) => {
 });
 
 module.exports = {
-  unifiedFeed,
   lostFoundCreate,
   lostFoundFeed,
   lostFoundMine,

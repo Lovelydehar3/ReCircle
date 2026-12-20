@@ -34,16 +34,6 @@ const limitSchema = z
   .transform((value) => (value ? Number(value) : 12))
   .refine((value) => Number.isInteger(value) && value >= 1 && value <= 30, 'Limit must be 1–30');
 
-const unifiedFeedSchema = z.object({
-  type: z.enum(['ALL', 'SELL', 'REQUEST', 'LOST', 'FOUND', 'TEAMS', 'FREE_ONLY']).optional().default('ALL'),
-  category: z.string().trim().max(30).optional(),
-  skill: z.string().trim().max(30).optional(),
-  mode: z.enum(['ONLINE', 'OFFLINE', 'HYBRID']).optional(),
-  q: z.string().trim().optional(),
-  limit: limitSchema,
-  cursor: cursorSchema,
-});
-
 const lostFoundCreateSchema = z.object({
   kind: z.enum(['LOST', 'FOUND']),
   category: z.enum(['ELECTRONICS', 'BOOKS_NOTES', 'ID_CARDS', 'KEYS', 'BOTTLE_BAG', 'CLOTHING', 'OTHER']).optional().default('OTHER'),
@@ -117,7 +107,6 @@ const requestDecisionSchema = z.object({
 });
 
 module.exports = {
-  unifiedFeedSchema,
   lostFoundCreateSchema,
   lostFoundFeedSchema,
   teamCreateSchema,

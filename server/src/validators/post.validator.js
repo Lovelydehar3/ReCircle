@@ -4,6 +4,8 @@ const {
   POST_TYPES,
   POST_CATEGORIES,
   POST_CONDITIONS,
+  POST_SECTIONS,
+  getPostSection,
   FEED_DEFAULT_LIMIT,
   FEED_MAX_LIMIT,
   HISTORY_TABS,
@@ -79,6 +81,15 @@ const createPostSchema = z
       .min(3, 'Title must be 3–80 characters')
       .max(80, 'Title must be 3–80 characters'),
     category: z.enum(POST_CATEGORIES, { error: 'Choose a category' }),
+    section: z.enum(POST_SECTIONS, { error: 'Choose Electronics or Study' }).optional(),
+    subject: optionalText(60, 'Subject'),
+    semester: optionalText(20, 'Semester'),
+    paperYear: optionalText(20, 'Paper year'),
+    pickupPlace: optionalText(80, 'Pickup place'),
+    usageAge: optionalText(40, 'Usage age'),
+    accessories: optionalText(120, 'Accessories'),
+    hasBill: z.boolean().optional(),
+    negotiable: z.boolean().optional(),
     brand: optionalText(40, 'Brand'),
     model: optionalText(60, 'Model'),
     ageYears: optionalNumber('Age', 0, 20),
@@ -110,6 +121,14 @@ const createPostSchema = z
   })
   .check((ctx) => {
     const data = ctx.value;
+    if (data.section && data.section !== getPostSection(data.category)) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['section'],
+        message: 'Section does not match the selected category',
+        input: data.section,
+      });
+    }
     if (data.type === 'SELL') {
       if (data.ageYears === undefined) {
         ctx.issues.push({
@@ -204,6 +223,7 @@ const feedQuerySchema = z.object({
   cursor: cursorField,
   type: z.enum(POST_TYPES, { error: 'Choose Sell or Request' }).optional(),
   category: z.enum(POST_CATEGORIES, { error: 'Choose a category' }).optional(),
+  section: z.enum(POST_SECTIONS, { error: 'Choose Electronics or Study' }).optional(),
   free: freeFilterSchema.optional(),
   q: qSchema,
 });

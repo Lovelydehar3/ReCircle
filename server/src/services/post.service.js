@@ -3,7 +3,7 @@ const User = require('../models/User');
 const AppError = require('../utils/AppError');
 const { encodeCursor } = require('../validators/post.validator');
 const { escapeRegExp } = require('../utils/escapeRegExp');
-const { MAX_POSTS_PER_DAY, MAX_ACTIVE_POSTS, DAY_MS, CONTACT_METHODS } = require('../utils/postConstants');
+const { MAX_POSTS_PER_DAY, MAX_ACTIVE_POSTS, DAY_MS, CONTACT_METHODS, STUDY_CATEGORIES } = require('../utils/postConstants');
 
 function toOwnerSummary(owner) {
   if (!owner) {
@@ -26,6 +26,14 @@ function toPostSummary(post, owner = post.owner) {
     condition: post.condition,
     description: post.description,
     ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
+    ...(post.subject ? { subject: post.subject } : {}),
+    ...(post.semester ? { semester: post.semester } : {}),
+    ...(post.paperYear ? { paperYear: post.paperYear } : {}),
+    ...(post.pickupPlace ? { pickupPlace: post.pickupPlace } : {}),
+    ...(post.usageAge ? { usageAge: post.usageAge } : {}),
+    ...(post.accessories ? { accessories: post.accessories } : {}),
+    ...(typeof post.hasBill === 'boolean' ? { hasBill: post.hasBill } : {}),
+    ...(typeof post.negotiable === 'boolean' ? { negotiable: post.negotiable } : {}),
     price: post.price,
     status: post.status,
     images: post.images || [],
@@ -69,6 +77,14 @@ function toPostDetail(post, counterparty = null) {
     ...(post.condition !== undefined ? { condition: post.condition } : {}),
     description: post.description,
     ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
+    ...(post.subject ? { subject: post.subject } : {}),
+    ...(post.semester ? { semester: post.semester } : {}),
+    ...(post.paperYear ? { paperYear: post.paperYear } : {}),
+    ...(post.pickupPlace ? { pickupPlace: post.pickupPlace } : {}),
+    ...(post.usageAge ? { usageAge: post.usageAge } : {}),
+    ...(post.accessories ? { accessories: post.accessories } : {}),
+    ...(typeof post.hasBill === 'boolean' ? { hasBill: post.hasBill } : {}),
+    ...(typeof post.negotiable === 'boolean' ? { negotiable: post.negotiable } : {}),
     price: post.price,
     status: post.status,
     images: post.images || [],
@@ -119,6 +135,14 @@ async function createPost(user, input) {
     ...(input.condition !== undefined ? { condition: input.condition } : {}),
     description: input.description,
     ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
+    ...(input.subject !== undefined ? { subject: input.subject } : {}),
+    ...(input.semester !== undefined ? { semester: input.semester } : {}),
+    ...(input.paperYear !== undefined ? { paperYear: input.paperYear } : {}),
+    ...(input.pickupPlace !== undefined ? { pickupPlace: input.pickupPlace } : {}),
+    ...(input.usageAge !== undefined ? { usageAge: input.usageAge } : {}),
+    ...(input.accessories !== undefined ? { accessories: input.accessories } : {}),
+    ...(input.hasBill !== undefined ? { hasBill: input.hasBill } : {}),
+    ...(input.negotiable !== undefined ? { negotiable: input.negotiable } : {}),
     price: input.price,
     contact,
     owner: user._id,
@@ -129,10 +153,12 @@ async function createPost(user, input) {
   return toPostSummary(post, user);
 }
 
-async function getFeed({ limit, cursor, type, category, free, q }) {
+async function getFeed({ limit, cursor, type, category, section, free, q }) {
   const conditions = [{ status: 'ACTIVE' }];
   if (type) conditions.push({ type });
   if (category) conditions.push({ category });
+  if (section === 'STUDY') conditions.push({ category: { $in: STUDY_CATEGORIES } });
+  if (section === 'ELECTRONICS') conditions.push({ category: { $nin: STUDY_CATEGORIES } });
   if (free === true) conditions.push({ price: 0 });
   if (q) {
     const pattern = new RegExp(escapeRegExp(q), 'i');

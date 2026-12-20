@@ -1,7 +1,6 @@
 const LostFoundPost = require('../models/LostFoundPost');
 const TeamPost = require('../models/TeamPost');
 const TeamRequest = require('../models/TeamRequest');
-const Post = require('../models/Post');
 const AppError = require('../utils/AppError');
 
 function encodeCursor(createdAt, id) {
@@ -206,129 +205,6 @@ async function teamDone(user, teamId) {
   return { team: updated };
 }
 
-async function unifiedFeed(input) {
-  const limit = input.limit;
-  const cursor = input.cursor;
-  const qRegex = input.q ? new RegExp(escapeRegex(input.q), 'i') : null;
-  const createdCursorFilter = cursor
-    ? {
-        $or: [
-          { createdAt: { $lt: cursor.createdAt } },
-          { createdAt: cursor.createdAt, _id: { $lt: cursor.id } },
-        ],
-      }
-    : null;
-
-  const postFilter = { status: 'ACTIVE' };
-  if (input.type === 'SELL' || input.type === 'REQUEST') postFilter.type = input.type;
-  if (input.type === 'FREE_ONLY') postFilter.price = 0;
-  if (input.category && ['SELL', 'REQUEST', 'FREE_ONLY'].includes(input.type)) postFilter.category = input.category;
-  if (qRegex) postFilter.$or = [{ title: qRegex }, { brand: qRegex }, { model: qRegex }];
-  if (createdCursorFilter) postFilter.$and = [createdCursorFilter];
-
-  const lostFilter = { status: 'ACTIVE' };
-  if (input.type === 'LOST' || input.type === 'FOUND') lostFilter.kind = input.type;
-  if (input.category && ['LOST', 'FOUND'].includes(input.type)) lostFilter.category = input.category;
-  if (qRegex) lostFilter.$or = [{ itemName: qRegex }, { place: qRegex }];
-  if (createdCursorFilter) lostFilter.$and = [createdCursorFilter];
-
-  const teamFilter = { status: 'ACTIVE' };
-  if (input.type === 'TEAMS') {
-    if (input.skill) teamFilter.skillsNeeded = new RegExp(`^${escapeRegex(input.skill)}$`, 'i');
-    if (input.mode) teamFilter.mode = input.mode;
-  }
-  if (qRegex) teamFilter.$or = [{ hackathonName: qRegex }, { skillsNeeded: qRegex }];
-  if (createdCursorFilter) teamFilter.$and = [createdCursorFilter];
-
-  const includePost = !['LOST', 'FOUND', 'TEAMS'].includes(input.type);
-  const includeLost = !['SELL', 'REQUEST', 'FREE_ONLY', 'TEAMS'].includes(input.type);
-  const includeTeam = !['SELL', 'REQUEST', 'FREE_ONLY', 'LOST', 'FOUND'].includes(input.type);
-
-  const fetchLimit = (limit + 1) * 3;
-  const [posts, lost, teams] = await Promise.all([
-    includePost
-      ? Post.find(postFilter).sort({ createdAt: -1, _id: -1 }).limit(fetchLimit).populate('owner', 'name department year').lean()
-      : [],
-    includeLost
-      ? LostFoundPost.find(lostFilter).sort({ createdAt: -1, _id: -1 }).limit(fetchLimit).populate('owner', 'name department year').lean()
-      : [],
-    includeTeam
-      ? TeamPost.find(teamFilter).sort({ createdAt: -1, _id: -1 }).limit(fetchLimit).populate('owner', 'name department year').lean()
-      : [],
-  ]);
-
-  const items = [];
-  for (const post of posts) {
-    items.push({
-      kind: 'POST',
-      _id: post._id,
-      createdAt: post.createdAt,
-      type: post.type,
-      title: post.title,
-      category: post.category,
-      brand: post.brand,
-      model: post.model,
-      description: post.description,
-      ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
-      price: post.price,
-      owner: ownerSummary(post.owner),
-    });
-  }
-  for (const post of lost) {
-    items.push({
-      kind: 'LOST_FOUND',
-      _id: post._id,
-      createdAt: post.createdAt,
-      lostKind: post.kind,
-      category: post.category || 'OTHER',
-      itemName: post.itemName,
-      place: post.place,
-      eventDate: post.eventDate,
-      description: post.description,
-      imageUrl: post.imageUrl,
-      owner: ownerSummary(post.owner),
-    });
-  }
-  for (const team of teams) {
-    items.push({
-      kind: 'TEAM',
-      _id: team._id,
-      createdAt: team.createdAt,
-      hackathonName: team.hackathonName,
-      eventDate: team.eventDate,
-      skillsNeeded: team.skillsNeeded || [],
-      spotsNeeded: team.spotsNeeded,
-      genderPref: team.genderPref,
-      mode: team.mode,
-      description: team.description,
-      owner: ownerSummary(team.owner),
-    });
-  }
-
-  items.sort((a, b) => {
-    const time = new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-    if (time !== 0) return time;
-    return String(b._id).localeCompare(String(a._id));
-  });
-
-  const unique = [];
-  const seen = new Set();
-  for (const item of items) {
-    const key = `${item.kind}:${item._id}`;
-    if (seen.has(key)) continue;
-    seen.add(key);
-    unique.push(item);
-  }
-
-  const page = unique.slice(0, limit);
-  const hasMore = unique.length > limit;
-  const last = page[page.length - 1];
-  return {
-    items: page,
-    nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
-  };
-}
-
 async function teamMyRequests(user, input) {
   const filter = { applicant: user._id };
   if (input.cursor) filter.$or = [{ createdAt: { $lt: input.cursor.createdAt } }, { createdAt: input.cursor.createdAt, _id: { $lt: input.cursor.id } }];
@@ -340,7 +216,6 @@ async function teamMyRequests(user, input) {
 }
 
 module.exports = {
-  unifiedFeed,
   lostFoundCreate,
   lostFoundFeed,
   lostFoundById,

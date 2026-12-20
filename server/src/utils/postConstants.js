@@ -14,8 +14,14 @@ const POST_CATEGORIES = Object.freeze([
   'DRAFTER',
   'OTHER',
 ]);
-const POST_CONDITIONS = Object.freeze(['LIKE_NEW', 'GOOD', 'FAIR', 'SCRAP']);
+const POST_CONDITIONS = Object.freeze(['NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'SCRAP', 'FOR_PARTS']);
 const POST_STATUSES = Object.freeze(['ACTIVE', 'DONE', 'REMOVED']);
+const POST_SECTIONS = Object.freeze(['ELECTRONICS', 'STUDY']);
+const STUDY_CATEGORIES = Object.freeze(['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER']);
+
+function getPostSection(category) {
+  return STUDY_CATEGORIES.includes(category) ? 'STUDY' : 'ELECTRONICS';
+}
 const CONTACT_METHODS = Object.freeze(['instagram', 'email', 'phone']);
 const HISTORY_TABS = Object.freeze(['bought', 'sold', 'fulfilled']);
 
@@ -31,6 +37,9 @@ module.exports = {
   POST_CATEGORIES,
   POST_CONDITIONS,
   POST_STATUSES,
+  POST_SECTIONS,
+  STUDY_CATEGORIES,
+  getPostSection,
   CONTACT_METHODS,
   HISTORY_TABS,
   MAX_POSTS_PER_DAY,

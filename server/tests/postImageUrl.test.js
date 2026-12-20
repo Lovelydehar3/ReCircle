@@ -64,7 +64,7 @@ describe('POST imageUrl', () => {
     expect(detail.body.post.imageUrl).toBeUndefined();
   });
 
-  test('unified and Lost & Found feeds preserve imageUrl but never expose post contact', async () => {
+  test('Lost & Found and post feeds preserve imageUrl where applicable but never expose post contact', async () => {
     const owner = await makeUser();
     const viewer = await makeUser();
 
@@ -72,10 +72,10 @@ describe('POST imageUrl', () => {
       type: 'SELL', title: 'Unified image phone', category: 'PHONE', ageYears: 1, condition: 'GOOD', description: 'A unified image phone.', price: 900, imageUrl: 'https://example.com/phone.jpg', contact: { email: 'private@example.com' }, owner: owner.user._id, status: 'ACTIVE',
     });
 
-    const unified = await request(app).get('/api/v1/feed').set(auth(viewer.token));
-    const item = unified.body.items.find((entry) => entry.kind === 'POST' && entry._id === String(post._id));
+    const feed = await request(app).get('/api/v1/posts?section=ELECTRONICS').set(auth(viewer.token));
+    const item = feed.body.items.find((entry) => entry._id === String(post._id));
     expect(item.imageUrl).toBe('https://example.com/phone.jpg');
     expect(JSON.stringify(item)).not.toContain('private@example.com');
-    expect(JSON.stringify(item)).not.toContain('contact');
+    expect(item.contact).toBeUndefined();
   });
 });
