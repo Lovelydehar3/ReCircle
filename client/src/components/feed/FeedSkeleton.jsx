@@ -23,7 +23,7 @@ function SkeletonCard() {
 
 export default function FeedSkeleton({ count = 3 }) {
   return (
-    <ul aria-hidden="true" className="space-y-6">
+    <ul aria-hidden="true" className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
       {Array.from({ length: count }, (_value, index) => (
         <SkeletonCard key={index} />
       ))}

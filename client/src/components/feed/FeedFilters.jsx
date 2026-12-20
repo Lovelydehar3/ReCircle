@@ -1,5 +1,6 @@
-import { CATEGORIES, LOST_FOUND_CATEGORIES } from '../../lib/constants';
+import { CATEGORIES } from '../../lib/constants';
 import { Search, X } from 'lucide-react';
+import RoundedSelect from '../ui/RoundedSelect';
 
 const CHIP_BASE = 'inline-flex h-11 min-w-0 shrink-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-full border px-4 text-xs font-semibold uppercase tracking-[0.14em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400';
 const CHIP_INACTIVE = 'border-line bg-surface text-ink-dim hover:border-white/25 hover:text-ink';
@@ -8,15 +9,11 @@ const CHIP_ACTIVE = 'border-transparent bg-accent-600 text-white';
 export default function FeedFilters({
   type,
   category,
-  skill,
-  mode,
   search,
   onSearchChange,
   onSearchSubmit,
   onTypeChange,
   onCategoryChange,
-  onSkillChange,
-  onModeChange,
   onClearFilters,
   hasActiveFilters,
 }) {
@@ -24,15 +21,11 @@ export default function FeedFilters({
     ['', 'ALL'],
     ['SELL', 'SELL'],
     ['REQUEST', 'REQUEST'],
-    ['LOST', 'LOST'],
-    ['FOUND', 'FOUND'],
-    ['TEAMS', 'TEAMS'],
     ['FREE_ONLY', 'FREE ONLY'],
   ];
 
   const deviceType = type === 'SELL' || type === 'REQUEST' || type === 'FREE_ONLY';
-  const lostType = type === 'LOST' || type === 'FOUND';
-  const teamType = type === 'TEAMS';
+  const electronicsCategories = CATEGORIES.filter((option) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(option.value));
 
   return (
     <div className="mt-6 space-y-4" aria-label="Unified feed filters">
@@ -57,30 +50,15 @@ export default function FeedFilters({
       </div>
 
       {deviceType ? (
-        <select aria-label="Device and study category" value={category} onChange={(event) => onCategoryChange(event.target.value)} className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light]">
-          <option value="">All categories</option>
-          {CATEGORIES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+        <RoundedSelect
+          ariaLabel="Device and study category"
+          value={category}
+          onChange={onCategoryChange}
+          placeholder="All categories"
+          options={[{ value: '', label: 'All categories' }, ...electronicsCategories]}
+        />
       ) : null}
 
-      {lostType ? (
-        <select aria-label="Lost and Found category" value={category} onChange={(event) => onCategoryChange(event.target.value)} className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light]">
-          <option value="">All categories</option>
-          {LOST_FOUND_CATEGORIES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
-      ) : null}
-
-      {teamType ? (
-        <div className="grid gap-2 sm:grid-cols-2">
-          <input aria-label="Team skill filter" value={skill || ''} onChange={(event) => onSkillChange(event.target.value)} placeholder="Filter by skill" className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light]" />
-          <select aria-label="Team mode" value={mode || ''} onChange={(event) => onModeChange(event.target.value)} className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light]">
-            <option value="">Any mode</option>
-            <option value="ONLINE">Online</option>
-            <option value="OFFLINE">Offline</option>
-            <option value="HYBRID">Hybrid</option>
-          </select>
-        </div>
-      ) : null}
 
       {hasActiveFilters ? <button type="button" onClick={onClearFilters} className="h-11 rounded-full border border-line bg-surface-2 px-5 text-xs font-semibold uppercase tracking-[0.14em] text-ink">Clear filters</button> : null}
     </div>

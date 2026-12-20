@@ -48,13 +48,13 @@ export default function PostCard({ post }) {
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImageFailed(true)}
-              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
+              className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
               alt={post.title}
             />
           ) : (
             <DeviceArt
               category={post.category}
-              className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
+              className="aspect-[16/10] w-full transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
             />
           )}
           <span className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur ${isRequest ? 'bg-black/60 text-white' : 'bg-[#8430f5] text-white'}`}>
