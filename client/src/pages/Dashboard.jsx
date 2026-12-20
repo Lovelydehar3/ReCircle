@@ -232,7 +232,7 @@ function SimpleTeamsMine() {
 }
 
 const PROFILE_CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b21b6]';
+  'inline-flex max-w-full items-center rounded-full border border-emerald-500/30 bg-emerald-500/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-700';
 
 function ProfileTab({ user }) {
   const joinedDate = user?.createdAt ? new Date(user.createdAt) : null;

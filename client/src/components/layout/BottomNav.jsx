@@ -16,8 +16,10 @@ function BottomNavLink({ item }) {
     <NavLink
       to={item.to}
       end
+      title={item.label}
+      aria-label={item.label}
       className={({ isActive }) =>
-        `relative flex h-12 min-w-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 transition-colors duration-200 ${
+        `relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-200 ${
           isActive
             ? 'bg-gradient-to-b from-[#7c3aed]/25 to-[#6366f1]/10 text-[#e9d5ff] ring-1 ring-inset ring-[#a855f7]/35'
             : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
@@ -27,7 +29,7 @@ function BottomNavLink({ item }) {
       {({ isActive }) => (
         <>
           <item.icon
-            size={19}
+            size={20}
             aria-hidden="true"
             className={`transition-transform duration-200 ${
               isActive
@@ -35,19 +37,13 @@ function BottomNavLink({ item }) {
                 : ''
             }`}
           />
+          <span className="sr-only">{item.label}</span>
           {isActive ? (
-            <>
-              <span className="text-[9px] font-black uppercase leading-none tracking-[0.08em] text-white">
-                {item.label}
-              </span>
-              <span
-                aria-hidden="true"
-                className="absolute bottom-0.5 h-[2px] w-5 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
-              />
-            </>
-          ) : (
-            <span className="sr-only">{item.label}</span>
-          )}
+            <span
+              aria-hidden="true"
+              className="absolute bottom-1 h-[2px] w-4 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
+            />
+          ) : null}
         </>
       )}
     </NavLink>

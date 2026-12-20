@@ -14,10 +14,10 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
 
   return (
     <>
-      {/* Mobile / tablet horizontal pill nav (<1024px) */}
+      {/* Mobile / tablet icon-only tab row (<1024px, TechPlus style) */}
       <nav
         aria-label="Dashboard sections"
-        className="-mx-1 mb-5 flex gap-2 overflow-x-auto px-1 py-1 scrollbar-slim lg:hidden"
+        className="mb-5 grid grid-cols-7 gap-1.5 sm:gap-2 lg:hidden"
       >
         {tabs.map((tab) => {
           const active = tab.value === activeTab;
@@ -28,14 +28,16 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
               type="button"
               onClick={() => onSelectTab(tab.value)}
               aria-current={active ? 'page' : undefined}
-              className={`inline-flex h-10 shrink-0 items-center gap-1.5 rounded-full px-4 text-[10px] font-bold uppercase tracking-[0.14em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] ${
+              aria-label={tab.label}
+              title={tab.label}
+              className={`inline-flex h-10 w-full items-center justify-center rounded-2xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:h-11 ${
                 active
-                  ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_22px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
-                  : 'border border-neutral-200 bg-neutral-50 text-neutral-500 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950'
+                  ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_20px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
+                  : 'border border-white/[0.08] bg-white/[0.04] text-white/55 hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
-              {Icon ? <Icon size={13} aria-hidden="true" /> : null}
-              {tab.label}
+              {Icon ? <Icon size={17} aria-hidden="true" /> : null}
+              <span className="sr-only">{tab.label}</span>
             </button>
           );
         })}

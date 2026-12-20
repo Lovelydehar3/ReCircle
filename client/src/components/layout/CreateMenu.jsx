@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
-import { BookOpen, Plus, Recycle, Search, Users } from 'lucide-react';
+import { BookOpen, ChevronRight, Plus, Recycle, Search, Users, X } from 'lucide-react';
 
 const CREATE_OPTIONS = [
   {
@@ -33,6 +34,7 @@ export default function CreateMenu({ placement = 'down' }) {
   const [open, setOpen] = useState(false);
   const rootRef = useRef(null);
   const triggerRef = useRef(null);
+  const dialogRef = useRef(null);
   const location = useLocation();
   const isCreateActive = location.pathname.startsWith('/create');
 
@@ -40,7 +42,11 @@ export default function CreateMenu({ placement = 'down' }) {
     if (!open) return undefined;
 
     const handlePointerDown = (event) => {
-      if (rootRef.current && !rootRef.current.contains(event.target)) {
+      if (
+        rootRef.current &&
+        !rootRef.current.contains(event.target) &&
+        !dialogRef.current?.contains(event.target)
+      ) {
         setOpen(false);
       }
     };
@@ -74,10 +80,10 @@ export default function CreateMenu({ placement = 'down' }) {
         onClick={() => setOpen((current) => !current)}
         className={
           isUp
-            ? `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-2.5 transition-colors duration-200 ${
+            ? `relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-200 ${
                 open || isCreateActive
-                  ? 'bg-gradient-to-b from-[#7c3aed]/30 to-[#6366f1]/10 text-[#5b21b6] ring-1 ring-inset ring-[#a855f7]/35'
-                  : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950'
+                  ? 'bg-gradient-to-b from-[#7c3aed]/25 to-[#6366f1]/10 text-[#e9d5ff] ring-1 ring-inset ring-[#a855f7]/35'
+                  : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
               }`
             : `relative flex h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-200 ${
                 open || isCreateActive
@@ -95,13 +101,7 @@ export default function CreateMenu({ placement = 'down' }) {
           style={open ? { transform: 'rotate(45deg)' } : undefined}
         />
         {isUp ? (
-          open || isCreateActive ? (
-            <span className="text-[9px] font-black uppercase leading-none tracking-[0.08em] text-neutral-950">
-              Create
-            </span>
-          ) : (
-            <span className="sr-only">Create</span>
-          )
+          <span className="sr-only">Create</span>
         ) : open || isCreateActive ? (
           <>
             <span className="font-bold">Create</span>
@@ -116,18 +116,78 @@ export default function CreateMenu({ placement = 'down' }) {
         {isUp && (open || isCreateActive) ? (
           <span
             aria-hidden="true"
-            className="absolute bottom-0.5 h-[2px] w-5 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
+            className="absolute bottom-1 h-[2px] w-4 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
           />
         ) : null}
       </button>
 
-      {open ? (
+      {open && isUp
+        ? createPortal(
+            <div
+              role="dialog"
+              aria-modal="true"
+              aria-label="Create a post"
+              onClick={() => setOpen(false)}
+              className="fixed inset-0 z-[70] flex items-center justify-center bg-black/80 p-4 backdrop-blur-md"
+            >
+              <div
+                ref={dialogRef}
+                onClick={(event) => event.stopPropagation()}
+                className="w-full max-w-sm rounded-3xl border border-neutral-200 bg-white p-5 text-neutral-950 shadow-2xl shadow-black/60"
+              >
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-extrabold tracking-tight text-neutral-950">
+                      Create a post
+                    </h2>
+                    <p className="mt-1 text-xs text-neutral-500">
+                      Choose what you want to share on campus.
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    aria-label="Close create menu"
+                    onClick={() => setOpen(false)}
+                    className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-neutral-200 bg-neutral-100 text-neutral-600 transition-colors hover:bg-neutral-200 hover:text-neutral-950"
+                  >
+                    <X size={16} aria-hidden="true" />
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-2.5">
+                  {CREATE_OPTIONS.map((option) => (
+                    <Link
+                      key={option.to}
+                      to={option.to}
+                      onClick={() => setOpen(false)}
+                      className="flex items-center gap-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 transition-colors duration-150 hover:border-[#7c3aed]/45 hover:bg-[#7c3aed]/10 active:bg-[#7c3aed]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
+                    >
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/30 bg-[#7c3aed]/15 text-[#5b21b6]">
+                        <option.icon size={20} aria-hidden="true" />
+                      </span>
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block text-sm font-bold text-neutral-950">
+                          {option.label}
+                        </span>
+                        <span className="mt-1 block text-xs text-neutral-500">
+                          {option.description}
+                        </span>
+                      </span>
+                      <ChevronRight size={16} aria-hidden="true" className="shrink-0 text-neutral-400" />
+                    </Link>
+                  ))}
+                </div>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
+
+      {open && !isUp ? (
         <div
           role="menu"
           aria-label="Create options"
-          className={`animate-fade-in absolute z-50 w-64 rounded-2xl border border-neutral-200 bg-white p-1.5 text-neutral-950 shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_40px_rgba(124,58,237,0.12)] backdrop-blur-2xl ${
-            isUp ? 'bottom-full left-1/2 mb-3 -translate-x-1/2' : 'right-0 top-full mt-2'
-          }`}
+          className="animate-fade-in absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-neutral-200 bg-white p-1.5 text-neutral-950 shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_40px_rgba(124,58,237,0.12)] backdrop-blur-2xl"
         >
           <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
             Create

@@ -90,7 +90,7 @@ export function SearchBar({
 }
 
 const PILL_BASE =
-  'inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[11px] font-bold uppercase tracking-[0.12em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]';
+  'inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[10px] font-bold uppercase tracking-[0.08em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:h-9 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]';
 const PILL_INACTIVE =
   'border-white/10 bg-white/[0.04] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white';
 const PILL_ACTIVE =
@@ -99,7 +99,7 @@ const PILL_ACTIVE =
 export function FilterPills({ options, value, onChange, ariaLabel = 'Filter options', className = '' }) {
   return (
     <div
-      className={`flex gap-2 overflow-x-auto pb-0.5 scrollbar-slim ${className}`}
+      className={`flex gap-1.5 overflow-x-auto pb-0.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:gap-2 ${className}`}
       role="group"
       aria-label={ariaLabel}
     >

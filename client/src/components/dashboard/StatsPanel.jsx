@@ -108,8 +108,8 @@ export default function StatsPanel() {
               </m.div>
             ))}
           </dl>
-          <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-neutral-500">
-            <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[#7c3aed]" />
+          <p className="mt-4 flex items-start gap-2 rounded-2xl border border-emerald-500/30 bg-emerald-500/15 px-3.5 py-2.5 text-xs leading-relaxed text-emerald-400">
+            <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0 text-emerald-400" />
             <span>
               Earned from my sales is self-reported from final prices of your done SELL posts.
               Fulfilled requests are not counted.
