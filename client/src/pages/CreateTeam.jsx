@@ -1,10 +1,16 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { m } from 'framer-motion';
 import SectionHeading from '../components/ui/SectionHeading';
 import RoundedSelect from '../components/ui/RoundedSelect';
+import { errorClass, fieldClass, labelClass, primaryButtonClass } from '../components/auth/formStyles';
 import { useToast } from '../hooks/useToast';
+import { fadeUp } from '../lib/motion';
 import { createTeam } from '../lib/simpleFeaturesApi';
+
+const FORM_PANEL =
+  'mt-6 space-y-5 rounded-[32px] border border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(600px_220px_at_0%_0%,rgba(124,58,237,0.13),transparent_70%)] p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
 
 export default function CreateTeam() {
   const navigate = useNavigate();
@@ -34,19 +40,33 @@ export default function CreateTeam() {
     }
   };
 
-  const inputClass = 'mt-1.5 h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-950 [color-scheme:light]';
+  const inputClass = `mt-1.5 ${fieldClass(false)}`;
+  const textareaClass = `${inputClass} h-auto min-h-32 py-3 leading-relaxed`;
+
   return (
     <section className="mx-auto w-full max-w-2xl">
       <SectionHeading as="h1" title="Create Team Post" subtitle="Find hackathon teammates" />
-      <form onSubmit={submit} noValidate className="mt-6 space-y-5 rounded-3xl bg-white p-5 text-neutral-950 [color-scheme:light] sm:p-8">
-        {error ? <p role="alert" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">{error}</p> : null}
-        <label className="block text-sm font-semibold">Hackathon name<input name="hackathonName" value={values.hackathonName} onChange={update} maxLength={80} className={inputClass} /></label>
-        <label className="block text-sm font-semibold">Event date<input name="eventDate" type="date" value={values.eventDate} onChange={update} className={inputClass} /></label>
-        <label className="block text-sm font-semibold">Skills (comma separated)<input name="skills" value={values.skills} onChange={update} placeholder="React, Python, UI/UX" className={inputClass} /></label>
+      <m.form {...fadeUp} onSubmit={submit} noValidate className={FORM_PANEL}>
+        {error ? <p role="alert" className={`${errorClass} mt-0 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3`}>{error}</p> : null}
+        <label className="block">
+          <span className={labelClass}>Hackathon name</span>
+          <input name="hackathonName" value={values.hackathonName} onChange={update} maxLength={80} placeholder="e.g. Smart India Hackathon 2026" className={inputClass} />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Event date</span>
+          <input name="eventDate" type="date" value={values.eventDate} onChange={update} className={inputClass} />
+        </label>
+        <label className="block">
+          <span className={labelClass}>Skills (comma separated)</span>
+          <input name="skills" value={values.skills} onChange={update} placeholder="React, Python, UI/UX" className={inputClass} />
+        </label>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold">Spots needed<input name="spotsNeeded" type="number" min="1" max="10" value={values.spotsNeeded} onChange={update} className={inputClass} /></label>
-          <div className="block text-sm font-semibold">
-            <span className="mb-1.5 block">Preference</span>
+          <label className="block">
+            <span className={labelClass}>Spots needed</span>
+            <input name="spotsNeeded" type="number" min="1" max="10" value={values.spotsNeeded} onChange={update} className={inputClass} />
+          </label>
+          <div className="block">
+            <span className={`${labelClass} mb-1.5 block`}>Preference</span>
             <RoundedSelect
               name="genderPref"
               ariaLabel="Preference"
@@ -60,8 +80,8 @@ export default function CreateTeam() {
             />
           </div>
         </div>
-        <div className="block text-sm font-semibold">
-          <span className="mb-1.5 block">Mode</span>
+        <div className="block">
+          <span className={`${labelClass} mb-1.5 block`}>Mode</span>
           <RoundedSelect
             name="mode"
             ariaLabel="Mode"
@@ -74,9 +94,12 @@ export default function CreateTeam() {
             ]}
           />
         </div>
-        <label className="block text-sm font-semibold">Description<textarea name="description" value={values.description} onChange={update} maxLength={500} rows={4} className="mt-1.5 w-full rounded-xl border border-neutral-300 bg-white p-3 text-sm text-neutral-950" /></label>
-        <button type="submit" disabled={mutation.isPending} className="h-11 w-full rounded-full bg-accent-600 text-sm font-semibold text-white disabled:opacity-60">{mutation.isPending ? 'Publishing…' : 'Publish team post'}</button>
-      </form>
+        <label className="block">
+          <span className={labelClass}>Description</span>
+          <textarea name="description" value={values.description} onChange={update} maxLength={500} rows={4} placeholder="What are you building and who do you need?" className={textareaClass} />
+        </label>
+        <button type="submit" disabled={mutation.isPending} className={`${primaryButtonClass} w-full`}>{mutation.isPending ? 'Publishing…' : 'Publish team post'}</button>
+      </m.form>
     </section>
   );
 }

@@ -103,7 +103,7 @@ export default function Login() {
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>

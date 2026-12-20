@@ -5,13 +5,16 @@ export default function AuthLoader({ label = 'Checking your session…' }) {
     <div
       role="status"
       aria-live="polite"
-      className="flex min-h-dvh flex-col items-center justify-center gap-4 px-4"
+      className="relative flex min-h-dvh flex-col items-center justify-center gap-5 overflow-hidden px-4"
     >
-      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-white text-accent-600 shadow-lg shadow-accent-600/20">
-        <Recycle size={26} strokeWidth={2.5} aria-hidden="true" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <div className="glow-purple left-1/2 top-1/2 h-[24rem] w-[24rem] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl" />
+      </div>
+      <span className="relative flex h-14 w-14 items-center justify-center rounded-2xl bg-white text-[#7c3aed] shadow-[0_0_36px_rgba(124,58,237,0.5)]">
+        <Recycle size={28} strokeWidth={2.5} aria-hidden="true" />
       </span>
-      <p className="flex items-center gap-2 text-sm font-medium text-ink-dim">
-        <LoaderCircle size={18} aria-hidden="true" className="animate-spin text-accent-400" />
+      <p className="relative flex items-center gap-2 text-sm font-semibold text-white/65">
+        <LoaderCircle size={18} aria-hidden="true" className="animate-spin text-[#a855f7]" />
         {label}
       </p>
     </div>

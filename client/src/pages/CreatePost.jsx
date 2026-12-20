@@ -51,7 +51,7 @@ const FORM_FIELDS = new Set([
   'contact',
 ]);
 
-const helperClass = 'mt-1.5 text-xs leading-relaxed text-neutral-600';
+const helperClass = 'mt-1.5 text-xs leading-relaxed text-white/60';
 
 function Field({ id, label, hint, error, helper, children }) {
   return (
@@ -59,7 +59,7 @@ function Field({ id, label, hint, error, helper, children }) {
       <label htmlFor={id} className={authLabelClass}>
         {label}
         {hint ? (
-          <span className="ml-1.5 font-normal text-neutral-500">{hint}</span>
+          <span className="ml-1.5 font-normal text-white/50">{hint}</span>
         ) : null}
       </label>
       <div className="mt-1.5">{children}</div>
@@ -177,12 +177,12 @@ export default function CreatePost() {
           if (formError) setFormError('');
         }}
         noValidate
-        className="mt-6 space-y-6 rounded-3xl bg-white p-5 text-neutral-950 shadow-2xl shadow-black/60 [color-scheme:light] sm:p-8"
+        className="mt-6 space-y-6 rounded-[32px] border border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(600px_220px_at_0%_0%,rgba(124,58,237,0.13),transparent_70%)] p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8"
       >
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>
@@ -191,7 +191,7 @@ export default function CreatePost() {
 
         <fieldset>
           <legend className="sr-only">I want to</legend>
-          <div className="grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
+          <div className="grid grid-cols-2 gap-1 rounded-full border border-white/10 bg-white/[0.04] p-1">
             {[
               { value: 'SELL', label: 'Sell or donate', icon: Tag },
               { value: 'REQUEST', label: 'Request', icon: HandHeart },
@@ -203,7 +203,7 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('type')}
                 />
-                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-semibold text-neutral-600 transition-colors duration-150 hover:text-neutral-950 peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold text-white/60 transition-all duration-200 hover:text-white peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#111115]">
                   <option.icon size={16} aria-hidden="true" />
                   {option.label}
                 </span>
@@ -358,7 +358,7 @@ export default function CreatePost() {
           <legend className={authLabelClass}>
             Condition
             {isSell ? null : (
-              <span className="ml-1.5 font-normal text-neutral-500">(optional)</span>
+              <span className="ml-1.5 font-normal text-white/50">(optional)</span>
             )}
           </legend>
           <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -371,7 +371,7 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('condition')}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-800 transition-colors duration-150 hover:border-neutral-400 hover:text-neutral-950 peer-checked:border-[#8430f5] peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/70 transition-all duration-200 hover:border-white/25 hover:text-white peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#111115]">
                   {option.label}
                 </span>
               </label>
@@ -399,13 +399,13 @@ export default function CreatePost() {
             className={authTextareaClass(Boolean(errors.description))}
             {...register('description')}
           />
-          <p className="mt-1.5 text-right text-xs text-neutral-500" aria-hidden="true">
+          <p className="mt-1.5 text-right text-xs text-white/50" aria-hidden="true">
             {descriptionLength}/1000
           </p>
         </Field>
 
-        <details className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:p-5">
-          <summary className="cursor-pointer text-sm font-semibold text-neutral-800">More details (optional)</summary>
+        <details className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-bold text-white/80 transition-colors duration-200 hover:text-white">More details (optional)</summary>
           <div className="mt-4 space-y-5">
             <Field id={id('imageUrl')} label="Image URL" hint="(optional)" error={errors.imageUrl?.message} helper="Photo ka link paste karo (https)">
               <input id={id('imageUrl')} type="url" maxLength={500} autoComplete="off" placeholder="https://example.com/photo.jpg" aria-invalid={invalid('imageUrl')} aria-describedby={describedBy(id('imageUrl'), errors.imageUrl, true)} className={authFieldClass(Boolean(errors.imageUrl))} {...register('imageUrl')} />
@@ -421,8 +421,8 @@ export default function CreatePost() {
                 <Field id={id('pickupPlace')} label="Pickup place" hint="(optional)" error={errors.pickupPlace?.message}><input id={id('pickupPlace')} maxLength={80} className={authFieldClass(Boolean(errors.pickupPlace))} {...register('pickupPlace')} /></Field>
                 <Field id={id('usageAge')} label="Usage age" hint="(optional)" error={errors.usageAge?.message}><input id={id('usageAge')} maxLength={40} placeholder="6 months / 2 years" className={authFieldClass(Boolean(errors.usageAge))} {...register('usageAge')} /></Field>
                 <Field id={id('accessories')} label="Accessories" hint="(optional)" error={errors.accessories?.message}><input id={id('accessories')} maxLength={120} className={authFieldClass(Boolean(errors.accessories))} {...register('accessories')} /></Field>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-[#8430f5]" />Bill / warranty</label>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-[#8430f5]" />Negotiable</label>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-white/80"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-[#7c3aed]" />Bill / warranty</label>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-white/80"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-[#7c3aed]" />Negotiable</label>
               </div>
             )}
           </div>
@@ -430,12 +430,12 @@ export default function CreatePost() {
 
         <fieldset
           aria-describedby={`${id('contact-help')}${errors.contact ? ` ${id('contact-error')}` : ''}`}
-          className="space-y-4 rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:p-5"
+          className="space-y-4 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5"
         >
-          <legend className={`${authLabelClass} rounded-md bg-white px-2`}>
+          <legend className={`${authLabelClass} rounded-md bg-[#111115] px-2`}>
             How should people reach you?
           </legend>
-          <p id={id('contact-help')} className="text-sm leading-relaxed text-neutral-600">
+          <p id={id('contact-help')} className="text-sm leading-relaxed text-white/60">
             Add at least one. Only logged-in students can see these details.
           </p>
 

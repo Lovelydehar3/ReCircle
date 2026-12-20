@@ -16,10 +16,10 @@ import { buildDonePayload, donePostSchema } from '../../lib/postSchemas';
 const DONE_FIELDS = new Set(['finalPrice', 'counterpartyEmail']);
 
 const SECONDARY_BUTTON =
-  'inline-flex h-11 items-center justify-center rounded-full border border-neutral-300 bg-white px-5 text-sm font-semibold text-neutral-800 transition-colors duration-150 hover:bg-neutral-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8430f5] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] px-5 text-sm font-bold text-white/85 transition-all duration-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 const SUBMIT_BUTTON =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-[#8430f5] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#7323dc] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#8430f5] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-sm font-bold text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 export default function DoneForm({ post, onCancel }) {
   const toast = useToast();
@@ -96,7 +96,7 @@ export default function DoneForm({ post, onCancel }) {
           className={`${authFieldClass(Boolean(errors.finalPrice))} mt-1.5`}
           {...register('finalPrice')}
         />
-        <p id={`${fieldId}-price-hint`} className="mt-1.5 text-xs text-neutral-600">
+        <p id={`${fieldId}-price-hint`} className="mt-1.5 text-xs leading-relaxed text-white/60">
           Defaults to the listed price. Enter 0 if you gave it for free.
         </p>
         {errors.finalPrice ? (
@@ -121,7 +121,7 @@ export default function DoneForm({ post, onCancel }) {
           className={`${authFieldClass(Boolean(errors.counterpartyEmail))} mt-1.5`}
           {...register('counterpartyEmail')}
         />
-        <p id={`${fieldId}-email-hint`} className="mt-1.5 text-xs text-neutral-600">
+        <p id={`${fieldId}-email-hint`} className="mt-1.5 text-xs leading-relaxed text-white/60">
           Use the email on their ReCircle account. Only their name shows in history.
         </p>
         {errors.counterpartyEmail ? (

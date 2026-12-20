@@ -68,11 +68,7 @@ export default function PasswordInput({
           aria-label={visible ? 'Hide password' : 'Show password'}
           aria-pressed={visible}
           title={visible ? 'Hide password' : 'Show password'}
-          className={`absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 ${
-            isLight
-              ? 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 focus-visible:ring-[#8430f5]'
-              : 'text-ink-dim hover:bg-accent-600/10 hover:text-ink focus-visible:ring-accent-400'
-          }`}
+          className="absolute right-1 top-1/2 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-white/55 transition-colors duration-200 hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
         >
           {visible ? (
             <EyeOff size={18} aria-hidden="true" />
@@ -86,12 +82,7 @@ export default function PasswordInput({
           {error}
         </p>
       ) : helper ? (
-        <p
-          id={helperId}
-          className={`mt-1.5 text-xs leading-relaxed ${
-            isLight ? 'text-neutral-600' : 'text-ink-dim'
-          }`}
-        >
+        <p id={helperId} className="mt-1.5 text-xs leading-relaxed text-white/60">
           {helper}
         </p>
       ) : null}

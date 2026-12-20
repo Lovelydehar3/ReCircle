@@ -180,7 +180,7 @@ export default function ForgotPassword() {
           {resetError ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+              className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
             >
               <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
               <p>{resetError}</p>
@@ -239,13 +239,13 @@ export default function ForgotPassword() {
           </button>
 
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="text-sm text-neutral-600">Didn&apos;t get the code?</p>
+            <p className="text-sm text-white/60">Didn&apos;t get the code?</p>
             <button
               type="button"
               onClick={onResendReset}
               disabled={seconds > 0 || isResending}
               aria-busy={isResending}
-              className={`${authLinkClass} inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline`}
+              className={`${authLinkClass} inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm disabled:cursor-not-allowed disabled:text-white/35 disabled:no-underline`}
             >
               {isResending ? (
                 <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />
@@ -294,7 +294,7 @@ export default function ForgotPassword() {
         {emailError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{emailError}</p>

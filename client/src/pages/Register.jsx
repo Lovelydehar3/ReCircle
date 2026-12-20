@@ -189,7 +189,7 @@ export default function Register() {
           {otpError ? (
             <div
               role="alert"
-              className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+              className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
             >
               <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
               <p>{otpError}</p>
@@ -237,13 +237,13 @@ export default function Register() {
           </button>
 
           <div className="flex flex-col items-center gap-1 text-center">
-            <p className="text-sm text-neutral-600">Didn&apos;t get the code?</p>
+            <p className="text-sm text-white/60">Didn&apos;t get the code?</p>
             <button
               type="button"
               onClick={onResendOtp}
               disabled={seconds > 0 || isResending}
               aria-busy={isResending}
-              className={`${authLinkClass} inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm disabled:cursor-not-allowed disabled:text-neutral-400 disabled:no-underline`}
+              className={`${authLinkClass} inline-flex min-h-11 items-center justify-center gap-2 px-2 text-sm disabled:cursor-not-allowed disabled:text-white/35 disabled:no-underline`}
             >
               {isResending ? (
                 <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />
@@ -292,7 +292,7 @@ export default function Register() {
         {formError ? (
           <div
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700"
+            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
             <p>{formError}</p>
@@ -396,7 +396,7 @@ export default function Register() {
                   className="peer sr-only"
                   {...register('year')}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-300 bg-white text-sm font-semibold text-neutral-900 transition-colors duration-150 hover:border-neutral-400 peer-checked:border-[#8430f5] peer-checked:bg-[#8430f5] peer-checked:text-white peer-focus-visible:ring-2 peer-focus-visible:ring-[#8430f5] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-sm font-semibold text-white/70 transition-all duration-200 hover:border-white/25 hover:text-white peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#0d0d0f]">
                   {option.label}
                 </span>
               </label>

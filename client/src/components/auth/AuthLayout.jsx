@@ -1,35 +1,57 @@
 import { Link } from 'react-router-dom';
 import { Recycle } from 'lucide-react';
+import { m } from 'framer-motion';
 import AuthMosaic from './AuthMosaic';
+import { fadeUp } from '../../lib/motion';
 
 export default function AuthLayout({ title, subtitle, children, footer }) {
   return (
-    <div className="min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="relative min-h-dvh lg:grid lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] xl:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <AuthMosaic />
 
-      <main className="flex min-h-dvh flex-col items-center justify-center px-4 py-10 sm:px-6 lg:px-10">
-        <Link to="/" className="flex min-h-11 items-center gap-2.5 rounded-xl" aria-label="ReCircle home">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-accent-600 shadow-lg shadow-accent-600/20">
-            <Recycle size={22} strokeWidth={2.5} aria-hidden="true" />
-          </span>
-          <span className="text-xl font-extrabold uppercase leading-none tracking-tight text-ink">
-            ReCircle
-          </span>
-        </Link>
+      <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden px-4 py-10 sm:px-6 lg:px-10">
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="glow-purple left-1/2 top-[-14rem] h-[30rem] w-[42rem] max-w-[140vw] -translate-x-1/2 rounded-full blur-3xl" />
+          <div className="glow-indigo bottom-[-12rem] right-[-10rem] h-[26rem] w-[26rem] rounded-full blur-3xl" />
+        </div>
 
-        <section className="mt-6 w-full max-w-md rounded-3xl bg-white p-6 text-neutral-950 shadow-2xl shadow-black/60 [color-scheme:light] sm:p-8">
-          <header>
-            <h1 className="text-2xl font-extrabold leading-tight tracking-tight text-neutral-950 sm:text-[1.75rem]">
-              {title}
-            </h1>
-            {subtitle ? (
-              <p className="mt-2 text-sm leading-relaxed text-neutral-600">{subtitle}</p>
-            ) : null}
-          </header>
-          {children}
-        </section>
+        <div className="relative flex w-full max-w-md flex-col items-center">
+          <Link
+            to="/"
+            className="group flex min-h-11 items-center gap-3 rounded-xl"
+            aria-label="ReCircle home"
+          >
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#7c3aed] shadow-[0_0_32px_rgba(124,58,237,0.5)] transition-transform duration-300 group-hover:scale-110">
+              <Recycle size={24} strokeWidth={2.5} aria-hidden="true" />
+            </span>
+            <span className="text-2xl font-black uppercase leading-none tracking-[0.02em] text-white">
+              ReCircle
+            </span>
+          </Link>
 
-        {footer ? <p className="mt-6 text-center text-sm text-ink-dim">{footer}</p> : null}
+          <m.section
+            {...fadeUp}
+            className="glass relative mt-7 w-full overflow-hidden rounded-[32px] border-white/10 bg-[#0d0d0f]/80 p-6 sm:p-8"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#a855f7]/60 to-transparent"
+            />
+            <header>
+              <h1 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
+                {title}
+              </h1>
+              {subtitle ? (
+                <p className="mt-2.5 text-sm leading-relaxed text-white/65">{subtitle}</p>
+              ) : null}
+            </header>
+            {children}
+          </m.section>
+
+          {footer ? (
+            <p className="mt-6 text-center text-sm text-white/60">{footer}</p>
+          ) : null}
+        </div>
       </main>
     </div>
   );
