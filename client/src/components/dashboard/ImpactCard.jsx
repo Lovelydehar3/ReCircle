@@ -92,20 +92,20 @@ export default function ImpactCard() {
         <>
           <div className="mt-5 grid grid-cols-2 gap-4 border-t border-neutral-200 pt-4">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4c1d95]">
                 <span className="block sm:inline">Estimated</span>{' '}
                 <span className="block sm:inline">e-waste avoided</span>
               </p>
               <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#7c3aed]">
                 {kgFormatter.format(kg)}
-                <span className="ml-1 text-base font-bold text-neutral-500">kg</span>
+                <span className="ml-1 text-base font-bold text-[#4c1d95]">kg</span>
               </p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4c1d95]">
                 Devices reused
               </p>
-              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-neutral-950">
+              <p className="mt-1.5 text-3xl font-extrabold tracking-tight text-[#4c1d95]">
                 {data.doneDeals}
               </p>
             </div>
@@ -115,7 +115,7 @@ export default function ImpactCard() {
               No done deals yet. Mark a deal done and your estimate starts here.
             </p>
           )}
-          <p className="mt-4 text-xs leading-relaxed text-neutral-500">
+          <p className="mt-4 text-xs leading-relaxed text-[#4c1d95]">
             A rough estimate based on average device weights by category; not a measured value.
           </p>
         </>

@@ -16,7 +16,7 @@ const TABS = Object.freeze([
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
 const CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-neutral-200 bg-neutral-100 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-700';
+  'inline-flex max-w-full items-center rounded-full border border-[#8430f5]/40 bg-[#8430f5]/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5b21b6]';
 
 export default function Dashboard() {
   const { user } = useAuth();
@@ -74,11 +74,7 @@ export default function Dashboard() {
           <div className="mt-4 flex flex-wrap gap-2">
             {user?.department ? <span className={CHIP}>{user.department}</span> : null}
             {user?.year ? <span className={CHIP}>Year {user.year}</span> : null}
-            {memberSince ? (
-              <span className={`${CHIP} border-[#8430f5]/25 bg-[#8430f5]/10 text-[#7c3aed]`}>
-                Since {memberSince}
-              </span>
-            ) : null}
+            {memberSince ? <span className={CHIP}>Since {memberSince}</span> : null}
           </div>
         ) : null}
       </section>

@@ -97,7 +97,7 @@ export default function StatsPanel() {
                 key={tile.label}
                 className="rounded-2xl bg-white p-4 text-neutral-950 shadow-lg shadow-black/30 sm:p-5"
               >
-                <dt className="text-[11px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-neutral-500">
+                <dt className="text-[11px] font-semibold uppercase leading-relaxed tracking-[0.16em] text-[#4c1d95]">
                   {tile.label}
                 </dt>
                 <dd className="mt-2 break-words text-2xl font-extrabold tracking-tight text-[#7c3aed] sm:text-3xl">
