@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import { Gift, HandHeart } from 'lucide-react';
 
 const BASE =
-  'inline-flex shrink-0 items-center justify-center rounded-xl bg-accent-600/15 text-accent-400 transition-colors duration-150 hover:bg-accent-600/25 hover:text-accent-300';
+  'inline-flex shrink-0 items-center justify-center rounded-xl border border-white/10 bg-white/[0.04] text-white/70 transition-all duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/15 hover:text-[#c4b5fd] hover:shadow-[0_0_20px_rgba(124,58,237,0.25)]';
 
 const SIZES = {
   desktop: 'h-10 w-10',

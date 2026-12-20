@@ -56,6 +56,12 @@ export default function RoundedSelect({
     triggerRef.current?.focus();
   };
 
+  const stateClass = hasError
+    ? 'border-red-400/70 focus-visible:border-red-400'
+    : open
+      ? 'border-[#8b5cf6]/80 bg-white/[0.06] ring-2 ring-[#7c3aed]/25'
+      : 'border-white/10 bg-white/[0.04] hover:border-white/20 focus-visible:border-[#8b5cf6]/80';
+
   return (
     <div ref={rootRef} className={`relative w-full ${className}`}>
       {name ? <input type="hidden" name={name} value={value} /> : null}
@@ -70,20 +76,16 @@ export default function RoundedSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-11 w-full items-center justify-between gap-2 rounded-full border bg-white px-4 text-left text-sm transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8430f5]/35 ${
-          hasError
-            ? 'border-red-500 focus-visible:border-red-500'
-            : open
-              ? 'border-[#8430f5] ring-2 ring-[#8430f5]/30'
-              : 'border-neutral-300 hover:border-neutral-400 focus-visible:border-[#8430f5]'
-        } ${isPlaceholder && !selected ? 'text-neutral-400' : 'text-neutral-950'} ${triggerClassName}`}
+        className={`flex h-11 w-full items-center justify-between gap-2 rounded-xl border px-4 text-left text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]/40 ${stateClass} ${
+          isPlaceholder && !selected ? 'text-white/45' : 'text-white'
+        } ${triggerClassName}`}
       >
         <span className="truncate">{displayLabel}</span>
         <ChevronDown
           size={16}
           aria-hidden="true"
-          className={`shrink-0 text-neutral-500 transition-transform duration-150 ${
-            open ? 'rotate-180 text-[#7c3aed]' : ''
+          className={`shrink-0 transition-transform duration-200 ${
+            open ? 'rotate-180 text-[#a855f7]' : 'text-white/50'
           }`}
         />
       </button>
@@ -93,7 +95,7 @@ export default function RoundedSelect({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel || placeholder}
-          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-2xl shadow-black/40"
+          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-2 max-h-64 overflow-y-auto rounded-2xl border border-white/10 bg-[#111115]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -104,15 +106,15 @@ export default function RoundedSelect({
                   role="option"
                   aria-selected={active}
                   onClick={() => handleSelect(option.value)}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8430f5] ${
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a855f7] ${
                     active
-                      ? 'bg-[#8430f5]/12 text-[#5b21b6]'
-                      : 'text-neutral-900 hover:bg-neutral-100'
+                      ? 'bg-[#7c3aed]/15 text-[#c4b5fd]'
+                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
                   {active ? (
-                    <Check size={15} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                    <Check size={15} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
                   ) : null}
                 </button>
               </li>

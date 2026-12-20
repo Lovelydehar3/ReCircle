@@ -74,31 +74,29 @@ export default function CreateMenu({ placement = 'down' }) {
         onClick={() => setOpen((current) => !current)}
         className={
           isUp
-            ? `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-3 transition-colors duration-150 ${
+            ? `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-2.5 transition-colors duration-200 ${
                 open || isCreateActive
-                  ? 'bg-accent-600/15 text-accent-400'
-                  : 'text-ink-dim hover:text-ink'
+                  ? 'bg-gradient-to-b from-[#7c3aed]/30 to-[#6366f1]/10 text-[#e9d5ff] ring-1 ring-inset ring-[#a855f7]/35'
+                  : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
               }`
-            : `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
-                open || isCreateActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
+            : `relative flex h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-200 ${
+                open || isCreateActive
+                  ? 'text-white'
+                  : 'text-white/60 hover:text-[#c4b5fd]'
               }`
         }
       >
         <Plus
           size={20}
           aria-hidden="true"
-          className={
-            open || isCreateActive
-              ? isUp
-                ? 'transition-transform duration-150'
-                : 'text-accent-400 transition-transform duration-150'
-              : 'transition-transform duration-150'
-          }
+          className={`transition-transform duration-200 ${
+            open || isCreateActive ? 'text-[#a855f7]' : ''
+          }`}
           style={open ? { transform: 'rotate(45deg)' } : undefined}
         />
         {isUp ? (
           open || isCreateActive ? (
-            <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.12em]">
+            <span className="text-[9px] font-black uppercase leading-none tracking-[0.08em] text-white">
               Create
             </span>
           ) : (
@@ -106,26 +104,32 @@ export default function CreateMenu({ placement = 'down' }) {
           )
         ) : open || isCreateActive ? (
           <>
-            <span>Create</span>
+            <span className="font-bold">Create</span>
             <span
               aria-hidden="true"
-              className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500"
+              className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#7c3aed] to-[#a855f7] shadow-[0_-2px_12px_rgba(168,85,247,0.7)]"
             />
           </>
         ) : (
           <span className="sr-only">Create</span>
         )}
+        {isUp && (open || isCreateActive) ? (
+          <span
+            aria-hidden="true"
+            className="absolute bottom-0.5 h-[2px] w-5 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
+          />
+        ) : null}
       </button>
 
       {open ? (
         <div
           role="menu"
           aria-label="Create options"
-          className={`absolute z-50 w-64 rounded-2xl border border-neutral-200 bg-white p-1.5 text-neutral-950 shadow-2xl shadow-black/50 ${
+          className={`animate-fade-in absolute z-50 w-64 rounded-2xl border border-white/10 bg-[#111115]/95 p-1.5 text-white shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_40px_rgba(124,58,237,0.12)] backdrop-blur-2xl ${
             isUp ? 'bottom-full left-1/2 mb-3 -translate-x-1/2' : 'right-0 top-full mt-2'
           }`}
         >
-          <p className="px-3 pb-1 pt-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#4c1d95]">
+          <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-white/50">
             Create
           </p>
           {CREATE_OPTIONS.map((option) => (
@@ -134,18 +138,14 @@ export default function CreateMenu({ placement = 'down' }) {
               to={option.to}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-[#8430f5]/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8430f5]"
+              className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-[#7c3aed]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#8430f5]/12 text-[#7c3aed]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7c3aed]/30 bg-[#7c3aed]/15 text-[#c4b5fd]">
                 <option.icon size={18} aria-hidden="true" />
               </span>
               <span className="min-w-0 leading-tight">
-                <span className="block text-sm font-semibold text-neutral-950">
-                  {option.label}
-                </span>
-                <span className="mt-0.5 block text-xs text-neutral-600">
-                  {option.description}
-                </span>
+                <span className="block text-sm font-semibold text-white">{option.label}</span>
+                <span className="mt-1 block text-xs text-white/60">{option.description}</span>
               </span>
             </Link>
           ))}

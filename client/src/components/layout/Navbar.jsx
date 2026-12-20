@@ -37,14 +37,18 @@ export default function Navbar({ user, onLogout }) {
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-line bg-canvas/80 backdrop-blur md:block">
+    <header className="sticky top-0 z-40 hidden border-b border-white/[0.08] bg-[#050505]/70 shadow-[0_12px_45px_-24px_rgba(124,58,237,0.6)] backdrop-blur-2xl md:block">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-6">
         <div className="flex items-center gap-2">
-          <Link to="/home" className="flex shrink-0 items-center gap-2.5 rounded-xl" aria-label="ReCircle home">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-white text-accent-600">
+          <Link
+            to="/home"
+            className="group flex shrink-0 items-center gap-2.5 rounded-xl"
+            aria-label="ReCircle home"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7c3aed] shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110">
               <Recycle size={20} strokeWidth={2.5} aria-hidden="true" />
             </span>
-            <span className="text-lg font-extrabold uppercase leading-none tracking-tight text-ink">
+            <span className="text-lg font-black uppercase leading-none tracking-[0.05em] text-white">
               ReCircle
             </span>
           </Link>
@@ -59,23 +63,27 @@ export default function Navbar({ user, onLogout }) {
                 end
                 title={item.label}
                 className={({ isActive }) =>
-                  `relative flex h-16 items-center gap-2 px-2.5 text-sm font-medium transition-colors duration-150 ${
-                    isActive ? 'text-ink' : 'text-ink-dim hover:text-ink'
+                  `group relative flex h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-200 ${
+                    isActive ? 'text-white' : 'text-white/60 hover:text-[#c4b5fd]'
                   }`
                 }
               >
                 {({ isActive }) => (
                   <>
                     <item.icon
-                      size={20}
+                      size={19}
                       aria-hidden="true"
-                      className={isActive ? 'text-accent-400' : undefined}
+                      className={`transition-all duration-200 ${
+                        isActive
+                          ? 'text-[#a855f7] drop-shadow-[0_0_10px_rgba(168,85,247,0.55)]'
+                          : 'group-hover:scale-110'
+                      }`}
                     />
-                    <span className={isActive ? undefined : 'sr-only'}>{item.label}</span>
+                    <span className={isActive ? 'font-bold' : 'sr-only'}>{item.label}</span>
                     {isActive ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-2 bottom-0 h-0.5 rounded-full bg-accent-500"
+                        className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#7c3aed] to-[#a855f7] shadow-[0_-2px_12px_rgba(168,85,247,0.7)]"
                       />
                     ) : null}
                   </>
@@ -86,16 +94,21 @@ export default function Navbar({ user, onLogout }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-500/30 bg-accent-600/20 text-xs font-bold uppercase tracking-wide text-accent-300">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#a855f7]/35 bg-gradient-to-br from-[#7c3aed] to-[#6366f1] text-xs font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]">
             {getInitials(user?.name)}
           </span>
           <div className="hidden max-w-[150px] leading-tight lg:block">
-            <p className="truncate text-sm font-medium text-ink">{user?.name}</p>
-            <p className="mt-0.5 truncate text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-dim">
+            <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
+            <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
               {user?.role === 'ADMIN' ? 'Admin' : `Student · Year ${user?.year}`}
             </p>
           </div>
-          <IconButton label="Log out" variant="ghost" onClick={onLogout}>
+          <IconButton
+            label="Log out"
+            variant="ghost"
+            onClick={onLogout}
+            className="hover:bg-red-500/10 hover:text-red-300"
+          >
             <LogOut size={18} aria-hidden="true" />
           </IconButton>
         </div>

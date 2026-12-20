@@ -5,7 +5,7 @@ export default function Toasts({ toasts }) {
     <div
       aria-live="polite"
       aria-atomic="false"
-      className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:right-6 md:bottom-6 md:items-end md:px-0"
+      className="pointer-events-none fixed inset-x-0 bottom-24 z-[60] flex flex-col items-center gap-2 px-4 md:inset-x-auto md:bottom-6 md:right-6 md:items-end md:px-0"
     >
       {toasts.map((toast) => {
         const isError = toast.variant === 'error';
@@ -13,17 +13,19 @@ export default function Toasts({ toasts }) {
           <div
             key={toast.id}
             role={isError ? 'alert' : 'status'}
-            className="pointer-events-auto flex max-w-sm items-center gap-3 rounded-2xl border border-line bg-surface-2 px-4 py-3 text-sm text-ink shadow-xl shadow-black/40 motion-safe:animate-toast-in"
+            className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-[#111115]/95 px-4 py-3 text-sm text-white shadow-[0_20px_50px_rgba(0,0,0,0.55),0_0_32px_rgba(124,58,237,0.12)] backdrop-blur-xl motion-safe:animate-toast-in"
           >
             <span
               aria-hidden="true"
-              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[11px] font-bold leading-none ${
-                isError ? 'bg-danger/20 text-danger' : 'bg-success/20 text-success'
+              className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-full border text-[10px] font-black leading-none ${
+                isError
+                  ? 'border-red-500/30 bg-red-500/15 text-red-400'
+                  : 'border-emerald-500/30 bg-emerald-500/15 text-emerald-400'
               }`}
             >
               {isError ? '!' : 'OK'}
             </span>
-            <p className="leading-snug">{toast.message}</p>
+            <p className="pt-0.5 leading-snug text-white/85">{toast.message}</p>
           </div>
         );
       })}

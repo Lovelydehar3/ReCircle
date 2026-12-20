@@ -1,5 +1,5 @@
 import { NavLink } from 'react-router-dom';
-import { LayoutDashboard, Recycle, Search, Shield, Users, BookOpen } from 'lucide-react';
+import { BookOpen, LayoutDashboard, Recycle, Search, Shield, Users } from 'lucide-react';
 import CreateMenu from './CreateMenu';
 
 const NAV_ITEMS = [
@@ -11,62 +11,69 @@ const NAV_ITEMS = [
   { to: '/admin', label: 'Admin', icon: Shield, adminOnly: true },
 ];
 
+function BottomNavLink({ item }) {
+  return (
+    <NavLink
+      to={item.to}
+      end
+      className={({ isActive }) =>
+        `relative flex h-12 min-w-11 flex-col items-center justify-center gap-0.5 rounded-2xl px-2 transition-colors duration-200 ${
+          isActive
+            ? 'bg-gradient-to-b from-[#7c3aed]/25 to-[#6366f1]/10 text-[#e9d5ff] ring-1 ring-inset ring-[#a855f7]/35'
+            : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
+        }`
+      }
+    >
+      {({ isActive }) => (
+        <>
+          <item.icon
+            size={19}
+            aria-hidden="true"
+            className={`transition-transform duration-200 ${
+              isActive
+                ? 'text-[#a855f7] drop-shadow-[0_0_10px_rgba(168,85,247,0.55)]'
+                : ''
+            }`}
+          />
+          {isActive ? (
+            <>
+              <span className="text-[9px] font-black uppercase leading-none tracking-[0.08em] text-white">
+                {item.label}
+              </span>
+              <span
+                aria-hidden="true"
+                className="absolute bottom-0.5 h-[2px] w-5 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
+              />
+            </>
+          ) : (
+            <span className="sr-only">{item.label}</span>
+          )}
+        </>
+      )}
+    </NavLink>
+  );
+}
+
 export default function BottomNav({ user = null }) {
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
+  const primary = items.filter((item) => item.to !== '/dashboard' && item.to !== '/admin');
+  const trailing = items.filter((item) => item.to === '/dashboard' || item.to === '/admin');
 
   return (
     <nav
       aria-label="Mobile primary"
-      className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-surface/80 px-2 py-1.5 shadow-xl shadow-black/40 backdrop-blur-xl md:hidden"
+      className="fixed bottom-[calc(0.9rem+env(safe-area-inset-bottom))] left-1/2 z-40 flex -translate-x-1/2 items-center gap-0.5 rounded-[24px] border border-white/10 bg-[#0a0a0c]/88 px-1.5 py-1.5 shadow-[0_20px_50px_rgba(0,0,0,0.65),0_0_36px_rgba(124,58,237,0.16)] backdrop-blur-2xl md:hidden"
     >
-      {items.filter((item) => item.to !== '/dashboard' && item.to !== '/admin').map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end
-          className={({ isActive }) =>
-            `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-3 transition-colors duration-150 ${
-              isActive ? 'bg-accent-600/15 text-accent-400' : 'text-ink-dim hover:text-ink'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <item.icon size={20} aria-hidden="true" />
-              {isActive ? (
-                <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.12em]">
-                  {item.label}
-                </span>
-              ) : (
-                <span className="sr-only">{item.label}</span>
-              )}
-            </>
-          )}
-        </NavLink>
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 rounded-[24px] bg-[radial-gradient(circle_at_50%_130%,rgba(124,58,237,0.28),transparent_65%)]"
+      />
+      {primary.map((item) => (
+        <BottomNavLink key={item.to} item={item} />
       ))}
       <CreateMenu placement="up" />
-      {items.filter((item) => item.to === '/dashboard' || (item.to === '/admin' && item.adminOnly)).filter((item) => item.to !== '/admin' || user?.role === 'ADMIN').map((item) => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          end
-          className={({ isActive }) =>
-            `flex h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-3 transition-colors duration-150 ${
-              isActive ? 'bg-accent-600/15 text-accent-400' : 'text-ink-dim hover:text-ink'
-            }`
-          }
-        >
-          {({ isActive }) => (
-            <>
-              <item.icon size={20} aria-hidden="true" />
-              {isActive ? (
-                <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.12em]">{item.label}</span>
-              ) : (
-                <span className="sr-only">{item.label}</span>
-              )}
-            </>
-          )}
-        </NavLink>
+      {trailing.map((item) => (
+        <BottomNavLink key={item.to} item={item} />
       ))}
     </nav>
   );
