@@ -59,6 +59,15 @@ export const createPostSchema = z
       .trim()
       .min(10, 'Description must be 10–1000 characters')
       .max(1000, 'Description must be 10–1000 characters'),
+    section: z.enum(['ELECTRONICS', 'STUDY']).optional(),
+    subject: z.string().trim().max(60, 'Subject must be at most 60 characters'),
+    semester: z.string().trim().max(20, 'Semester must be at most 20 characters'),
+    paperYear: z.string().trim().max(20, 'Paper year must be at most 20 characters'),
+    pickupPlace: z.string().trim().max(80, 'Pickup place must be at most 80 characters'),
+    usageAge: z.string().trim().max(40, 'Usage age must be at most 40 characters'),
+    accessories: z.string().trim().max(120, 'Accessories must be at most 120 characters'),
+    hasBill: z.boolean().optional(),
+    negotiable: z.boolean().optional(),
     imageUrl: z
       .string()
       .trim()
@@ -111,6 +120,11 @@ export const createPostSchema = z
     message: 'Condition is required when selling',
     when: () => true,
   })
+  .refine((data) => !data.section || (data.section === 'STUDY') === ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(data.category), {
+    path: ['section'],
+    message: 'Section does not match the selected category',
+    when: () => true,
+  })
   .refine(
     (data) => Boolean(stripAt(data.instagram) || text(data.email).trim() || text(data.phone).trim()),
     {
@@ -129,6 +143,15 @@ export const POST_FORM_DEFAULTS = Object.freeze({
   ageYears: '',
   condition: '',
   description: '',
+  section: 'ELECTRONICS',
+  subject: '',
+  semester: '',
+  paperYear: '',
+  pickupPlace: '',
+  usageAge: '',
+  accessories: '',
+  hasBill: false,
+  negotiable: false,
   imageUrl: '',
   price: '',
   instagram: '',
@@ -159,6 +182,15 @@ export function buildPostPayload(values) {
     ...(age !== '' ? { ageYears: Number(age) } : {}),
     ...(values.condition ? { condition: values.condition } : {}),
     description: values.description.trim(),
+    section: values.section,
+    ...(values.subject.trim() ? { subject: values.subject.trim() } : {}),
+    ...(values.semester.trim() ? { semester: values.semester.trim() } : {}),
+    ...(values.paperYear.trim() ? { paperYear: values.paperYear.trim() } : {}),
+    ...(values.pickupPlace.trim() ? { pickupPlace: values.pickupPlace.trim() } : {}),
+    ...(values.usageAge.trim() ? { usageAge: values.usageAge.trim() } : {}),
+    ...(values.accessories.trim() ? { accessories: values.accessories.trim() } : {}),
+    ...(values.hasBill ? { hasBill: true } : {}),
+    ...(values.negotiable ? { negotiable: true } : {}),
     ...(values.imageUrl.trim() ? { imageUrl: values.imageUrl.trim() } : {}),
     price: Number(values.price.trim()),
     contact,

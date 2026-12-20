@@ -36,10 +36,12 @@ export const LOST_FOUND_CATEGORIES = Object.freeze([
 ]);
 
 export const CONDITIONS = Object.freeze([
+  { value: 'NEW', label: 'New' },
   { value: 'LIKE_NEW', label: 'Like new' },
   { value: 'GOOD', label: 'Good' },
   { value: 'FAIR', label: 'Fair' },
   { value: 'SCRAP', label: 'Scrap' },
+  { value: 'FOR_PARTS', label: 'For parts' },
 ]);
 
 export const POST_TYPES = Object.freeze([

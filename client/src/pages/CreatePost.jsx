@@ -1,10 +1,11 @@
 import { useId, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useSearchParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, CircleAlert, HandHeart, LoaderCircle, Tag } from 'lucide-react';
+import { CircleAlert, HandHeart, LoaderCircle, Tag } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
+import RoundedSelect from '../components/ui/RoundedSelect';
 import {
   authErrorClass,
   authFieldClass,
@@ -34,6 +35,16 @@ const FORM_FIELDS = new Set([
   'description',
   'imageUrl',
   'price',
+  'section',
+  'subject',
+  'semester',
+  'paperYear',
+  'pickupPlace',
+  'usageAge',
+  'accessories',
+  'hasBill',
+  'negotiable',
+  'imageUrl',
   'instagram',
   'email',
   'phone',
@@ -74,6 +85,8 @@ function describedBy(id, error, helper) {
 export default function CreatePost() {
   const toast = useToast();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const initialSection = searchParams.get('section') === 'STUDY' ? 'STUDY' : 'ELECTRONICS';
   const queryClient = useQueryClient();
   const baseId = useId();
   const [formError, setFormError] = useState('');
@@ -82,18 +95,23 @@ export default function CreatePost() {
     register,
     handleSubmit,
     setError,
+    setValue,
     clearErrors,
     control,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(createPostSchema),
-    defaultValues: POST_FORM_DEFAULTS,
+    defaultValues: { ...POST_FORM_DEFAULTS, section: initialSection },
     mode: 'onTouched',
   });
 
   const mutation = useMutation({ mutationFn: createPost });
 
   const type = useWatch({ control, name: 'type' });
+  const section = useWatch({ control, name: 'section' }) || initialSection;
+  const studyCategories = CATEGORIES.filter((item) => ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER', 'OTHER'].includes(item.value));
+  const electronicsCategories = CATEGORIES.filter((item) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(item.value));
+  const selectedCategory = useWatch({ control, name: 'category' }) || '';
   const isSell = type === 'SELL';
   const descriptionLength = (useWatch({ control, name: 'description' }) || '').length;
   const busy = isSubmitting || mutation.isPending;
@@ -184,6 +202,18 @@ export default function CreatePost() {
           </div>
         </fieldset>
 
+        <fieldset>
+          <legend className={authLabelClass}>Section</legend>
+          <div className="mt-1.5 grid grid-cols-2 gap-2 rounded-full border border-neutral-200 bg-neutral-100 p-1">
+            {['ELECTRONICS', 'STUDY'].map((value) => (
+              <label key={value} className="relative block cursor-pointer">
+                <input type="radio" value={value} className="peer sr-only" {...register('section', { onChange: () => setValue('category', '', { shouldDirty: true, shouldValidate: true }) })} />
+                <span className="flex h-11 items-center justify-center rounded-full text-sm font-semibold text-neutral-600 peer-checked:bg-[#8430f5] peer-checked:text-white">{value === 'STUDY' ? 'Study material' : 'Electronics'}</span>
+              </label>
+            ))}
+          </div>
+        </fieldset>
+
         <Field
           id={id('title')}
           label="Title"
@@ -204,27 +234,24 @@ export default function CreatePost() {
         </Field>
 
         <Field id={id('category')} label="Category" error={errors.category?.message}>
-          <div className="relative">
-            <select
-              id={id('category')}
-              aria-invalid={invalid('category')}
-              aria-describedby={describedBy(id('category'), errors.category, false)}
-              className={`${authFieldClass(Boolean(errors.category))} appearance-none pr-11`}
-              {...register('category')}
-            >
-              <option value="">Select a category</option>
-              {CATEGORIES.map((category) => (
-                <option key={category.value} value={category.value}>
-                  {category.label}
-                </option>
-              ))}
-            </select>
-            <ChevronDown
-              size={18}
-              aria-hidden="true"
-              className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-neutral-500"
-            />
-          </div>
+          <RoundedSelect
+            id={id('category')}
+            value={selectedCategory}
+            onChange={(nextValue) =>
+              setValue('category', nextValue, {
+                shouldValidate: true,
+                shouldDirty: true,
+                shouldTouch: true,
+              })
+            }
+            placeholder="Select a category"
+            ariaLabel="Category"
+            ariaInvalid={invalid('category')}
+            ariaDescribedBy={describedBy(id('category'), errors.category, false)}
+            hasError={Boolean(errors.category)}
+            options={section === 'STUDY' ? studyCategories : electronicsCategories}
+            triggerClassName="h-12 text-base"
+          />
         </Field>
 
         <div className="grid gap-6 sm:grid-cols-2">
@@ -259,10 +286,10 @@ export default function CreatePost() {
         <div className="grid gap-6 sm:grid-cols-2">
           <Field
             id={id('ageYears')}
-            label={isSell ? 'Age (years)' : 'Max age wanted (years)'}
+            label={isSell ? 'Used for (years)' : 'Max used for (years)'}
             hint={isSell ? undefined : '(optional)'}
             error={errors.ageYears?.message}
-            helper={isSell ? 'Use 0 if it is under a year old.' : undefined}
+            helper={isSell ? 'Use 0 if brand new or under a year.' : undefined}
           >
             <input
               id={id('ageYears')}
@@ -343,19 +370,29 @@ export default function CreatePost() {
           </p>
         </Field>
 
-        <Field id={id('imageUrl')} label="Image URL" hint="(optional)" error={errors.imageUrl?.message} helper="Photo ka link paste karo (https)">
-          <input
-            id={id('imageUrl')}
-            type="url"
-            maxLength={500}
-            autoComplete="off"
-            placeholder="https://example.com/photo.jpg"
-            aria-invalid={invalid('imageUrl')}
-            aria-describedby={describedBy(id('imageUrl'), errors.imageUrl, true)}
-            className={authFieldClass(Boolean(errors.imageUrl))}
-            {...register('imageUrl')}
-          />
-        </Field>
+        <details className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4 sm:p-5">
+          <summary className="cursor-pointer text-sm font-semibold text-neutral-800">More details (optional)</summary>
+          <div className="mt-4 space-y-5">
+            <Field id={id('imageUrl')} label="Image URL" hint="(optional)" error={errors.imageUrl?.message} helper="Photo ka link paste karo (https)">
+              <input id={id('imageUrl')} type="url" maxLength={500} autoComplete="off" placeholder="https://example.com/photo.jpg" aria-invalid={invalid('imageUrl')} aria-describedby={describedBy(id('imageUrl'), errors.imageUrl, true)} className={authFieldClass(Boolean(errors.imageUrl))} {...register('imageUrl')} />
+            </Field>
+            {section === 'STUDY' ? (
+              <div className="grid gap-4 sm:grid-cols-3">
+                <Field id={id('subject')} label="Subject" hint="(optional)" error={errors.subject?.message}><input id={id('subject')} maxLength={60} className={authFieldClass(Boolean(errors.subject))} {...register('subject')} /></Field>
+                <Field id={id('semester')} label="Semester" hint="(optional)" error={errors.semester?.message}><input id={id('semester')} maxLength={20} className={authFieldClass(Boolean(errors.semester))} {...register('semester')} /></Field>
+                {selectedCategory === 'PYQ' ? <Field id={id('paperYear')} label="Paper year" hint="(optional)" error={errors.paperYear?.message}><input id={id('paperYear')} maxLength={20} className={authFieldClass(Boolean(errors.paperYear))} {...register('paperYear')} /></Field> : null}
+              </div>
+            ) : (
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id={id('pickupPlace')} label="Pickup place" hint="(optional)" error={errors.pickupPlace?.message}><input id={id('pickupPlace')} maxLength={80} className={authFieldClass(Boolean(errors.pickupPlace))} {...register('pickupPlace')} /></Field>
+                <Field id={id('usageAge')} label="Usage age" hint="(optional)" error={errors.usageAge?.message}><input id={id('usageAge')} maxLength={40} placeholder="6 months / 2 years" className={authFieldClass(Boolean(errors.usageAge))} {...register('usageAge')} /></Field>
+                <Field id={id('accessories')} label="Accessories" hint="(optional)" error={errors.accessories?.message}><input id={id('accessories')} maxLength={120} className={authFieldClass(Boolean(errors.accessories))} {...register('accessories')} /></Field>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-[#8430f5]" />Bill / warranty</label>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-[#8430f5]" />Negotiable</label>
+              </div>
+            )}
+          </div>
+        </details>
 
         <fieldset
           aria-describedby={`${id('contact-help')}${errors.contact ? ` ${id('contact-error')}` : ''}`}
