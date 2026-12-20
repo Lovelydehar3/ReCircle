@@ -15,9 +15,23 @@ export const CATEGORIES = Object.freeze([
   { value: 'LAPTOP', label: 'Laptop' },
   { value: 'TABLET', label: 'Tablet' },
   { value: 'CHARGER', label: 'Charger' },
-  { value: 'EARPHONES', label: 'Earphones' },
+  { value: 'EARPHONES', label: 'Headphones / Earphones' },
   { value: 'BATTERY', label: 'Battery' },
   { value: 'ACCESSORY', label: 'Accessory' },
+  { value: 'ASSIGNMENT', label: 'Assignment' },
+  { value: 'BOOKS', label: 'Books' },
+  { value: 'PYQ', label: 'PYQ' },
+  { value: 'DRAFTER', label: 'Drafter' },
+  { value: 'OTHER', label: 'Other' },
+]);
+
+export const LOST_FOUND_CATEGORIES = Object.freeze([
+  { value: 'ELECTRONICS', label: 'Electronics' },
+  { value: 'BOOKS_NOTES', label: 'Books & Notes' },
+  { value: 'ID_CARDS', label: 'ID/Cards' },
+  { value: 'KEYS', label: 'Keys' },
+  { value: 'BOTTLE_BAG', label: 'Bottle/Bag' },
+  { value: 'CLOTHING', label: 'Clothing' },
   { value: 'OTHER', label: 'Other' },
 ]);
 

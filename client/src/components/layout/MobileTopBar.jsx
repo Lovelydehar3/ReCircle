@@ -1,7 +1,6 @@
-import { Link } from 'react-router-dom';
-import { LogOut, Recycle } from 'lucide-react';
+import { Link, NavLink } from 'react-router-dom';
+import { LogOut, Recycle, Search, Users } from 'lucide-react';
 import IconButton from '../ui/IconButton';
-import QuickFilterLinks from './QuickFilterLinks';
 
 export default function MobileTopBar({ onLogout }) {
   return (
@@ -16,8 +15,35 @@ export default function MobileTopBar({ onLogout }) {
           </span>
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <QuickFilterLinks size="mobile" />
+        <div className="flex shrink-0 items-center gap-1">
+          <NavLink
+            to="/lost-found"
+            aria-label="Lost & Found"
+            title="Lost & Found"
+            className={({ isActive }) =>
+              `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
+                isActive
+                  ? 'bg-accent-600/25 text-accent-300 ring-1 ring-accent-500/50'
+                  : 'bg-accent-600/15 text-accent-400 hover:bg-accent-600/25 hover:text-accent-300'
+              }`
+            }
+          >
+            <Search size={18} aria-hidden="true" />
+          </NavLink>
+          <NavLink
+            to="/teams"
+            aria-label="Teams"
+            title="Teams"
+            className={({ isActive }) =>
+              `flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
+                isActive
+                  ? 'bg-accent-600/25 text-accent-300 ring-1 ring-accent-500/50'
+                  : 'bg-accent-600/15 text-accent-400 hover:bg-accent-600/25 hover:text-accent-300'
+              }`
+            }
+          >
+            <Users size={18} aria-hidden="true" />
+          </NavLink>
           <IconButton label="Log out" size="lg" onClick={onLogout}>
             <LogOut size={18} aria-hidden="true" />
           </IconButton>

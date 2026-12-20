@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { Plus } from 'lucide-react';
 import HistoryList from '../components/dashboard/HistoryList';
@@ -6,14 +7,86 @@ import MyPostsList from '../components/dashboard/MyPostsList';
 import StatsPanel from '../components/dashboard/StatsPanel';
 import { useAuth } from '../hooks/useAuth';
 import { getInitials } from '../lib/postFormat';
+import { getMyLostFound, getMyTeams, getMyTeamRequests } from '../lib/simpleFeaturesApi';
+import { useInfiniteQuery } from '@tanstack/react-query';
 
 const TABS = Object.freeze([
   { value: 'my', label: 'My posts' },
   { value: 'bought', label: 'Bought' },
   { value: 'sold', label: 'Sold' },
   { value: 'fulfilled', label: 'Fulfilled' },
+  { value: 'lost-found', label: 'Lost & Found' },
+  { value: 'teams', label: 'Teams' },
 ]);
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
+
+function SimpleLostFoundMine() {
+  const query = useInfiniteQuery({
+    queryKey: ['lost-found', 'mine'],
+    queryFn: ({ pageParam }) => getMyLostFound({ cursor: pageParam }),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.nextCursor || undefined,
+  });
+  const items = query.data?.pages.flatMap((page) => page.items) || [];
+  if (query.isPending) return <p className="text-sm text-ink-dim">Loading your Lost & Found posts…</p>;
+  if (query.isError) return <p role="alert" className="text-sm text-danger">{query.error.message}</p>;
+  if (!items.length) return <div className="rounded-3xl bg-white p-8 text-center text-neutral-950">No Lost & Found posts yet.</div>;
+  return (
+    <ul className="space-y-3">
+      {items.map((post) => (
+        <li key={post._id}>
+          <Link to={`/lost-found/${post._id}`} className="block rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#7c3aed]">{post.status}</p>
+            <h3 className="mt-2 font-bold">{post.itemName}</h3>
+            <p className="mt-1 text-sm text-neutral-600">{post.place} · {post.eventDate}</p>
+            {post.resolverName ? <p className="mt-1 text-sm text-neutral-600">Resolved by {post.resolverName}</p> : null}
+          </Link>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function SimpleTeamsMine() {
+  const [view, setView] = useState('teams');
+  const teamsQuery = useInfiniteQuery({
+    queryKey: ['teams', 'mine'],
+    queryFn: ({ pageParam }) => getMyTeams({ cursor: pageParam }),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.nextCursor || undefined,
+  });
+  const requestsQuery = useInfiniteQuery({
+    queryKey: ['teams', 'requests-mine'],
+    queryFn: ({ pageParam }) => getMyTeamRequests({ cursor: pageParam }),
+    initialPageParam: null,
+    getNextPageParam: (last) => last.nextCursor || undefined,
+  });
+  const items = (view === 'teams' ? teamsQuery.data?.pages : requestsQuery.data?.pages)?.flatMap((page) => page.items) || [];
+  const pending = view === 'teams' ? teamsQuery.isPending : requestsQuery.isPending;
+  const error = view === 'teams' ? teamsQuery.error : requestsQuery.error;
+  return (
+    <div>
+      <div className="mb-4 flex gap-2">
+        <button type="button" onClick={() => setView('teams')} className={`h-11 rounded-full px-4 text-xs font-semibold uppercase ${view === 'teams' ? 'bg-accent-600 text-white' : 'border border-line bg-surface text-ink-dim'}`}>My teams</button>
+        <button type="button" onClick={() => setView('requests')} className={`h-11 rounded-full px-4 text-xs font-semibold uppercase ${view === 'requests' ? 'bg-accent-600 text-white' : 'border border-line bg-surface text-ink-dim'}`}>My requests</button>
+      </div>
+      {pending ? <p className="text-sm text-ink-dim">Loading…</p> : null}
+      {error ? <p role="alert" className="text-sm text-danger">{error.message}</p> : null}
+      {!pending && !error && items.length === 0 ? <div className="rounded-3xl bg-white p-8 text-center text-neutral-950">No {view === 'teams' ? 'team posts' : 'requests'} yet.</div> : null}
+      <ul className="space-y-3">
+        {items.map((item) => (
+          <li key={item._id}>
+            {view === 'teams' ? (
+              <Link to={`/teams/${item._id}`} className="block rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950"><p className="text-[11px] font-semibold uppercase text-[#7c3aed]">{item.status}</p><h3 className="mt-2 font-bold">{item.hackathonName}</h3><p className="mt-1 text-sm text-neutral-600">{item.eventDate}</p></Link>
+            ) : (
+              <div className="rounded-3xl border border-neutral-200 bg-white p-4 text-neutral-950"><p className="text-[11px] font-semibold uppercase text-[#7c3aed]">{item.status}</p><h3 className="mt-2 font-bold">{item.team?.hackathonName || 'Team'}</h3>{item.message ? <p className="mt-1 text-sm text-neutral-600">{item.message}</p> : null}</div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
 
 const CHIP =
   'inline-flex max-w-full items-center rounded-full border border-[#8430f5]/40 bg-[#8430f5]/12 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-[#5b21b6]';
@@ -112,7 +185,15 @@ export default function Dashboard() {
         </nav>
 
         <div className="mt-4" role="region" aria-label={`${activeTabLabel} list`}>
-          {activeTab === 'my' ? <MyPostsList /> : <HistoryList key={activeTab} tab={activeTab} />}
+          {activeTab === 'my' ? (
+            <MyPostsList />
+          ) : activeTab === 'lost-found' ? (
+            <SimpleLostFoundMine />
+          ) : activeTab === 'teams' ? (
+            <SimpleTeamsMine />
+          ) : (
+            <HistoryList key={activeTab} tab={activeTab} />
+          )}
         </div>
       </div>
     </div>

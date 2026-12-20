@@ -9,6 +9,10 @@ const TINTS = {
   EARPHONES: ['#831843', '#f472b6'],
   BATTERY: ['#78350f', '#fbbf24'],
   ACCESSORY: ['#134e4a', '#2dd4bf'],
+  ASSIGNMENT: ['#3f3f46', '#a1a1aa'],
+  BOOKS: ['#4c1d95', '#a855f7'],
+  PYQ: ['#27272a', '#8b5cf6'],
+  DRAFTER: ['#27272a', '#d4d4d8'],
   OTHER: ['#27272a', '#a1a1aa'],
 };
 
@@ -48,6 +52,22 @@ function Shape({ category }) {
           <path d="M84 70V48M116 70V48" />
           <path d="M100 122v22c0 10 8 16 18 16h22" />
           <path d="M104 84l-8 14h12l-8 14" opacity=".8" />
+        </g>
+      );
+      case 'ASSIGNMENT':
+    case 'BOOKS':
+    case 'PYQ':
+      return (
+        <g {...STROKE}>
+          <rect x="54" y="42" width="92" height="116" rx="8" />
+          <path d="M68 42v116M82 68h44M82 88h44M82 108h32" opacity=".8" />
+        </g>
+      );
+    case 'DRAFTER':
+      return (
+        <g {...STROKE}>
+          <path d="M50 140l50-92 50 92H50z" />
+          <path d="M100 48l-16 92M84 140h64" opacity=".8" />
         </g>
       );
     case 'EARPHONES':
