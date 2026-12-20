@@ -1,5 +1,3 @@
-const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']);
 const express = require('express');
 const helmet = require('helmet');
 const cors = require('cors');
@@ -35,6 +33,7 @@ app.use(
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/health', healthRoutes);
+app.use('/api/v1/health', healthRoutes);
 app.use('/api/v1', apiRouter);
 
 app.use(notFoundHandler);

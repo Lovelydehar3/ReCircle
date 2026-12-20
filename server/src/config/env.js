@@ -24,6 +24,7 @@ const envSchema = z.object({
   JWT_EXPIRES_IN: z.string().trim().min(1).default('7d'),
   CLIENT_URL: z.string().default('http://localhost:5173'),
   ALLOWED_EMAIL_DOMAINS: z.string().optional().default(''),
+  DNS_SERVERS: z.string().optional().default(''),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -62,4 +63,5 @@ module.exports = Object.freeze({
   jwtExpiresIn: data.JWT_EXPIRES_IN,
   clientUrls: Object.freeze(clientUrls),
   allowedEmailDomains: Object.freeze(allowedEmailDomains),
+  dnsServers: Object.freeze(parseCsv(data.DNS_SERVERS)),
 });
