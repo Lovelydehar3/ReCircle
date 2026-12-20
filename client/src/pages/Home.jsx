@@ -15,9 +15,8 @@ import {
   WakingNotice,
 } from '../components/feed/FeedStates';
 import { useToast } from '../hooks/useToast';
-import { getUnifiedFeed } from '../lib/simpleFeaturesApi';
-import LostFoundCard from '../components/feed/LostFoundCard';
-import TeamCard from '../components/feed/TeamCard';
+import { getFeedPage } from '../lib/postsApi';
+
 
 const WAKING_DELAY_MS = 3000;
 
@@ -123,15 +122,15 @@ export default function Home() {
     fetchNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['feed', 'unified', filters],
+    queryKey: ['posts', 'feed', 'electronics', filters],
     queryFn: ({ pageParam, signal }) =>
-      getUnifiedFeed({
+      getFeedPage({
         cursor: pageParam,
         signal,
         type,
         category,
-        skill,
-        mode,
+        free: type === 'FREE_ONLY',
+        section: 'ELECTRONICS',
         q,
       }),
     initialPageParam: null,
@@ -176,7 +175,7 @@ export default function Home() {
   const showFilteredEmpty = hasActiveFilters && showEmpty;
 
   return (
-    <section aria-labelledby="feed-heading" className="mx-auto w-full max-w-2xl">
+    <section aria-labelledby="feed-heading" className="mx-auto w-full max-w-6xl">
       <div className="flex items-start justify-between gap-4">
         <SectionHeading
           as="h1"
@@ -229,12 +228,10 @@ export default function Home() {
 
         {items.length > 0 ? (
           <>
-            <ul className="space-y-6">
-              {items.map((item) => {
-                if (item.kind === 'LOST_FOUND') return <LostFoundCard key={`lost:${item._id}`} post={item} />;
-                if (item.kind === 'TEAM') return <TeamCard key={`team:${item._id}`} team={item} />;
-                return <PostCard key={`post:${item._id}`} post={item} />;
-              })}
+            <ul className="grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {items.map((item) => (
+                <PostCard key={`post:${item._id}`} post={item} />
+              ))}
             </ul>
 
             {isFetchNextPageError ? (

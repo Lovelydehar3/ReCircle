@@ -1,8 +1,9 @@
 import { NavLink, useLocation } from 'react-router-dom';
-import { Home, LayoutDashboard, Recycle, Search, Shield, Users } from 'lucide-react';
+import { Home, LayoutDashboard, Recycle, Search, Shield, Users, BookOpen } from 'lucide-react';
 
 const NAV_ITEMS = [
   { to: '/home', label: 'Home', icon: Home },
+  { to: '/study', label: 'Study', icon: BookOpen },
   { to: '/lost-found', label: 'Lost & Found', icon: Search },
   { to: '/teams', label: 'Teams', icon: Users },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -11,7 +12,9 @@ const NAV_ITEMS = [
 
 export default function BottomNav({ user = null }) {
   const location = useLocation();
-  const createTo = location.pathname.startsWith('/lost-found')
+  const createTo = location.pathname.startsWith('/study')
+    ? '/create?section=STUDY'
+    : location.pathname.startsWith('/lost-found')
     ? '/create/lost-found'
     : location.pathname.startsWith('/teams')
       ? '/create/team'

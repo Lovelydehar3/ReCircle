@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { Plus, Search } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
+import RoundedSelect from '../components/ui/RoundedSelect';
 import { getLostFoundFeed } from '../lib/simpleFeaturesApi';
 import { LOST_FOUND_CATEGORIES } from '../lib/constants';
 
@@ -68,7 +69,7 @@ export default function LostFoundFeed() {
   };
 
   return (
-    <section className="mx-auto w-full max-w-2xl">
+    <section className="mx-auto w-full max-w-6xl">
       <div className="flex items-start justify-between gap-3">
         <SectionHeading as="h1" title="Lost & Found" subtitle="Campus lost items" />
         <Link to="/create/lost-found" className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full bg-accent-600 px-4 text-sm font-semibold text-white">
@@ -88,29 +89,26 @@ export default function LostFoundFeed() {
             </button>
           ))}
         </div>
-        <select
-          aria-label="Lost & Found category"
+        <RoundedSelect
+          ariaLabel="Lost & Found category"
           value={category}
-          onChange={(event) => {
-            const value = event.target.value;
+          onChange={(value) => {
             setParams((previous) => {
               const next = new URLSearchParams(previous);
               if (value) next.set('category', value); else next.delete('category');
               return next;
             }, { replace: true });
           }}
-          className="h-11 w-full rounded-full border border-neutral-300 bg-white px-4 text-sm text-neutral-950 [color-scheme:light]"
-        >
-          <option value="">All categories</option>
-          {LOST_FOUND_CATEGORIES.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-        </select>
+          placeholder="All categories"
+          options={[{ value: '', label: 'All categories' }, ...LOST_FOUND_CATEGORIES]}
+        />
       </div>
 
       {query.isPending ? <div className="mt-6 h-48 animate-pulse rounded-3xl bg-surface-2" /> : null}
       {query.isError ? <p role="alert" className="mt-6 rounded-2xl border border-danger/30 bg-surface p-5 text-danger">{query.error.message}</p> : null}
       {!query.isPending && items.length === 0 ? <div className="mt-6 rounded-3xl bg-white p-8 text-center text-neutral-950">No Lost & Found posts yet.</div> : null}
 
-      <ul className="mt-6 space-y-4">
+      <ul className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2 xl:grid-cols-3">
         {items.map((post) => (
           <li key={post._id}>
             <Link to={`/lost-found/${post._id}`} state={{ from: '/lost-found' }} className="block overflow-hidden rounded-3xl border border-neutral-200 bg-white text-neutral-950 shadow-lg">

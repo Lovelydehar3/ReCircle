@@ -15,6 +15,7 @@ import CreateLostFound from './pages/CreateLostFound';
 import TeamsFeed from './pages/TeamsFeed';
 import TeamDetail from './pages/TeamDetail';
 import CreateTeam from './pages/CreateTeam';
+import Study from './pages/Study';
 import { useAuth } from './hooks/useAuth';
 
 function AuthenticatedShell() {
@@ -32,6 +33,7 @@ export default function App() {
       <Route element={<ProtectedRoute />}>
         <Route element={<AuthenticatedShell />}>
           <Route path="/home" element={<Home />} />
+          <Route path="/study" element={<Study />} />
           <Route path="/create" element={<CreatePost />} />
           <Route path="/post/:id" element={<PostDetail />} />
           <Route path="/dashboard" element={<Dashboard />} />

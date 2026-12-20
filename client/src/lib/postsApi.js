@@ -7,6 +7,7 @@ export function getFeedPage({
   type,
   category,
   free,
+  section,
   q,
 } = {}) {
   const params = new URLSearchParams();
@@ -15,6 +16,7 @@ export function getFeedPage({
   if (type) params.set('type', type);
   if (category) params.set('category', category);
   if (free === true) params.set('free', 'true');
+  if (section) params.set('section', section);
   const search = typeof q === 'string' ? q.trim() : '';
   if (search) params.set('q', search);
   return apiRequest(`/posts?${params.toString()}`, { signal });

@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   LogOut,
   Recycle,
+  BookOpen,
   Search,
   Shield,
   Users,
@@ -12,6 +13,7 @@ import IconButton from '../ui/IconButton';
 
 const NAV_ITEMS = [
   { to: '/home', label: 'Home', icon: Home },
+  { to: '/study', label: 'Study', icon: BookOpen },
   { to: '/lost-found', label: 'Lost & Found', icon: Search },
   { to: '/teams', label: 'Teams', icon: Users },
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
@@ -32,7 +34,9 @@ function getInitials(name = '') {
 
 export default function Navbar({ user, onLogout }) {
   const location = useLocation();
-  const createTo = location.pathname.startsWith('/lost-found')
+  const createTo = location.pathname.startsWith('/study')
+    ? '/create?section=STUDY'
+    : location.pathname.startsWith('/lost-found')
     ? '/create/lost-found'
     : location.pathname.startsWith('/teams')
       ? '/create/team'
