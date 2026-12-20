@@ -18,8 +18,7 @@ import { getPostById } from '../lib/postsApi';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
-import { CATEGORIES, CONDITIONS } from '../lib/constants';
-import { formatINR, getInitials, getPriceDisplay, relativeTime } from '../lib/postFormat';
+import { getInitials, getPriceDisplay } from '../lib/postFormat';
 
 const CONTACT_ICONS = {
   instagram: { icon: AtSign, label: 'Instagram' },
@@ -111,6 +110,43 @@ function contactDisplayValue(method, value) {
   return value;
 }
 
+function LinkishBack({ onBack }) {
+  return (
+    <button type="button" onClick={onBack} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold text-ink">
+      <ArrowLeft size={18} aria-hidden="true" /> Back
+    </button>
+  );
+}
+
+function DetailInfoTiles({ post }) {
+  const tiles = [];
+  if (post.category) tiles.push(['Category', post.category.replace('_', ' ')]);
+  if (post.brand) tiles.push(['Brand', post.brand]);
+  if (post.model) tiles.push(['Model', post.model]);
+  if (post.condition) tiles.push(['Condition', post.condition.replace('_', ' ')]);
+  if (typeof post.ageYears === 'number') tiles.push(['Usage age', `${post.ageYears} yr`]);
+  if (post.usageAge) tiles.push(['Usage age', post.usageAge]);
+  if (post.pickupPlace) tiles.push(['Pickup place', post.pickupPlace]);
+  if (post.accessories) tiles.push(['Accessories', post.accessories]);
+  if (typeof post.hasBill === 'boolean') tiles.push(['Bill/Warranty', post.hasBill ? 'Available' : 'Not available']);
+  if (typeof post.negotiable === 'boolean') tiles.push(['Negotiable', post.negotiable ? 'Yes' : 'No']);
+  if (post.subject) tiles.push(['Subject', post.subject]);
+  if (post.semester) tiles.push(['Semester', post.semester]);
+  if (post.paperYear) tiles.push(['Paper year', post.paperYear]);
+  if (!tiles.length) return null;
+  return <div className="mt-6 grid grid-cols-2 gap-3">{tiles.map(([label, value]) => <div key={label} className="rounded-xl border border-line bg-surface-2 p-3"><p className="text-[11px] font-bold uppercase tracking-[0.16em] text-ink-dim">{label}</p><p className="mt-1 text-sm font-semibold text-ink">{value}</p></div>)}</div>;
+}
+
+function PosterCard({ post }) {
+  const owner = post.owner || {};
+  return (
+    <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface-2 p-4">
+      <span aria-hidden="true" className="flex h-10 w-10 items-center justify-center rounded-full bg-accent-600/20 text-xs font-bold text-accent-300">{getInitials(owner.name)}</span>
+      <div className="min-w-0"><p className="text-sm font-semibold text-ink">{owner.name || 'Former member'}</p><p className="mt-0.5 text-xs text-ink-dim">{[owner.department, owner.year ? `Year ${owner.year}` : null].filter(Boolean).join(' · ')}</p></div>
+    </div>
+  );
+}
+
 export default function PostDetail() {
   const { id } = useParams();
   const location = useLocation();
@@ -143,9 +179,9 @@ export default function PostDetail() {
   }, [error]);
 
   const close = useCallback(() => {
-    const from = location.state?.from;
-    if (from && from.startsWith('/') && !from.startsWith('//')) {
-      navigate(from);
+    const fallback = location.state?.from;
+    if (fallback && fallback.startsWith('/') && !fallback.startsWith('//')) {
+      navigate(fallback);
     } else {
       navigate('/home');
     }
@@ -260,9 +296,6 @@ export default function PostDetail() {
     );
   }
 
-  const categoryLabel = CATEGORIES.find((item) => item.value === post.category)?.label || post.category;
-  const conditionLabel = CONDITIONS.find((item) => item.value === post.condition)?.label || 'Not specified';
-  const ageLabel = typeof post.ageYears === 'number' ? (post.ageYears < 1 ? 'Under 1 yr' : `${post.ageYears} yr`) : 'Not specified';
   const priceDisplay = getPriceDisplay(post);
   const owner = post.owner || {};
   const isOwner = Boolean(user?._id && owner._id && String(user._id) === String(owner._id));
@@ -276,213 +309,33 @@ export default function PostDetail() {
         label: `${CONTACT_ICONS[primaryMethod].label} ${contactDisplayValue(primaryMethod, post.contact[primaryMethod])}`,
       }
     : null;
-  const tiles = [
-    { label: 'Category', value: categoryLabel },
-    { label: 'Condition', value: conditionLabel },
-    { label: 'Age', value: ageLabel },
-    { label: 'Price', value: priceDisplay.text },
-    ...(isDone
-      ? [{ label: 'Final price', value: formatINR(post.finalPrice ?? post.price) }]
-      : []),
-    { label: 'Posted by', value: owner.name || 'Former member' },
-  ];
-
-  const renderBody = () => (
-    <>
-      <div className="flex flex-wrap items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-dim">
-          {post.type}
-        </span>
-        {post.status === 'DONE' ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-line bg-surface px-3 py-1 text-xs font-semibold uppercase tracking-[0.14em] text-ink-dim">
-            Done
-          </span>
-        ) : null}
-        <time dateTime={post.createdAt} className="text-xs text-ink-dim">
-          {relativeTime(post.createdAt)}
-        </time>
-      </div>
-      {post.imageUrl && !detailImageFailed ? (
-        <img
-          src={post.imageUrl}
-          loading="lazy"
-          referrerPolicy="no-referrer"
-          onError={() => setDetailImageFailed(true)}
-          className="mt-5 aspect-[16/10] w-full rounded-2xl object-cover"
-          alt={post.title}
-        />
-      ) : (
-        <DeviceArt category={post.category} className="mt-5 aspect-[16/10] w-full rounded-2xl" />
-      )}
-      <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-ink">
-        {post.description}
-      </p>
-      {post.brand || post.model ? (
-        <p className="mt-2 text-sm text-ink-dim">
-          {[post.brand, post.model].filter(Boolean).join(' ')}
-        </p>
-      ) : null}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2">
-        {tiles.map((tile) => (
-          <div key={tile.label} className="rounded-xl border border-line bg-surface-2 p-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-dim">{tile.label}</p>
-            <p className="mt-1 text-sm font-semibold text-ink">{tile.value}</p>
-          </div>
-        ))}
-      </div>
-      <div className="mt-6 flex items-center gap-3 rounded-2xl border border-line bg-surface p-4">
-        <span
-          aria-hidden="true"
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-500/30 bg-accent-600/20 text-xs font-bold text-accent-300"
-        >
-          {getInitials(owner.name)}
-        </span>
-        <div className="min-w-0 leading-tight">
-          <p className="truncate text-sm font-medium text-ink">{owner.name || 'Former member'}</p>
-          <p className="mt-0.5 truncate text-xs text-ink-dim">
-            {[owner.department, owner.year ? `Year ${owner.year}` : null].filter(Boolean).join(', ')}
-          </p>
-        </div>
-      </div>
-      <div className="mt-6">
-        <h3 className="text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-dim">Contact</h3>
-        <div className="mt-3 grid gap-2 sm:grid-cols-3">
-          {contactEntries.map((method) => {
-            const { icon: Icon, label } = CONTACT_ICONS[method];
-            const value = post.contact[method];
-            return (
-              <a
-                key={method}
-                href={contactHref(method, value)}
-                target={method === 'instagram' ? '_blank' : undefined}
-                rel={method === 'instagram' ? 'noopener noreferrer' : undefined}
-                className="flex min-h-11 items-center gap-3 rounded-xl border border-line bg-surface-2 px-4 py-3 text-left transition-colors duration-150 hover:border-white/25 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
-              >
-                <Icon size={18} aria-hidden="true" className="shrink-0 text-accent-400" />
-                <span className="min-w-0">
-                  <span className="block text-[11px] font-semibold uppercase tracking-[0.2em] text-ink-dim">{label}</span>
-                  <span className="block truncate text-sm font-semibold text-ink">{contactDisplayValue(method, value)}</span>
-                </span>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-
-      {isDone ? (
-        <div className="mt-6 rounded-2xl border border-sell/30 bg-sell/10 p-4">
-          <p className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.2em] text-sell">
-            <Check size={14} aria-hidden="true" />
-            Deal closed
-          </p>
-          <div className="mt-3 space-y-1 text-sm text-ink">
-            <p>
-              Final price:{' '}
-              <span className="font-bold">{formatINR(post.finalPrice ?? post.price)}</span>
-            </p>
-            {post.doneAt ? (
-              <p className="text-ink-dim">Marked done {relativeTime(post.doneAt)}</p>
-            ) : null}
-            {post.counterparty?.name ? (
-              <p className="text-ink-dim">
-                Tagged student:{' '}
-                <span className="font-semibold text-ink">{post.counterparty.name}</span>
-              </p>
-            ) : (
-              <p className="text-ink-dim">No student tagged.</p>
-            )}
-          </div>
-        </div>
-      ) : null}
-
-      {isOwner && post.status === 'ACTIVE' ? (
-        <div className="mt-6 rounded-2xl border border-line bg-surface-2 p-4">
-          {showDoneForm ? (
-            <>
-              <h3 className="text-sm font-bold uppercase tracking-tight text-ink">Close this deal</h3>
-              <p className="mt-1 text-xs leading-relaxed text-ink-dim">
-                Done posts leave the feed and stay in your history.
-              </p>
-              <DoneForm post={post} onCancel={() => setDoneFormFor(null)} />
-            </>
-          ) : (
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <h3 className="text-sm font-bold uppercase tracking-tight text-ink">Owner actions</h3>
-                <p className="mt-1 text-xs leading-relaxed text-ink-dim">
-                  Closed a deal? Mark it done and optionally tag the other student.
-                </p>
-              </div>
-              <button
-                type="button"
-                onClick={() => setDoneFormFor(post._id)}
-                className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
-              >
-                <Check size={18} aria-hidden="true" />
-                Mark as done
-              </button>
-            </div>
-          )}
-        </div>
-      ) : null}
-    </>
-  );
-
-  const renderPanel = (body, footer) => (
-    <div
-      ref={panelRef}
-      {...(isDesktop ? { role: 'dialog', 'aria-modal': true, 'aria-labelledby': 'post-detail-title' } : {})}
-      className="flex max-h-[calc(100dvh-2rem)] w-full max-w-2xl flex-col overflow-hidden rounded-[2rem] border border-line bg-surface shadow-2xl"
-    >
-      <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
-        {isDesktop ? (
-          <h2 id="post-detail-title" className="min-w-0 truncate text-lg font-bold uppercase tracking-tight text-ink">
-            {post.title}
-          </h2>
-        ) : (
-          <button type="button" onClick={close} className="inline-flex h-11 shrink-0 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface">
-            <ArrowLeft size={18} aria-hidden="true" />
-            Back
-          </button>
-        )}
-        <button type="button" aria-label="Close post" onClick={close} className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-line bg-surface-2 text-ink-dim transition-colors duration-150 hover:bg-surface hover:text-ink">
-          <X size={18} aria-hidden="true" />
-        </button>
-      </header>
-      <div className="min-h-0 flex-1 overflow-y-auto px-5 py-5">{body}</div>
-      {footer ? <footer className="border-t border-line p-4">{footer}</footer> : null}
-    </div>
-  );
-
-  const footer = (
-    <>
-      <button type="button" onClick={close} className="inline-flex h-11 items-center justify-center rounded-full border border-line bg-surface-2 px-5 text-sm font-semibold text-ink transition-colors duration-150 hover:bg-surface">
-        Close
-      </button>
-      {primaryContact ? (
-        <a
-          href={primaryContact.href}
-          target={primaryContact.href.startsWith('https://') ? '_blank' : undefined}
-          rel={primaryContact.href.startsWith('https://') ? 'noopener noreferrer' : undefined}
-          className="inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-accent-600 px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-accent-700"
-        >
-          {primaryContact.label}
-        </a>
-      ) : null}
-    </>
-  );
-
-  if (isDesktop) {
-    return (
-      <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm">
-        {renderPanel(renderBody(), footer)}
-      </div>
-    );
-  }
-
   return (
-    <section className="mx-auto w-full max-w-2xl">
-      {renderPanel(renderBody(), footer)}
+    <section className="mx-auto w-full max-w-6xl">
+      <LinkishBack onBack={close} />
+      <div className="mt-5 grid gap-6 md:grid-cols-[minmax(0,1.65fr)_minmax(280px,.75fr)]">
+        <div className="rounded-[2rem] border border-line bg-surface p-5 sm:p-7">
+          {post.imageUrl && !detailImageFailed ? (
+            <img src={post.imageUrl} loading="lazy" referrerPolicy="no-referrer" onError={() => setDetailImageFailed(true)} className="aspect-[16/10] w-full rounded-2xl object-cover" alt={post.title} />
+          ) : (
+            <DeviceArt category={post.category} className="aspect-[16/10] w-full rounded-2xl" />
+          )}
+          <div className="mt-5 flex flex-wrap items-center gap-2">
+            <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-bold uppercase text-ink-dim">{post.type}</span>
+            {post.category ? <span className="rounded-full border border-line bg-surface-2 px-3 py-1 text-[11px] font-bold uppercase text-ink-dim">{post.category.replace('_', ' ')}</span> : null}
+            {post.status === 'DONE' ? <span className="rounded-full border border-sell/30 bg-sell/10 px-3 py-1 text-[11px] font-bold uppercase text-sell">Done</span> : null}
+          </div>
+          <h1 className="mt-4 text-2xl font-extrabold uppercase tracking-tight text-ink sm:text-3xl">{post.title}</h1>
+          <DetailInfoTiles post={post} />
+          {post.description ? <div className="mt-6"><h2 className="text-sm font-bold uppercase tracking-[0.16em] text-ink-dim">About</h2><p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-ink">{post.description}</p></div> : null}
+          <PosterCard post={post} />
+        </div>
+        <aside className="h-fit rounded-[2rem] border border-line bg-surface p-5 md:sticky md:top-24">
+          <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-ink-dim">{post.status === 'DONE' ? 'Status' : post.type === 'REQUEST' ? 'Budget' : 'Price'}</p>
+          <p className={`mt-2 text-2xl font-extrabold ${priceDisplay.tone === 'free' ? 'text-sell' : 'text-ink'}`}>{isDone ? 'Done' : priceDisplay.text}</p>
+          {primaryContact ? <a href={primaryContact.href} target={primaryContact.href.startsWith('https://') ? '_blank' : undefined} rel={primaryContact.href.startsWith('https://') ? 'noopener noreferrer' : undefined} className="mt-5 flex h-11 w-full items-center justify-center rounded-full bg-accent-600 text-sm font-semibold text-white">Contact</a> : null}
+          {isOwner && post.status === 'ACTIVE' ? <div className="mt-5 border-t border-line pt-5">{showDoneForm ? <DoneForm post={post} onCancel={() => setDoneFormFor(null)} /> : <button type="button" onClick={() => setDoneFormFor(post._id)} className="h-11 w-full rounded-full bg-accent-600 text-sm font-semibold text-white">Mark as done</button>}</div> : null}
+        </aside>
+      </div>
     </section>
   );
 }
