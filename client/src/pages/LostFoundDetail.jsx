@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, LoaderCircle } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -9,6 +9,7 @@ import { getLostFoundById, markLostFoundDone } from '../lib/simpleFeaturesApi';
 export default function LostFoundDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -39,7 +40,7 @@ export default function LostFoundDetail() {
 
   return (
     <article className="mx-auto w-full max-w-2xl rounded-[2rem] border border-line bg-surface p-5 shadow-2xl sm:p-7">
-      <button type="button" onClick={() => navigate('/lost-found')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold"><ArrowLeft size={18} />Back</button>
+      <button type="button" onClick={() => navigate(location.state?.from || '/lost-found')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold"><ArrowLeft size={18} />Back</button>
       {post.imageUrl && !imageFailed ? <img src={post.imageUrl} loading="lazy" referrerPolicy="no-referrer" onError={() => setImageFailed(true)} className="mt-5 aspect-[16/8] w-full rounded-2xl object-cover" alt={post.itemName} /> : <div className="mt-5 flex aspect-[16/8] items-center justify-center rounded-2xl bg-accent-600/10 text-accent-400">Lost &amp; Found item</div>}
       <div className="mt-5">
         <span className={`rounded-full px-3 py-1 text-[11px] font-bold uppercase tracking-[0.12em] ${post.kind === 'LOST' ? 'border border-accent-500 text-accent-300' : 'bg-accent-600 text-white'}`}>{post.kind}</span>

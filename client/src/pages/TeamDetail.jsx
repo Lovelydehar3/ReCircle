@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { ArrowLeft, Check, LoaderCircle, X } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
@@ -9,6 +9,7 @@ import { applyToTeam, decideTeamRequest, getTeamById, getTeamRequests, markTeamD
 export default function TeamDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const toast = useToast();
   const queryClient = useQueryClient();
   const { user } = useAuth();
@@ -62,7 +63,7 @@ export default function TeamDetail() {
 
   return (
     <article className="mx-auto w-full max-w-2xl rounded-[2rem] border border-line bg-surface p-5 shadow-2xl sm:p-7">
-      <button type="button" onClick={() => navigate('/teams')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold"><ArrowLeft size={18} />Back</button>
+      <button type="button" onClick={() => navigate(location.state?.from || '/teams')} className="inline-flex h-11 items-center gap-2 rounded-full border border-line bg-surface-2 px-4 text-sm font-semibold"><ArrowLeft size={18} />Back</button>
       <h1 className="mt-5 text-2xl font-extrabold uppercase">{team.hackathonName}</h1>
       <time dateTime={team.eventDate} className="mt-2 block text-sm text-ink-dim">{team.eventDate}</time>
       {team.description ? <p className="mt-4 whitespace-pre-line text-sm leading-relaxed">{team.description}</p> : null}
