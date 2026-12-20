@@ -1,0 +1,41 @@
+// Shared option lists used by forms and filters. Values match docs/SPEC.md.
+
+export const DEPARTMENTS = Object.freeze([
+  'Computer Science & Engineering',
+  'Information Technology',
+  'Electronics & Communication',
+  'Electrical',
+  'Mechanical',
+  'Civil',
+  'Other',
+]);
+
+export const CATEGORIES = Object.freeze([
+  { value: 'PHONE', label: 'Phone' },
+  { value: 'LAPTOP', label: 'Laptop' },
+  { value: 'TABLET', label: 'Tablet' },
+  { value: 'CHARGER', label: 'Charger' },
+  { value: 'EARPHONES', label: 'Earphones' },
+  { value: 'BATTERY', label: 'Battery' },
+  { value: 'ACCESSORY', label: 'Accessory' },
+  { value: 'OTHER', label: 'Other' },
+]);
+
+export const CONDITIONS = Object.freeze([
+  { value: 'LIKE_NEW', label: 'Like new' },
+  { value: 'GOOD', label: 'Good' },
+  { value: 'FAIR', label: 'Fair' },
+  { value: 'SCRAP', label: 'Scrap' },
+]);
+
+export const POST_TYPES = Object.freeze([
+  { value: 'SELL', label: 'Sell' },
+  { value: 'REQUEST', label: 'Request' },
+]);
+
+export const YEAR_OPTIONS = Object.freeze([
+  { value: '1', label: '1st' },
+  { value: '2', label: '2nd' },
+  { value: '3', label: '3rd' },
+  { value: '4', label: '4th' },
+]);

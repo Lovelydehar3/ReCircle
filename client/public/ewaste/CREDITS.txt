@@ -1,0 +1,14 @@
+# CREDITS
+
+laptop-1 - https://unsplash.com/photos/a-laptop-computer-sitting-on-top-of-a-table-nVqRBcNBsno - Allison Saeng
+laptop-2 - https://unsplash.com/photos/macbook-pro-turned-on-Bd7gNnWJBkU - Andras Vas
+phone-1 - https://unsplash.com/photos/a-white-cell-phone-sitting-on-top-of-a-pink-and-blue-background-0ej0jMwPFhQ - TSD Studio
+phone-2 - https://unsplash.com/photos/silver-iphone-x-floating-over-open-palm-6wdRuK7bVTE - Neil Soni
+tablet-1 - https://unsplash.com/photos/a-tablet-displaying-a-colorful-abstract-wallpaper-zTQW9c0mA7Q - Andrey Matveev
+tablet-2 - https://unsplash.com/photos/a-tablet-computer-sitting-on-top-of-a-table-0cG_yQAdYIM - s w
+charger-1 - https://unsplash.com/photos/white-power-adapter-and-usb-cable-on-wooden-surface-eWK6EF5q6pc - Arturo Añez
+earphones-1 - https://unsplash.com/photos/a-pair-of-headphones-sitting-on-top-of-each-other-A6hzRnwR3vM - Elshan Neymatov
+earphones-2 - https://unsplash.com/photos/flatlay-photography-of-wireless-headphones-PDX_a_82obo - C D-X
+battery-1 - https://unsplash.com/photos/two-aa-batteries-on-a-reflective-surface-Oenl24hyRTA - Zulfugar Karimov
+battery-2 - https://unsplash.com/photos/close-up-of-a-car-battery-with-wires-connected-E4Oz0TZUDe8 - Wesley Tingey
+accessory-1 - https://unsplash.com/photos/a-keyboard-and-a-mouse-on-a-desk--xCjYkaJqqY - Kübra Arslaner

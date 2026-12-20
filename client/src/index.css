@@ -1,0 +1,149 @@
+@import "tailwindcss";
+
+@theme static {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+
+  /* surfaces (TechPlus: black canvas, #111 raised cards) */
+  --color-canvas: #000000;          /* page background */
+  --color-surface: #111111;         /* cards */
+  --color-surface-2: #1a1a1d;       /* raised / hover */
+  --color-line: rgb(255 255 255 / 0.1);
+  --color-ink: #ffffff;             /* primary text on dark */
+  --color-ink-dim: #a1a1aa;         /* secondary text on dark */
+
+  /* brand purple (TechPlus) */
+  --color-accent-300: #d8b4fe;
+  --color-accent-400: #a855f7;      /* text/icons on dark (TechPlus secondary) */
+  --color-accent-500: #8b5cf6;      /* strong surface, borders, glow */
+  --color-accent-600: #7c3aed;      /* buttons with white text (contrast 5.7:1) */
+  --color-accent-700: #6d28d9;      /* hover */
+
+  /* semantic (status only) */
+  --color-sell: #34d399;            /* FREE price, positive status */
+  --color-danger: #f87171;
+  --color-success: #22c55e;
+
+  /* form panel surfaces (auth card, modals) */
+  --color-paper: #111111;
+  --color-paper-ink: #ffffff;
+  --color-field: #1c1c20;           /* input fill */
+
+  /* subtle toast entrance */
+  --animate-toast-in: toast-in 180ms ease-out;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background-color: var(--color-canvas);
+    background-image: radial-gradient(900px 420px at 50% -80px, rgb(139 92 246 / 0.20), transparent 70%);
+    background-repeat: no-repeat;
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent-400);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: rgb(139 92 246 / 0.45);
+    color: var(--color-ink);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-drift-up):not(.animate-drift-down),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@theme static {
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+@utility skeleton {
+  background-color: var(--color-surface-2);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(255 255 255 / 0.07) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+}
+
+/* Slim horizontal scrollbar for chip rows (the default Windows bar is bulky). */
+@utility scrollbar-slim {
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.2) transparent;
+
+  &::-webkit-scrollbar {
+    height: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: rgb(255 255 255 / 0.2);
+  }
+}
+
+/* Auth screen: columns of sample posts drifting in opposite directions. */
+@utility animate-drift-up {
+  animation: drift-up 70s linear infinite;
+  will-change: transform;
+}
+
+@utility animate-drift-down {
+  animation: drift-down 80s linear infinite;
+  will-change: transform;
+}
+
+@keyframes drift-up {
+  from { transform: translateY(0); }
+  to { transform: translateY(-50%); }
+}
+
+@keyframes drift-down {
+  from { transform: translateY(-50%); }
+  to { transform: translateY(0); }
+}

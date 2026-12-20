@@ -1,0 +1,58 @@
+import { apiRequest } from './api';
+
+export function getFeedPage({
+  cursor,
+  limit = 12,
+  signal,
+  type,
+  category,
+  free,
+  q,
+} = {}) {
+  const params = new URLSearchParams();
+  params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  if (type) params.set('type', type);
+  if (category) params.set('category', category);
+  if (free === true) params.set('free', 'true');
+  const search = typeof q === 'string' ? q.trim() : '';
+  if (search) params.set('q', search);
+  return apiRequest(`/posts?${params.toString()}`, { signal });
+}
+
+export async function createPost(payload) {
+  const data = await apiRequest('/posts', { method: 'POST', body: payload });
+  return data.post;
+}
+
+export async function getPostById(id, { signal } = {}) {
+  const data = await apiRequest(`/posts/${encodeURIComponent(id)}`, { signal });
+  return data.post;
+}
+
+export async function markPostDone(id, payload = {}) {
+  const data = await apiRequest(`/posts/${encodeURIComponent(id)}/done`, {
+    method: 'POST',
+    body: payload,
+  });
+  return data.post;
+}
+
+export function getMyPosts({ cursor, limit = 12, signal } = {}) {
+  const params = new URLSearchParams();
+  params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  return apiRequest(`/posts/mine?${params.toString()}`, { signal });
+}
+
+export function getHistory({ tab, cursor, limit = 12, signal } = {}) {
+  const params = new URLSearchParams();
+  params.set('tab', tab);
+  params.set('limit', String(limit));
+  if (cursor) params.set('cursor', cursor);
+  return apiRequest(`/users/me/history?${params.toString()}`, { signal });
+}
+
+export function getMyStats({ signal } = {}) {
+  return apiRequest('/users/me/stats', { signal });
+}

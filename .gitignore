@@ -1,0 +1,26 @@
+# dependencies
+node_modules/
+
+# environment files (never commit secrets)
+.env
+.env.*
+!.env.example
+
+# build output
+dist/
+build/
+
+# tests and logs
+coverage/
+*.log
+npm-debug.log*
+
+# editors and OS files
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# markdown files (keep README.md)
+*.md
+!README.md
