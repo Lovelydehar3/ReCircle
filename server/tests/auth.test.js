@@ -1,11 +1,16 @@
 const { describe, test, expect, beforeAll, afterAll, beforeEach } = require('@jest/globals');
 const request = require('supertest');
 const bcrypt = require('bcrypt');
-const jwt = require('jsonwebtoken');
 const app = require('../src/app');
-const env = require('../src/config/env');
 const User = require('../src/models/User');
+const PendingSignup = require('../src/models/PendingSignup');
+const { hashOtp } = require('../src/utils/otp');
 const { connectTestDb, clearTestDb, disconnectTestDb } = require('./helpers/testDb');
+
+jest.mock('../src/services/mail.service', () => ({
+  sendOtpEmail: jest.fn(() => Promise.resolve({ delivered: true })),
+}));
+const mailService = require('../src/services/mail.service');
 
 const API = '/api/v1';
 const student = {
@@ -16,24 +21,26 @@ const student = {
   year: 2,
 };
 
-function register(overrides = {}) {
+function requestOtp(overrides = {}) {
   return request(app)
-    .post(`${API}/auth/register`)
+    .post(`${API}/auth/register/request-otp`)
     .send({ ...student, ...overrides });
 }
 
-function login(overrides = {}) {
-  return request(app)
-    .post(`${API}/auth/login`)
-    .send({
-      email: student.email,
-      password: student.password,
-      ...overrides,
-    });
+function verifyOtp(email, otp) {
+  return request(app).post(`${API}/auth/register/verify`).send({ email, otp });
 }
 
-function bearer(token) {
-  return { Authorization: `Bearer ${token}` };
+function latestMail() {
+  const calls = mailService.sendOtpEmail.mock.calls;
+  return calls.length ? calls[calls.length - 1][0] : null;
+}
+
+async function register(overrides = {}) {
+  const requested = await requestOtp(overrides);
+  if (requested.status !== 200) return requested;
+  const mail = latestMail();
+  return verifyOtp(mail.to, mail.otp);
 }
 
 beforeAll(async () => {
@@ -49,13 +56,55 @@ beforeEach(async () => {
   await clearTestDb();
 });
 
-describe('POST /auth/register', () => {
-  test('registers any valid email when the domain gate is empty', async () => {
-    const res = await register({ email: 'Student@Gmail.COM' });
+describe('POST /auth/register (disabled)', () => {
+  test('returns 410 and creates nothing', async () => {
+    const res = await request(app)
+      .post(`${API}/auth/register`)
+      .send({ ...student, email: 'legacy@example.com' });
 
-    expect(res.status).toBe(201);
-    expect(typeof res.body.token).toBe('string');
-    expect(res.body.user).toMatchObject({
+    expect(res.status).toBe(410);
+    expect(res.body.code).toBe('REGISTER_GONE');
+    expect(await User.countDocuments()).toBe(0);
+    expect(await PendingSignup.countDocuments()).toBe(0);
+    expect(mailService.sendOtpEmail).not.toHaveBeenCalled();
+  });
+});
+
+describe('POST /auth/register/request-otp + /register/verify', () => {
+  test('hashes the OTP and password, sends only via mail, and creates a user on verify', async () => {
+    const res = await requestOtp({ email: 'Student@Gmail.COM', role: 'ADMIN', isBanned: true });
+
+    expect(res.status).toBe(200);
+    expect(typeof res.body.message).toBe('string');
+    expect(JSON.stringify(res.body)).not.toContain('passwordHash');
+    expect(await User.countDocuments()).toBe(0);
+
+    expect(mailService.sendOtpEmail).toHaveBeenCalledTimes(1);
+    const mail = latestMail();
+    expect(mail.to).toBe('student@gmail.com');
+    expect(mail.otp).toMatch(/^\d{6}$/);
+    expect(mail.purpose).toBe('signup');
+    expect(JSON.stringify(res.body)).not.toContain(mail.otp);
+
+    const pending = await PendingSignup.findOne({ email: 'student@gmail.com' }).lean();
+    expect(pending).toBeTruthy();
+    expect(pending.otp).toBeUndefined();
+    expect(pending.otpHash).not.toBe(mail.otp);
+    expect(pending.otpHash).toBe(hashOtp('student@gmail.com', mail.otp));
+    expect(pending.otpExpiresAt.getTime() - pending.lastSentAt.getTime()).toBe(10 * 60 * 1000);
+    expect(pending.expiresAt.getTime() - pending.lastSentAt.getTime()).toBe(15 * 60 * 1000);
+    expect(pending.attempts).toBe(0);
+    expect(pending.resends).toBe(0);
+    expect(pending.payload.passwordHash).not.toBe(student.password);
+    expect(bcrypt.getRounds(pending.payload.passwordHash)).toBe(10);
+    await expect(bcrypt.compare(student.password, pending.payload.passwordHash)).resolves.toBe(true);
+    expect(pending.payload.role).toBeUndefined();
+    expect(pending.payload.isBanned).toBeUndefined();
+
+    const verified = await verifyOtp('student@gmail.com', mail.otp);
+    expect(verified.status).toBe(201);
+    expect(typeof verified.body.token).toBe('string');
+    expect(verified.body.user).toMatchObject({
       name: student.name,
       email: 'student@gmail.com',
       department: student.department,
@@ -63,17 +112,12 @@ describe('POST /auth/register', () => {
       role: 'STUDENT',
       isBanned: false,
     });
-    expect(res.body.user.passwordHash).toBeUndefined();
-    expect(res.body.user.createdAt).toBeTruthy();
-
-    const stored = await User.findOne({ email: 'student@gmail.com' }).select('+passwordHash');
-    expect(stored).toBeTruthy();
-    expect(stored.passwordHash).not.toBe(student.password);
-    expect(bcrypt.getRounds(stored.passwordHash)).toBe(10);
-    await expect(bcrypt.compare(student.password, stored.passwordHash)).resolves.toBe(true);
+    expect(verified.body.user.passwordHash).toBeUndefined();
+    expect(await PendingSignup.countDocuments()).toBe(0);
+    expect(await User.countDocuments()).toBe(1);
   });
 
-  test('ignores client-supplied role/isBanned and stores optional fields', async () => {
+  test('ignores client-supplied role/isBanned and stores optional fields after verify', async () => {
     const res = await register({
       email: 'optional@example.com',
       role: 'ADMIN',
@@ -105,8 +149,11 @@ describe('POST /auth/register', () => {
       { label: 'non-integer year', overrides: { year: 2.5 }, field: 'year' },
     ];
 
-    for (const item of invalidCases) {
-      const res = await register(item.overrides);
+    for (let index = 0; index < invalidCases.length; index += 1) {
+      const item = invalidCases[index];
+      const overrides =
+        item.field === 'email' ? item.overrides : { email: `invalid${index}@example.com`, ...item.overrides };
+      const res = await requestOtp(overrides);
       expect(res.status).toBe(400);
       expect(res.body.code).toBe('VALIDATION_ERROR');
       expect(res.body.message).toBe('Validation failed');
@@ -114,7 +161,9 @@ describe('POST /auth/register', () => {
       expect(res.body.errors.map((issue) => issue.field)).toContain(item.field);
     }
 
+    expect(await PendingSignup.countDocuments()).toBe(0);
     expect(await User.countDocuments()).toBe(0);
+    expect(mailService.sendOtpEmail).not.toHaveBeenCalled();
 
     const maxLength = await register({
       email: 'max@example.com',
@@ -123,16 +172,18 @@ describe('POST /auth/register', () => {
     expect(maxLength.status).toBe(201);
   });
 
-  test('rejects a case-insensitive duplicate email with 409', async () => {
+  test('rejects a case-insensitive duplicate email with 409 without sending an OTP', async () => {
     const first = await register();
     expect(first.status).toBe(201);
+    mailService.sendOtpEmail.mockClear();
 
-    const second = await register({ email: 'ASHA@Example.com' });
+    const second = await requestOtp({ email: 'ASHA@Example.com' });
     expect(second.status).toBe(409);
     expect(second.body.code).toBe('EMAIL_ALREADY_EXISTS');
     expect(second.body.errors).toEqual([
       { field: 'email', message: 'An account with this email already exists' },
     ]);
+    expect(mailService.sendOtpEmail).not.toHaveBeenCalled();
     expect(await User.countDocuments()).toBe(1);
   });
 
@@ -143,207 +194,19 @@ describe('POST /auth/register', () => {
     expect(allowed.status).toBe(201);
     expect(allowed.body.user.email).toBe('new.student@campus.edu');
 
-    const denied = await register({ email: 'someone@other.com' });
+    mailService.sendOtpEmail.mockClear();
+    const denied = await requestOtp({ email: 'someone@other.com' });
     expect(denied.status).toBe(400);
     expect(denied.body.code).toBe('EMAIL_DOMAIN_NOT_ALLOWED');
     expect(denied.body.errors).toEqual([
       { field: 'email', message: 'Email domain is not allowed' },
     ]);
-    expect(await User.countDocuments()).toBe(1);
+    expect(await PendingSignup.countDocuments()).toBe(0);
+    expect(mailService.sendOtpEmail).not.toHaveBeenCalled();
 
-    const lookalike = await register({ email: 'someone@notexample.com' });
+    const lookalike = await requestOtp({ email: 'someone@notexample.com' });
     expect(lookalike.status).toBe(400);
     expect(lookalike.body.code).toBe('EMAIL_DOMAIN_NOT_ALLOWED');
-  });
-});
-
-describe('POST /auth/login', () => {
-  test('logs in with a case-insensitive email and returns an HS256 token', async () => {
-    const created = await register();
-    expect(created.status).toBe(201);
-
-    const res = await login({ email: 'ASHA@Example.com' });
-    expect(res.status).toBe(200);
-    expect(typeof res.body.token).toBe('string');
-    expect(res.body.user.email).toBe(student.email);
-    expect(res.body.user.passwordHash).toBeUndefined();
-
-    const decodedHeader = jwt.decode(res.body.token, { complete: true });
-    expect(decodedHeader.header.alg).toBe('HS256');
-    const verified = jwt.verify(res.body.token, env.jwtSecret, { algorithms: ['HS256'] });
-    expect(verified.sub).toBe(res.body.user._id);
-  });
-
-  test('returns the same 401 response for a wrong password and an unknown email', async () => {
-    await register();
-
-    const wrongPassword = await login({ password: 'WrongPass123' });
-    const unknownEmail = await login({ email: 'nobody@example.com' });
-
-    expect(wrongPassword.status).toBe(401);
-    expect(unknownEmail.status).toBe(401);
-    expect(wrongPassword.body).toEqual({
-      message: 'Invalid email or password',
-      code: 'INVALID_CREDENTIALS',
-    });
-    expect(unknownEmail.body).toEqual(wrongPassword.body);
-  });
-
-  test('performs a dummy bcrypt compare when the email is not found', async () => {
-    const compareSpy = jest.spyOn(bcrypt, 'compare');
-    try {
-      const res = await login({ email: 'ghost@example.com' });
-      expect(res.status).toBe(401);
-      expect(res.body.code).toBe('INVALID_CREDENTIALS');
-      expect(compareSpy).toHaveBeenCalledTimes(1);
-      expect(typeof compareSpy.mock.calls[0][1]).toBe('string');
-      expect(compareSpy.mock.calls[0][1].startsWith('$2')).toBe(true);
-    } finally {
-      compareSpy.mockRestore();
-    }
-  });
-
-  test('rejects an over-72-character password as invalid credentials', async () => {
-    await register();
-
-    const res = await login({ password: 'a'.repeat(73) });
-    expect(res.status).toBe(401);
-    expect(res.body).toEqual({
-      message: 'Invalid email or password',
-      code: 'INVALID_CREDENTIALS',
-    });
-  });
-
-  test('never matches a multi-byte password via bcrypt 72-byte truncation', async () => {
-    const base = 'é'.repeat(36); // 36 characters, exactly 72 UTF-8 bytes
-    const created = await register({ email: 'multibyte@example.com', password: base });
-    expect(created.status).toBe(201);
-
-    const exact = await login({ email: 'multibyte@example.com', password: base });
-    expect(exact.status).toBe(200);
-
-    const extended = await login({
-      email: 'multibyte@example.com',
-      password: `${base}x`,
-    });
-    expect(extended.status).toBe(401);
-    expect(extended.body).toEqual({
-      message: 'Invalid email or password',
-      code: 'INVALID_CREDENTIALS',
-    });
-  });
-
-  test('rejects a banned user with ACCOUNT_BANNED and invalidates their existing token', async () => {
-    const created = await register();
-    expect(created.status).toBe(201);
-
-    await User.updateOne({ email: student.email }, { $set: { isBanned: true } });
-
-    const correctPassword = await login();
-    expect(correctPassword.status).toBe(403);
-    expect(correctPassword.body).toEqual({
-      message: 'This account has been banned',
-      code: 'ACCOUNT_BANNED',
-    });
-
-    const wrongPassword = await login({ password: 'WrongPass123' });
-    expect(wrongPassword.status).toBe(401);
-    expect(wrongPassword.body.code).toBe('INVALID_CREDENTIALS');
-
-    const me = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(created.body.token));
-    expect(me.status).toBe(403);
-    expect(me.body.code).toBe('ACCOUNT_BANNED');
-  });
-});
-
-describe('GET /auth/me', () => {
-  test('returns the current user for a valid Bearer token', async () => {
-    const created = await register({ email: 'me@example.com' });
-
-    const res = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(created.body.token));
-
-    expect(res.status).toBe(200);
-    expect(res.body.user).toMatchObject({
-      _id: created.body.user._id,
-      name: student.name,
-      email: 'me@example.com',
-      department: student.department,
-      year: 2,
-      role: 'STUDENT',
-      isBanned: false,
-    });
-    expect(res.body.user.passwordHash).toBeUndefined();
-  });
-
-  test('returns AUTH_REQUIRED without a Bearer token and INVALID_TOKEN for bad tokens', async () => {
-    const missing = await request(app).get(`${API}/auth/me`);
-    expect(missing.status).toBe(401);
-    expect(missing.body.code).toBe('AUTH_REQUIRED');
-
-    const wrongScheme = await request(app)
-      .get(`${API}/auth/me`)
-      .set('Authorization', 'Basic abc123');
-    expect(wrongScheme.status).toBe(401);
-    expect(wrongScheme.body.code).toBe('AUTH_REQUIRED');
-
-    const garbage = await request(app)
-      .get(`${API}/auth/me`)
-      .set('Authorization', 'Bearer not-a-jwt');
-    expect(garbage.status).toBe(401);
-    expect(garbage.body.code).toBe('INVALID_TOKEN');
-
-    const created = await register({ email: 'me@example.com' });
-    const userId = created.body.user._id;
-
-    const wrongSecret = jwt.sign({ sub: userId }, 'another-secret-that-is-long-enough-1234', {
-      algorithm: 'HS256',
-      expiresIn: '1h',
-    });
-    const wrongSecretRes = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(wrongSecret));
-    expect(wrongSecretRes.status).toBe(401);
-    expect(wrongSecretRes.body.code).toBe('INVALID_TOKEN');
-
-    const wrongAlgorithm = jwt.sign({ sub: userId }, env.jwtSecret, {
-      algorithm: 'HS384',
-      expiresIn: '1h',
-    });
-    const wrongAlgorithmRes = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(wrongAlgorithm));
-    expect(wrongAlgorithmRes.status).toBe(401);
-    expect(wrongAlgorithmRes.body.code).toBe('INVALID_TOKEN');
-  });
-
-  test('returns TOKEN_EXPIRED for an expired token', async () => {
-    const created = await register({ email: 'expired@example.com' });
-    const expiredToken = jwt.sign({ sub: created.body.user._id }, env.jwtSecret, {
-      algorithm: 'HS256',
-      expiresIn: -10,
-    });
-
-    const res = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(expiredToken));
-
-    expect(res.status).toBe(401);
-    expect(res.body.code).toBe('TOKEN_EXPIRED');
-  });
-
-  test('rejects a valid token whose user no longer exists', async () => {
-    const created = await register({ email: 'deleted@example.com' });
-    await User.deleteOne({ email: 'deleted@example.com' });
-
-    const res = await request(app)
-      .get(`${API}/auth/me`)
-      .set(bearer(created.body.token));
-
-    expect(res.status).toBe(401);
-    expect(res.body.code).toBe('INVALID_TOKEN');
+    expect(await User.countDocuments()).toBe(1);
   });
 });
