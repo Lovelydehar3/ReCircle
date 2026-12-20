@@ -13,6 +13,7 @@ import {
   X,
 } from 'lucide-react';
 import DoneForm from '../components/post/DoneForm';
+import DeviceArt from '../components/art/DeviceArt';
 import { getPostById } from '../lib/postsApi';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
@@ -119,6 +120,7 @@ export default function PostDetail() {
   const isDesktop = useIsDesktop();
   const panelRef = useRef(null);
   const [doneFormFor, setDoneFormFor] = useState(null);
+  const [detailImageFailed, setDetailImageFailed] = useState(false);
 
   const {
     data: post,
@@ -300,6 +302,18 @@ export default function PostDetail() {
           {relativeTime(post.createdAt)}
         </time>
       </div>
+      {post.imageUrl && !detailImageFailed ? (
+        <img
+          src={post.imageUrl}
+          loading="lazy"
+          referrerPolicy="no-referrer"
+          onError={() => setDetailImageFailed(true)}
+          className="mt-5 aspect-[16/10] w-full rounded-2xl object-cover"
+          alt={post.title}
+        />
+      ) : (
+        <DeviceArt category={post.category} className="mt-5 aspect-[16/10] w-full rounded-2xl" />
+      )}
       <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-ink">
         {post.description}
       </p>

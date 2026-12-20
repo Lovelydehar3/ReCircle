@@ -88,6 +88,20 @@ const createPostSchema = z
       .trim()
       .min(10, 'Description must be 10–1000 characters')
       .max(1000, 'Description must be 10–1000 characters'),
+    imageUrl: z
+      .string({ error: 'Image URL must be text' })
+      .trim()
+      .max(500, 'Image URL must be at most 500 characters')
+      .refine((value) => {
+        if (!value) return true;
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' && Boolean(url.hostname);
+        } catch {
+          return false;
+        }
+      }, 'Image URL must use https')
+      .optional(),
     price: z
       .number({ error: 'Enter a price (0 for free)' })
       .min(0, 'Price must be between 0 and 200000')

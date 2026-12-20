@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { AtSign, HandHeart, Mail, Phone, Tag } from 'lucide-react';
 import DeviceArt from '../art/DeviceArt';
@@ -23,6 +24,7 @@ export default function PostCard({ post }) {
   const price = getPriceDisplay(post);
   const meta = getPostMeta(post);
   const owner = post.owner || {};
+  const [imageFailed, setImageFailed] = useState(false);
   const contactMethods = (post.contactMethods || []).filter((method) => CONTACT_ICONS[method]);
 
   return (
@@ -55,10 +57,21 @@ export default function PostCard({ post }) {
         </div>
 
         <div className="relative">
-          <DeviceArt
-            category={post.category}
-            className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
-          />
+          {post.imageUrl && !imageFailed ? (
+            <img
+              src={post.imageUrl}
+              loading="lazy"
+              referrerPolicy="no-referrer"
+              onError={() => setImageFailed(true)}
+              className="aspect-[4/3] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
+              alt={post.title}
+            />
+          ) : (
+            <DeviceArt
+              category={post.category}
+              className="aspect-[4/3] w-full transition-transform duration-500 group-hover:scale-[1.02] sm:aspect-[16/10]"
+            />
+          )}
           <span
             className={`absolute left-4 top-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold uppercase tracking-wider backdrop-blur ${
               isRequest ? 'bg-black/60 text-white' : 'bg-[#8430f5] text-white'

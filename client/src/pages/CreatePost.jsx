@@ -32,6 +32,7 @@ const FORM_FIELDS = new Set([
   'ageYears',
   'condition',
   'description',
+  'imageUrl',
   'price',
   'instagram',
   'email',
@@ -340,6 +341,20 @@ export default function CreatePost() {
           <p className="mt-1.5 text-right text-xs text-neutral-500" aria-hidden="true">
             {descriptionLength}/1000
           </p>
+        </Field>
+
+        <Field id={id('imageUrl')} label="Image URL" hint="(optional)" error={errors.imageUrl?.message} helper="Photo ka link paste karo (https)">
+          <input
+            id={id('imageUrl')}
+            type="url"
+            maxLength={500}
+            autoComplete="off"
+            placeholder="https://example.com/photo.jpg"
+            aria-invalid={invalid('imageUrl')}
+            aria-describedby={describedBy(id('imageUrl'), errors.imageUrl, true)}
+            className={authFieldClass(Boolean(errors.imageUrl))}
+            {...register('imageUrl')}
+          />
         </Field>
 
         <fieldset

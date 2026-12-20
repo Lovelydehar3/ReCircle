@@ -269,6 +269,7 @@ async function unifiedFeed(input) {
       brand: post.brand,
       model: post.model,
       description: post.description,
+      ...(post.imageUrl ? { imageUrl: post.imageUrl } : {}),
       price: post.price,
       owner: ownerSummary(post.owner),
     });
