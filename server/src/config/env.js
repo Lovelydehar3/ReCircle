@@ -25,6 +25,9 @@ const envSchema = z.object({
   CLIENT_URL: z.string().default('http://localhost:5173'),
   ALLOWED_EMAIL_DOMAINS: z.string().optional().default(''),
   DNS_SERVERS: z.string().optional().default(''),
+  BREVO_API_KEY: z.string().optional().default(''),
+  MAIL_FROM_EMAIL: z.string().optional().default(''),
+  MAIL_FROM_NAME: z.string().optional().default('ReCircle'),
 });
 
 const parsed = envSchema.safeParse(process.env);
@@ -50,6 +53,19 @@ if (data.NODE_ENV === 'production' && clientUrls.length === 0) {
   process.exit(1);
 }
 
+if (data.NODE_ENV === 'production') {
+  const productionMailErrors = [];
+  if (!data.BREVO_API_KEY) productionMailErrors.push('BREVO_API_KEY is required in production');
+  if (!data.MAIL_FROM_EMAIL || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(data.MAIL_FROM_EMAIL)) {
+    productionMailErrors.push('MAIL_FROM_EMAIL must be a valid email in production');
+  }
+  if (!data.MAIL_FROM_NAME.trim()) productionMailErrors.push('MAIL_FROM_NAME is required in production');
+  if (productionMailErrors.length > 0) {
+    console.error(`Invalid environment configuration: ${productionMailErrors.join('; ')}`);
+    process.exit(1);
+  }
+}
+
 // Optional gate: empty list means any valid email may register.
 const allowedEmailDomains = Array.from(
   new Set(parseCsv(data.ALLOWED_EMAIL_DOMAINS).map((domain) => domain.toLowerCase().replace(/^@/, ''))),
@@ -64,4 +80,7 @@ module.exports = Object.freeze({
   clientUrls: Object.freeze(clientUrls),
   allowedEmailDomains: Object.freeze(allowedEmailDomains),
   dnsServers: Object.freeze(parseCsv(data.DNS_SERVERS)),
+  brevoApiKey: data.BREVO_API_KEY,
+  mailFromEmail: data.MAIL_FROM_EMAIL,
+  mailFromName: data.MAIL_FROM_NAME.trim() || 'ReCircle',
 });
