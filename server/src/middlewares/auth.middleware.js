@@ -40,6 +40,17 @@ const requireAuth = asyncHandler(async (req, _res, next) => {
     throw new AppError(401, 'Invalid authentication token', { code: 'INVALID_TOKEN' });
   }
 
+  if (user.passwordChangedAt) {
+    const changedAt = new Date(user.passwordChangedAt).getTime();
+    const tokenPasswordChangedAt =
+      typeof payload.pca === 'number' && Number.isFinite(payload.pca) ? payload.pca : null;
+    if (tokenPasswordChangedAt !== changedAt) {
+      throw new AppError(401, 'Session is no longer valid. Please log in again.', {
+        code: 'INVALID_TOKEN',
+      });
+    }
+  }
+
   if (user.isBanned) {
     throw new AppError(403, 'This account has been banned', { code: 'ACCOUNT_BANNED' });
   }

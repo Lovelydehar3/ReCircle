@@ -60,7 +60,7 @@ No payments, no commissions, no delivery. It stays on campus.
 
 | Area | What the user gets |
 |------|--------------------|
-| **Auth** | Register and log in with email and password. An optional email-domain restriction can be enabled later. |
+| **Auth** | Sign up with email + password, verify a 6-digit OTP sent by email, log in, and reset a forgotten password with an OTP. An optional email-domain restriction can be enabled later. |
 | **Home feed** | Instagram/Reddit-style infinite scroll. Newest first. `SELL` and `REQUEST` tags. |
 | **Create post** | Choose Sell or Request. Device name, category, age, condition, description, price (0 allowed) and at least one contact (Instagram, email or phone). |
 | **Filters & search** | By type, category, free only, and text search. |
@@ -152,7 +152,12 @@ Base URL: `/api/v1` (all routes except register/login/health need a Bearer token
 
 | Module | Endpoint | Method | Description |
 |--------|----------|--------|-------------|
-| Auth | `/auth/register` | POST | Register |
+| Auth | `/auth/register` | POST | Disabled (410); use the OTP flow below |
+| Auth | `/auth/register/request-otp` | POST | Start signup and email a 6-digit OTP |
+| Auth | `/auth/register/verify` | POST | Verify OTP and create the account |
+| Auth | `/auth/register/resend-otp` | POST | Resend signup OTP (60s cooldown, max 5) |
+| Auth | `/auth/forgot-password` | POST | Email a reset OTP (same response for every email) |
+| Auth | `/auth/reset-password` | POST | Verify OTP and set a new password |
 | Auth | `/auth/login` | POST | Login, returns JWT |
 | Auth | `/auth/me` | GET | Current user |
 | Posts | `/posts` | GET | Feed (cursor, type, category, free, q) |
@@ -194,7 +199,7 @@ Dark, glassy, rounded UI with a **blue** accent. Top navbar with icon buttons on
 
 ## 🔐 Security
 
-- Passwords hashed with bcrypt. JWT with 7-day expiry.
+- Passwords hashed with bcrypt. JWT with 7-day expiry. Signup and password reset require a 6-digit email OTP (hashed at rest, 10-minute expiry, 5 attempts, 60-second resend cooldown). Password reset invalidates older tokens.
 - Optional registration gate by email domain (`ALLOWED_EMAIL_DOMAINS`, empty = open signup).
 - Every input is validated with Zod before it reaches Mongo.
 - Ownership checks on edit, delete and done. Role check on admin routes.
@@ -251,6 +256,10 @@ CLIENT_URL=http://localhost:5173
 ALLOWED_EMAIL_DOMAINS=
 MONGO_URI_TEST=mongodb+srv://.../recircle_test
 SEED_ADMIN_PASSWORD=choose_a_strong_one
+# Brevo HTTP API (required in production; empty key prints OTP to console in development)
+BREVO_API_KEY=
+MAIL_FROM_EMAIL=no-reply@example.com
+MAIL_FROM_NAME=ReCircle
 ```
 
 **client/.env.example**
@@ -281,6 +290,9 @@ Demo accounts created by the seed script are listed in the seed output.
    - `DNS_SERVERS` = optional comma-separated DNS servers
    - `JWT_EXPIRES_IN=7d`
    - `NODE_ENV=production`
+   - `BREVO_API_KEY` = Brevo API key (required in production)
+   - `MAIL_FROM_EMAIL` = verified Brevo sender email (required in production)
+   - `MAIL_FROM_NAME` = sender name, for example `ReCircle`
 4. Render runs `npm ci`, `npm start`, and health-checks `/api/v1/health`.
 
 ### Vercel (client)

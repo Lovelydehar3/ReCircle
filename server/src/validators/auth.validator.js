@@ -8,6 +8,20 @@ const emailField = z
   .toLowerCase()
   .email('Enter a valid email address');
 
+const passwordField = z
+  .string({ error: 'Password is required' })
+  .min(8, 'Password must be at least 8 characters')
+  .max(72, 'Password must be at most 72 characters')
+  .refine(
+    (value) => Buffer.byteLength(value, 'utf8') <= 72,
+    'Password is too long (max 72 bytes)',
+  );
+
+const otpField = z
+  .union([z.string(), z.number()], { error: 'Enter the 6-digit verification code' })
+  .transform((value) => String(value).trim())
+  .refine((value) => /^\d{6}$/.test(value), 'Enter the 6-digit verification code');
+
 const registerSchema = z.object({
   name: z
     .string({ error: 'Name is required' })
@@ -15,14 +29,7 @@ const registerSchema = z.object({
     .min(2, 'Name must be 2–60 characters')
     .max(60, 'Name must be 2–60 characters'),
   email: emailField,
-  password: z
-    .string({ error: 'Password is required' })
-    .min(8, 'Password must be at least 8 characters')
-    .max(72, 'Password must be at most 72 characters')
-    .refine(
-      (value) => Buffer.byteLength(value, 'utf8') <= 72,
-      'Password is too long (max 72 bytes)',
-    ),
+  password: passwordField,
   department: z
     .string({ error: 'Department is required' })
     .trim()
@@ -42,4 +49,39 @@ const loginSchema = z.object({
   password: z.string({ error: 'Password is required' }).min(1, 'Password is required'),
 });
 
-module.exports = { registerSchema, loginSchema };
+const emailOnlySchema = z.object({
+  email: emailField,
+});
+
+const verifyOtpSchema = z.object({
+  email: emailField,
+  otp: otpField,
+});
+
+const resetPasswordSchema = z
+  .object({
+    email: emailField,
+    otp: otpField,
+    newPassword: passwordField.optional(),
+    password: passwordField.optional(),
+  })
+  .refine((data) => Boolean(data.newPassword || data.password), {
+    path: ['newPassword'],
+    message: 'New password is required',
+  })
+  .transform((data) => ({
+    email: data.email,
+    otp: data.otp,
+    newPassword: data.newPassword || data.password,
+  }));
+
+module.exports = {
+  emailField,
+  passwordField,
+  otpField,
+  registerSchema,
+  loginSchema,
+  emailOnlySchema,
+  verifyOtpSchema,
+  resetPasswordSchema,
+};

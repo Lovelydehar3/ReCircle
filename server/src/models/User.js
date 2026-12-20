@@ -17,6 +17,7 @@ const userSchema = new mongoose.Schema(
     rollNo: { type: String, trim: true, maxlength: 20 },
     role: { type: String, enum: ['STUDENT', 'ADMIN'], default: 'STUDENT' },
     isBanned: { type: Boolean, default: false },
+    passwordChangedAt: { type: Date },
   },
   {
     timestamps: { createdAt: true, updatedAt: false },
