@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { m } from 'framer-motion';
 import { Info } from 'lucide-react';
 import { WakingNotice } from '../feed/FeedStates';
 import { useToast } from '../../hooks/useToast';
+import { cardReveal, cardRevealTransition } from '../../lib/motion';
 import { formatINR } from '../../lib/postFormat';
 import { getMyStats } from '../../lib/postsApi';
 import { DashboardStatCard } from './DashboardUI';
@@ -29,10 +31,10 @@ function StatsSkeleton() {
       {Array.from({ length: 6 }, (_value, index) => (
         <div
           key={index}
-          className="rounded-3xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5"
+          className="rounded-[24px] border border-white/[0.06] bg-[#111115] p-5 md:p-6"
         >
-          <div className="h-2.5 w-2/3 animate-pulse rounded-md bg-white/10" />
-          <div className="mt-3 h-7 w-1/2 animate-pulse rounded-lg bg-white/10" />
+          <div className="skeleton h-2.5 w-2/3 rounded-md motion-safe:animate-shimmer" />
+          <div className="skeleton mt-3.5 h-8 w-1/2 rounded-lg motion-safe:animate-shimmer" />
         </div>
       ))}
     </div>
@@ -95,12 +97,19 @@ export default function StatsPanel() {
       {data ? (
         <>
           <dl className="grid grid-cols-2 gap-4 lg:grid-cols-3">
-            {tiles.map((tile) => (
-              <DashboardStatCard key={tile.label} label={tile.label} value={tile.value} />
+            {tiles.map((tile, index) => (
+              <m.div
+                key={tile.label}
+                {...cardReveal}
+                transition={cardRevealTransition(index)}
+                className="h-full"
+              >
+                <DashboardStatCard label={tile.label} value={tile.value} />
+              </m.div>
             ))}
           </dl>
-          <p className="mt-3 flex items-center gap-1.5 text-[11px] leading-relaxed text-white/45">
-            <Info size={12} aria-hidden="true" className="shrink-0 text-[#a855f7]/70" />
+          <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-white/60">
+            <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[#a855f7]" />
             <span>
               Earned from my sales is self-reported from final prices of your done SELL posts.
               Fulfilled requests are not counted.

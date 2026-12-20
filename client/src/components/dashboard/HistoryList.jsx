@@ -54,7 +54,7 @@ const TAB_COPY = {
   },
 };
 
-function HistoryCard({ post, currentUserId, tab }) {
+function HistoryCard({ post, currentUserId, tab, index }) {
   const isRequest = post.type === 'REQUEST';
   const isFreeSell = !isRequest && Number(post.finalPrice) === 0;
   const priceText = isFreeSell ? 'FREE' : formatINR(post.finalPrice);
@@ -87,6 +87,7 @@ function HistoryCard({ post, currentUserId, tab }) {
       priceLabel="Final"
       priceValue={priceText}
       priceTone={priceTone}
+      index={index}
     />
   );
 }
@@ -185,8 +186,14 @@ export default function HistoryList({ tab }) {
       {items.length > 0 ? (
         <>
           <ul className="space-y-3">
-            {items.map((post) => (
-              <HistoryCard key={post._id} post={post} currentUserId={user?._id} tab={tab} />
+            {items.map((post, index) => (
+              <HistoryCard
+                key={post._id}
+                post={post}
+                currentUserId={user?._id}
+                tab={tab}
+                index={index}
+              />
             ))}
           </ul>
 

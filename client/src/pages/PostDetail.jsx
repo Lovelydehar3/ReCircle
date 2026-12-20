@@ -48,18 +48,18 @@ function contactDisplayValue(method, value) {
 function DetailSkeleton({ onBack }) {
   return (
     <DetailLayout onBack={onBack}>
-      <div className="aspect-square max-h-[380px] w-full animate-pulse rounded-xl bg-neutral-200" />
+      <div className="skeleton aspect-square max-h-[380px] w-full rounded-[24px] motion-safe:animate-shimmer" />
       <div className="flex flex-col gap-4">
-        <div className="h-6 w-1/3 animate-pulse rounded-full bg-neutral-200" />
-        <div className="h-8 w-3/4 animate-pulse rounded-lg bg-neutral-200" />
-        <div className="h-8 w-1/3 animate-pulse rounded-lg bg-neutral-200" />
+        <div className="skeleton h-6 w-1/3 rounded-full motion-safe:animate-shimmer" />
+        <div className="skeleton h-8 w-3/4 rounded-lg motion-safe:animate-shimmer" />
+        <div className="skeleton h-8 w-1/3 rounded-lg motion-safe:animate-shimmer" />
         <div className="grid grid-cols-2 gap-3">
-          <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
-          <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
-          <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
-          <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
+          <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
+          <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
+          <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
+          <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
         </div>
-        <div className="h-16 animate-pulse rounded-xl bg-neutral-200" />
+        <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
       </div>
     </DetailLayout>
   );
@@ -69,12 +69,12 @@ function NotFoundState({ onBack }) {
   return (
     <section className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
       <BackButton onBack={onBack} />
-      <div className="mt-4 rounded-3xl bg-white px-6 py-12 text-center text-neutral-950 shadow-2xl shadow-black/40">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#8430f5]/10 text-[#7c3aed]">
+      <div className="cinematic-card mt-4 rounded-[32px] border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(124,58,237,0.16),transparent_70%)] px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#a855f7] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
           <Inbox size={28} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 text-xl font-bold text-neutral-950">Post not found</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
+        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Post not found</h2>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
           This post may have been removed or is no longer available.
         </p>
       </div>
@@ -88,19 +88,19 @@ function ErrorState({ message, onRetry, onBack }) {
       <BackButton onBack={onBack} />
       <div
         role="alert"
-        className="mt-4 rounded-3xl border border-red-200 bg-white px-6 py-12 text-center text-neutral-950 shadow-2xl shadow-black/40"
+        className="mt-4 rounded-[32px] border border-red-500/25 bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(248,113,113,0.1),transparent_70%)] px-6 py-12 text-center text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
       >
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-red-50 text-red-600">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
           <X size={28} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 text-xl font-bold text-neutral-950">Couldn&apos;t load this post</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
+        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Couldn&apos;t load this post</h2>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
           {message || 'Something went wrong. Check your connection and try again.'}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 inline-flex h-10 items-center justify-center gap-2 rounded-full bg-[#8430f5] px-5 text-sm font-semibold text-white transition-colors duration-150 hover:bg-[#7323dc]"
+          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
         >
           <RefreshCw size={16} aria-hidden="true" />
           Retry
@@ -206,10 +206,10 @@ export default function PostDetail() {
             <ContactSection heading="Contact seller" items={contactItems} />
 
             {isOwner && post.status === 'ACTIVE' ? (
-              <div className={contactItems.length > 0 ? 'mt-4 border-t border-neutral-200 pt-4' : ''}>
+              <div className={contactItems.length > 0 ? 'mt-5 border-t border-white/[0.08] pt-5' : ''}>
                 {showDoneForm ? (
-                  <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
-                    <h2 className="text-sm font-bold uppercase tracking-[0.14em] text-[#4c1d95]">
+                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#c4b5fd]">
                       Mark deal as done
                     </h2>
                     <DoneForm post={post} onCancel={() => setDoneFormFor(null)} />
@@ -218,7 +218,7 @@ export default function PostDetail() {
                   <button
                     type="button"
                     onClick={() => setDoneFormFor(post._id)}
-                    className="inline-flex h-10 w-full items-center justify-center rounded-full border border-[#8430f5] bg-white px-5 text-sm font-semibold text-[#7c3aed] transition-colors duration-150 hover:bg-[#8430f5]/10 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#a855f7]/40 bg-[#7c3aed]/15 px-5 text-sm font-bold text-[#e9d5ff] transition-all duration-200 hover:border-[#a855f7] hover:bg-[#7c3aed]/30 hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -238,37 +238,37 @@ export default function PostDetail() {
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-[#8430f5] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-white">
+          <span className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]">
             {post.type}
           </span>
           {post.category ? (
-            <span className="rounded-full border border-[#8430f5]/35 bg-[#8430f5]/10 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-[#5b21b6]">
+            <span className="rounded-full border border-[#a855f7]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#c4b5fd]">
               {post.category.replace('_', ' ')}
             </span>
           ) : null}
           {isDone ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-400">
               <Check size={12} aria-hidden="true" />
               Done
             </span>
           ) : null}
         </div>
 
-        <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-neutral-950 sm:text-2xl">
+        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
           {post.title}
         </h1>
 
-        <div className="flex items-baseline gap-2">
-          <span className="text-[11px] font-semibold uppercase leading-none tracking-[0.14em] text-[#4c1d95]">
+        <div className="flex items-baseline gap-2.5">
+          <span className="text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/60">
             {isDone ? 'Status' : post.type === 'REQUEST' ? 'Budget' : 'Price'}
           </span>
           <p
-            className={`text-2xl font-extrabold leading-none tracking-tight ${
+            className={`text-2xl font-black leading-none tracking-tight sm:text-3xl ${
               isDone
-                ? 'text-emerald-700'
+                ? 'text-emerald-400'
                 : priceDisplay.tone === 'free'
-                  ? 'text-emerald-600'
-                  : 'text-[#7c3aed]'
+                  ? 'text-emerald-400'
+                  : 'text-[#c4b5fd]'
             }`}
           >
             {isDone ? 'Done' : priceDisplay.text}
@@ -279,10 +279,10 @@ export default function PostDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4c1d95]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c4b5fd]">
               About
             </h2>
-            <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-700">
+            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-white/70">
               {post.description}
             </p>
           </div>

@@ -1,11 +1,13 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { CalendarClock, MapPin, PackageCheck, Tag } from 'lucide-react';
+import { m } from 'framer-motion';
 import DeviceArt from '../art/DeviceArt';
+import { cardReveal, cardRevealTransition } from '../../lib/motion';
 import { getInitials, getPriceDisplay, relativeTime } from '../../lib/postFormat';
 
 // Instagram-style card: owner row, big image area, then the details.
-export default function PostCard({ post }) {
+export default function PostCard({ post, index = 0 }) {
   const location = useLocation();
   const isRequest = post.type === 'REQUEST';
   const price = getPriceDisplay(post);
@@ -13,92 +15,113 @@ export default function PostCard({ post }) {
   const [imageFailed, setImageFailed] = useState(false);
 
   return (
-    <li className="flex">
+    <m.li {...cardReveal} transition={cardRevealTransition(index)} className="flex h-full">
       <Link
         to={`/post/${post._id}`}
         state={{ from: `${location.pathname}${location.search}` }}
-        className="group flex h-full w-full flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white text-neutral-950 shadow-lg transition-colors duration-200 hover:border-[#8430f5]/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
+        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-white/5 bg-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
       >
-        <div className="flex items-center justify-between gap-2 px-3 py-2">
-          <div className="flex min-w-0 items-center gap-2">
+        <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4 md:px-5">
+          <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-[10px] font-bold text-[#7c3aed]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-[11px] font-bold text-[#e9d5ff]"
             >
               {getInitials(owner.name)}
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-xs font-semibold text-neutral-950">{owner.name}</p>
-              <p className="truncate text-[11px] text-neutral-500">
+              <p className="truncate text-xs font-bold tracking-tight text-white">{owner.name}</p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
                 {[owner.department, owner.year ? `Year ${owner.year}` : null]
                   .filter(Boolean)
-                  .join(', ')}
+                  .join(' · ')}
               </p>
             </div>
           </div>
-          <time dateTime={post.createdAt} className="shrink-0 text-[11px] text-neutral-500">
+          <time
+            dateTime={post.createdAt}
+            className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60"
+          >
             {relativeTime(post.createdAt)}
           </time>
         </div>
 
-        <div className="relative">
+        <div className="relative aspect-video overflow-hidden bg-[#0a0a0c]">
           {post.imageUrl && !imageFailed ? (
             <img
               src={post.imageUrl}
               loading="lazy"
               referrerPolicy="no-referrer"
               onError={() => setImageFailed(true)}
-              className="h-40 w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+              className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               alt={post.title}
             />
           ) : (
             <DeviceArt
               category={post.category}
-              className="h-40 w-full transition-transform duration-500 group-hover:scale-[1.02]"
+              className="h-full w-full transition-transform duration-700 ease-out group-hover:scale-110"
             />
           )}
-          <span className={`absolute left-2.5 top-2.5 inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur ${isRequest ? 'bg-black/60 text-white' : 'bg-[#8430f5] text-white'}`}>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/20 to-transparent"
+          />
+          <span
+            className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] backdrop-blur-md ${
+              isRequest
+                ? 'border-white/15 bg-black/55 text-white'
+                : 'border-[#a855f7]/40 bg-[#7c3aed]/80 text-white shadow-[0_0_20px_rgba(124,58,237,0.4)]'
+            }`}
+          >
             <Tag size={11} aria-hidden="true" />
             {isRequest ? 'Request' : 'Sell'}
           </span>
-          <span className={`absolute right-2.5 top-2.5 rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider backdrop-blur ${price.tone === 'free' ? 'bg-emerald-600 text-white' : 'bg-white/90 text-neutral-950'}`}>
+          <span
+            className={`absolute right-3 top-3 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] backdrop-blur-md ${
+              price.tone === 'free'
+                ? 'border-emerald-400/40 bg-emerald-500/20 text-emerald-300'
+                : 'border-white/15 bg-black/55 text-white'
+            }`}
+          >
             {price.text}
           </span>
         </div>
 
-        <div className="flex flex-1 flex-col p-3">
-          <h3 className="truncate text-[15px] font-bold leading-snug text-neutral-950">
+        <div className="flex flex-1 flex-col p-5 md:p-8">
+          <h3 className="truncate text-base font-bold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-[#c4b5fd]">
             {post.title}
           </h3>
-          <div className="mt-1.5 space-y-1 text-xs text-neutral-600">
+          <div className="mt-2.5 space-y-1.5 text-xs text-white/65">
             <p className="flex items-center gap-1.5 truncate">
-              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
-              <span className="truncate">{post.category ? post.category : 'Other'}</span>
+              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+              <span className="truncate font-medium uppercase tracking-[0.06em]">
+                {post.category ? post.category : 'Other'}
+              </span>
             </p>
             {post.condition ? (
               <p className="flex items-center gap-1.5 truncate">
-                <Tag size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                <Tag size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
                 <span className="truncate">{post.condition.replace('_', ' ')}</span>
               </p>
             ) : null}
             {post.pickupPlace ? (
               <p className="flex items-center gap-1.5 truncate">
-                <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
                 <span className="truncate">{post.pickupPlace}</span>
               </p>
             ) : null}
             <p className="flex items-center gap-1.5 truncate">
-              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
               <span className="truncate">{relativeTime(post.createdAt)}</span>
             </p>
           </div>
-          <div className="mt-auto pt-3">
-            <span className="flex h-9 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-semibold text-[#5b21b6] transition-colors duration-150 group-hover:border-[#6d28d9] group-hover:bg-[#6d28d9] group-hover:text-white">
+          <div className="mt-auto pt-4">
+            <span className="flex h-11 w-full items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-[#7c3aed] group-hover:to-[#6366f1] group-hover:shadow-[0_0_28px_rgba(124,58,237,0.45)]">
               View details
             </span>
           </div>
         </div>
       </Link>
-    </li>
+    </m.li>
   );
 }

@@ -220,8 +220,8 @@ export default function Home() {
         {items.length > 0 ? (
           <>
             <CardGrid>
-              {items.map((item) => (
-                <PostCard key={`post:${item._id}`} post={item} />
+              {items.map((item, index) => (
+                <PostCard key={`post:${item._id}`} post={item} index={index} />
               ))}
             </CardGrid>
 
@@ -232,8 +232,11 @@ export default function Home() {
             ) : null}
 
             {isFetchingNextPage ? (
-              <p role="status" className="flex items-center justify-center gap-2 py-6 text-sm text-ink-dim">
-                <LoaderCircle size={18} aria-hidden="true" className="animate-spin text-accent-400" />
+              <p
+                role="status"
+                className="flex items-center justify-center gap-2 py-6 text-xs font-semibold uppercase tracking-[0.14em] text-white/60"
+              >
+                <LoaderCircle size={16} aria-hidden="true" className="animate-spin text-[#a855f7]" />
                 Loading more…
               </p>
             ) : null}

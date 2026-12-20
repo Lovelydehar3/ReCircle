@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { Inbox, RefreshCw } from 'lucide-react';
 import {
   CardGrid,
   CategorySelect,
@@ -122,7 +123,7 @@ export default function Study() {
           <button
             type="button"
             onClick={clearFilters}
-            className="h-[30px] rounded-full border border-line bg-surface-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"
+            className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-white active:scale-95"
           >
             Clear filters
           </button>
@@ -132,25 +133,52 @@ export default function Study() {
         {query.isPending ? (
           <CardGrid>
             {[0, 1, 2, 3].map((n) => (
-              <li key={n} className="skeleton h-80 rounded-2xl" />
+              <li
+                key={n}
+                className="h-80 overflow-hidden rounded-[28px] border border-white/5 bg-[#111111]"
+              >
+                <div className="skeleton h-full w-full motion-safe:animate-shimmer" />
+              </li>
             ))}
           </CardGrid>
         ) : null}
         {query.isError ? (
-          <p role="alert" className="rounded-2xl border border-danger/30 bg-surface p-5 text-danger">
-            {query.error.message}
-          </p>
+          <div
+            role="alert"
+            className="rounded-[32px] border border-red-500/25 bg-[#111115]/90 px-6 py-10 text-center backdrop-blur-xl"
+          >
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
+              <RefreshCw size={22} aria-hidden="true" />
+            </span>
+            <p className="mt-4 text-sm font-semibold text-white/80">{query.error.message}</p>
+            <button
+              type="button"
+              onClick={() => query.refetch()}
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+            >
+              <RefreshCw size={14} aria-hidden="true" />
+              Retry
+            </button>
+          </div>
         ) : null}
-        {!query.isPending && items.length === 0 ? (
-          <div className="rounded-2xl bg-white p-8 text-center text-neutral-950">
-            No study posts found.
+        {!query.isPending && !query.isError && items.length === 0 ? (
+          <div className="rounded-[32px] border border-white/[0.08] bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(124,58,237,0.16),transparent_70%)] px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#a855f7] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+              <Inbox size={28} aria-hidden="true" />
+            </span>
+            <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
+              No study posts found
+            </h2>
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
+              Try a different search or list your books, notes or PYQs.
+            </p>
           </div>
         ) : null}
         {items.length > 0 ? (
           <>
             <CardGrid>
-              {items.map((post) => (
-                <PostCard key={post._id} post={post} />
+              {items.map((post, index) => (
+                <PostCard key={post._id} post={post} index={index} />
               ))}
             </CardGrid>
             {query.hasNextPage ? <div ref={sentinelRef} className="h-px" /> : null}

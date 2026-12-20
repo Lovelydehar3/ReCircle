@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { useInfiniteQuery } from '@tanstack/react-query';
+import { m } from 'framer-motion';
 import {
   Check,
   HandHeart,
@@ -24,6 +25,7 @@ import { EmptyList, ListError, ListSkeleton } from '../components/dashboard/List
 import MyPostsList from '../components/dashboard/MyPostsList';
 import StatsPanel from '../components/dashboard/StatsPanel';
 import { useAuth } from '../hooks/useAuth';
+import { fadeUp } from '../lib/motion';
 import { getInitials } from '../lib/postFormat';
 import { getMyLostFound, getMyTeams, getMyTeamRequests } from '../lib/simpleFeaturesApi';
 
@@ -37,6 +39,9 @@ const TABS = Object.freeze([
   { value: 'teams', label: 'Teams', icon: Users },
 ]);
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
+
+const CHIP_PURPLE = 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]';
+const CHIP_DONE = 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400';
 
 function SimpleLostFoundMine() {
   const query = useInfiniteQuery({
@@ -74,19 +79,19 @@ function SimpleLostFoundMine() {
       ) : null}
       {items.length > 0 ? (
         <ul className="space-y-3">
-          {items.map((post) => {
+          {items.map((post, index) => {
             const isDone = post.status === 'DONE';
             const chips = [
               {
                 label: post.kind || post.status,
-                className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]',
+                className: CHIP_PURPLE,
               },
             ];
             if (isDone) {
               chips.push({
                 label: 'Done',
                 icon: Check,
-                className: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400',
+                className: CHIP_DONE,
               });
             }
             const meta = [post.place, post.eventDate];
@@ -101,6 +106,7 @@ function SimpleLostFoundMine() {
                 title={post.itemName}
                 chips={chips}
                 meta={meta.filter(Boolean).join(' · ')}
+                index={index}
               />
             );
           })}
@@ -135,31 +141,22 @@ function SimpleTeamsMine() {
     ? 'Loading your teams…'
     : `${items.length} ${isTeams ? (items.length === 1 ? 'team post' : 'team posts') : (items.length === 1 ? 'request' : 'requests')}`;
 
+  const toggleClass = (active) =>
+    `h-10 rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] ${
+      active
+        ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_22px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
+        : 'border border-white/10 bg-white/[0.04] text-white/60 hover:border-white/20 hover:bg-white/[0.06] hover:text-white'
+    }`;
+
   return (
     <div>
       <DashboardTabHeader title="Teams" subtitle={subtitle} />
 
-      <div className="mb-4 flex gap-2">
-        <button
-          type="button"
-          onClick={() => setView('teams')}
-          className={`h-9 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-150 ${
-            isTeams
-              ? 'bg-[#7c3aed] text-white ring-1 ring-white/25'
-              : 'border border-white/[0.08] bg-white/[0.03] text-white/55 hover:bg-white/[0.07] hover:text-white'
-          }`}
-        >
+      <div className="mb-5 flex gap-2">
+        <button type="button" onClick={() => setView('teams')} className={toggleClass(isTeams)}>
           My teams
         </button>
-        <button
-          type="button"
-          onClick={() => setView('requests')}
-          className={`h-9 rounded-full px-4 text-[11px] font-semibold uppercase tracking-[0.14em] transition-colors duration-150 ${
-            !isTeams
-              ? 'bg-[#7c3aed] text-white ring-1 ring-white/25'
-              : 'border border-white/[0.08] bg-white/[0.03] text-white/55 hover:bg-white/[0.07] hover:text-white'
-          }`}
-        >
+        <button type="button" onClick={() => setView('requests')} className={toggleClass(!isTeams)}>
           My requests
         </button>
       </div>
@@ -190,15 +187,13 @@ function SimpleTeamsMine() {
 
       {items.length > 0 ? (
         <ul className="space-y-3">
-          {items.map((item) => {
+          {items.map((item, index) => {
             const isDone = item.status === 'DONE' || item.status === 'ACCEPTED';
             const chips = [
               {
                 label: item.status,
                 icon: isDone ? Check : undefined,
-                className: isDone
-                  ? 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400'
-                  : 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]',
+                className: isDone ? CHIP_DONE : CHIP_PURPLE,
               },
             ];
 
@@ -212,6 +207,7 @@ function SimpleTeamsMine() {
                   title={item.hackathonName}
                   chips={chips}
                   meta={item.eventDate}
+                  index={index}
                 />
               );
             }
@@ -225,6 +221,7 @@ function SimpleTeamsMine() {
                 title={item.team?.hackathonName || 'Team'}
                 chips={chips}
                 meta={item.message || undefined}
+                index={index}
               />
             );
           })}
@@ -235,7 +232,7 @@ function SimpleTeamsMine() {
 }
 
 const PROFILE_CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#c4b5fd]';
+  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#c4b5fd]';
 
 function ProfileTab({ user }) {
   const joinedDate = user?.createdAt ? new Date(user.createdAt) : null;
@@ -245,32 +242,40 @@ function ProfileTab({ user }) {
       : null;
 
   return (
-    <div className="space-y-4 sm:space-y-6">
-      <section aria-labelledby="profile-name" className={`${GLASS_CARD} p-5 sm:p-6`}>
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="space-y-5 sm:space-y-6">
+      <m.section
+        {...fadeUp}
+        aria-labelledby="profile-name"
+        className={`${GLASS_CARD} relative overflow-hidden p-5 md:p-8`}
+      >
+        <div
+          aria-hidden="true"
+          className="glow-purple -right-24 -top-28 h-64 w-64 rounded-full blur-3xl"
+        />
+        <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/60 bg-[#7c3aed]/15 text-xl font-extrabold uppercase text-[#c4b5fd]"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[24px] border border-[#7c3aed]/55 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xl font-black uppercase text-[#e9d5ff] shadow-[0_0_32px_rgba(124,58,237,0.3)] sm:h-20 sm:w-20 sm:text-2xl"
             >
               {getInitials(user?.name || '')}
             </span>
             <div className="min-w-0">
               <h1
                 id="profile-name"
-                className="break-words text-xl font-extrabold uppercase leading-tight tracking-tight text-white sm:text-2xl"
+                className="break-words text-2xl font-black uppercase leading-tight tracking-tight text-white sm:text-3xl"
               >
                 {user?.name || 'Student'}
               </h1>
               {user?.email ? (
-                <p className="mt-1 break-all text-xs text-white/50 sm:text-sm">{user.email}</p>
+                <p className="mt-1.5 break-all text-xs text-white/60 sm:text-sm">{user.email}</p>
               ) : null}
             </div>
           </div>
 
           <Link
             to="/create"
-            className="inline-flex h-10 w-full shrink-0 items-center justify-center gap-1.5 rounded-full bg-[#7c3aed] px-5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-[#6d28d9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:w-auto sm:text-sm"
+            className="btn-primary h-11 w-full shrink-0 px-5 text-sm sm:w-auto"
           >
             <Plus size={16} aria-hidden="true" />
             New post
@@ -278,13 +283,13 @@ function ProfileTab({ user }) {
         </div>
 
         {user?.department || user?.year || memberSince ? (
-          <div className="mt-5 flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
+          <div className="relative mt-5 flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
             {user?.department ? <span className={PROFILE_CHIP}>{user.department}</span> : null}
             {user?.year ? <span className={PROFILE_CHIP}>Year {user.year}</span> : null}
             {memberSince ? <span className={PROFILE_CHIP}>Since {memberSince}</span> : null}
           </div>
         ) : null}
-      </section>
+      </m.section>
 
       <StatsPanel />
 
@@ -322,7 +327,13 @@ export default function Dashboard() {
           onSelectTab={handleSelectTab}
         />
 
-        <div className="min-w-0 flex-1" role="region" aria-label={`${activeTabLabel} section`}>
+        <m.div
+          key={activeTab}
+          {...fadeUp}
+          className="min-w-0 flex-1"
+          role="region"
+          aria-label={`${activeTabLabel} section`}
+        >
           {activeTab === 'profile' ? (
             <ProfileTab user={user} />
           ) : activeTab === 'my' ? (
@@ -334,7 +345,7 @@ export default function Dashboard() {
           ) : (
             <HistoryList key={activeTab} tab={activeTab} />
           )}
-        </div>
+        </m.div>
       </div>
     </div>
   );

@@ -26,7 +26,7 @@ export default function FeedFilters({
   const deviceType = type === 'SELL' || type === 'REQUEST' || type === 'FREE_ONLY';
 
   return (
-    <div className="mt-4 space-y-3" aria-label="Unified feed filters">
+    <div className="mt-5 space-y-3" aria-label="Unified feed filters">
       <SearchBar
         id="feed-search"
         label="Search posts"
@@ -57,7 +57,7 @@ export default function FeedFilters({
         <button
           type="button"
           onClick={onClearFilters}
-          className="h-[30px] rounded-full border border-line bg-surface-2 px-3 text-[11px] font-semibold uppercase tracking-[0.12em] text-ink"
+          className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-white"
         >
           Clear filters
         </button>

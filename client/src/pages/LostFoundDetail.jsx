@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { AtSign, Calendar, Check, LoaderCircle, Mail, MapPin, Phone, Search } from 'lucide-react';
+import { m } from 'framer-motion';
+import { AtSign, Calendar, Check, LoaderCircle, Mail, MapPin, Phone, RefreshCw, Search } from 'lucide-react';
 import {
   ContactSection,
   DetailImage,
@@ -11,7 +12,14 @@ import {
 } from '../components/detail/DetailLayout';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
+import { fadeUp } from '../lib/motion';
 import { getLostFoundById, markLostFoundDone } from '../lib/simpleFeaturesApi';
+
+const SECONDARY_BUTTON =
+  'inline-flex h-11 flex-1 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-sm font-bold text-white/85 transition-all duration-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
+
+const PRIMARY_BUTTON =
+  'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-sm font-bold text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 function buildContactItem(contact) {
   const value = String(contact || '').trim();
@@ -63,15 +71,15 @@ export default function LostFoundDetail() {
   if (query.isPending) {
     return (
       <DetailLayout onBack={goBack}>
-        <div className="aspect-square max-h-[380px] w-full animate-pulse rounded-xl bg-neutral-200" />
+        <div className="skeleton aspect-square max-h-[380px] w-full rounded-[24px] motion-safe:animate-shimmer" />
         <div className="flex flex-col gap-4">
-          <div className="h-6 w-24 animate-pulse rounded-full bg-neutral-200" />
-          <div className="h-8 w-2/3 animate-pulse rounded-lg bg-neutral-200" />
+          <div className="skeleton h-6 w-24 rounded-full motion-safe:animate-shimmer" />
+          <div className="skeleton h-8 w-2/3 rounded-lg motion-safe:animate-shimmer" />
           <div className="grid grid-cols-2 gap-3">
-            <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
-            <div className="h-14 animate-pulse rounded-xl bg-neutral-200" />
+            <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
+            <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
           </div>
-          <div className="h-16 animate-pulse rounded-xl bg-neutral-200" />
+          <div className="skeleton h-16 rounded-2xl motion-safe:animate-shimmer" />
         </div>
       </DetailLayout>
     );
@@ -80,9 +88,23 @@ export default function LostFoundDetail() {
   if (query.isError) {
     return (
       <section className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
-        <p role="alert" className="rounded-3xl border border-red-200 bg-white p-6 text-center text-red-700 shadow-2xl">
-          {query.error.message}
-        </p>
+        <div
+          role="alert"
+          className="rounded-[32px] border border-red-500/25 bg-[#111115]/90 px-6 py-12 text-center text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        >
+          <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
+            <RefreshCw size={26} aria-hidden="true" />
+          </span>
+          <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Couldn&apos;t load this post</h2>
+          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">{query.error.message}</p>
+          <button
+            type="button"
+            onClick={() => query.refetch()}
+            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+          >
+            <RefreshCw size={16} aria-hidden="true" /> Retry
+          </button>
+        </div>
       </section>
     );
   }
@@ -103,46 +125,47 @@ export default function LostFoundDetail() {
             <ContactSection heading="Contact" items={contactItems} />
 
             {isOwner && post.status === 'ACTIVE' ? (
-              <div className={contactItems.length > 0 ? 'mt-4 border-t border-neutral-200 pt-4' : ''}>
+              <div className={contactItems.length > 0 ? 'mt-5 border-t border-white/[0.08] pt-5' : ''}>
                 {showDone ? (
-                  <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
-                    <label className="block text-sm font-semibold text-neutral-950">
-                      Who found / returned it? (optional)
+                  <m.div
+                    {...fadeUp}
+                    className="space-y-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5"
+                  >
+                    <label className="block">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">
+                        Who found / returned it? (optional)
+                      </span>
                       <input
                         value={resolverName}
                         onChange={(event) => setResolverName(event.target.value)}
                         maxLength={80}
                         placeholder="Name or email"
-                        className="mt-1.5 h-10 w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm text-neutral-950 focus:border-[#8430f5] focus:outline-none focus:ring-2 focus:ring-[#8430f5]/30"
+                        className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white placeholder:text-white/40 transition-all duration-200 hover:border-white/20 focus:border-[#8b5cf6]/80 focus:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25"
                       />
                     </label>
                     <div className="flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => setShowDone(false)}
-                        className="h-10 flex-1 rounded-full border border-neutral-300 bg-white text-sm font-semibold text-neutral-800 hover:bg-neutral-100"
-                      >
+                      <button type="button" onClick={() => setShowDone(false)} className={SECONDARY_BUTTON}>
                         Cancel
                       </button>
                       <button
                         type="button"
                         disabled={doneMutation.isPending}
                         onClick={done}
-                        className="h-10 flex-1 rounded-full bg-[#8430f5] text-sm font-semibold text-white hover:bg-[#7323dc]"
+                        className={PRIMARY_BUTTON}
                       >
                         {doneMutation.isPending ? (
-                          <LoaderCircle size={16} className="mx-auto animate-spin" />
+                          <LoaderCircle size={16} aria-hidden="true" className="animate-spin" />
                         ) : (
                           'Mark as done'
                         )}
                       </button>
                     </div>
-                  </div>
+                  </m.div>
                 ) : (
                   <button
                     type="button"
                     onClick={() => setShowDone(true)}
-                    className="inline-flex h-10 w-full items-center justify-center rounded-full border border-[#8430f5] bg-white px-5 text-sm font-semibold text-[#7c3aed] transition-colors duration-150 hover:bg-[#8430f5]/10 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#a855f7]/40 bg-[#7c3aed]/15 px-5 text-sm font-bold text-[#e9d5ff] transition-all duration-200 hover:border-[#a855f7] hover:bg-[#7c3aed]/30 hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -158,9 +181,11 @@ export default function LostFoundDetail() {
         alt={post.itemName}
         onError={() => setImageFailed(true)}
         fallback={
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[#8430f5]/8 text-[#7c3aed]">
-            <Search size={44} aria-hidden="true" />
-            <span className="text-xs font-semibold uppercase tracking-[0.14em]">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.3),transparent_55%)] text-[#c4b5fd]">
+            <span className="flex h-20 w-20 items-center justify-center rounded-[24px] border border-white/15 bg-white/[0.08] text-white shadow-[0_0_36px_rgba(124,58,237,0.35)] backdrop-blur-xl">
+              <Search size={38} strokeWidth={1.8} aria-hidden="true" />
+            </span>
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/65">
               Lost &amp; Found item
             </span>
           </div>
@@ -170,28 +195,28 @@ export default function LostFoundDetail() {
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
           <span
-            className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] ${
+            className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
               post.kind === 'LOST'
-                ? 'border border-[#8430f5]/40 bg-[#8430f5]/10 text-[#5b21b6]'
-                : 'bg-[#8430f5] text-white'
+                ? 'border border-[#a855f7]/40 bg-[#7c3aed]/15 text-[#e9d5ff]'
+                : 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]'
             }`}
           >
             {post.kind}
           </span>
           {post.category ? (
-            <span className="rounded-full border border-neutral-200 bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-700">
+            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/65">
               {post.category.replace('_', ' ')}
             </span>
           ) : null}
           {post.status === 'DONE' ? (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-[0.12em] text-emerald-700">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-500/35 bg-emerald-500/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-emerald-400">
               <Check size={12} aria-hidden="true" />
               Done
             </span>
           ) : null}
         </div>
 
-        <h1 className="break-words text-xl font-extrabold leading-tight tracking-tight text-neutral-950 sm:text-2xl">
+        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
           {post.itemName}
         </h1>
 
@@ -199,10 +224,10 @@ export default function LostFoundDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[#4c1d95]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c4b5fd]">
               Details
             </h2>
-            <p className="mt-1 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-700">
+            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-white/70">
               {post.description}
             </p>
           </div>
@@ -215,12 +240,12 @@ export default function LostFoundDetail() {
         />
 
         {post.status === 'DONE' ? (
-          <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2.5">
-            <p className="flex items-center gap-2 text-sm font-semibold text-emerald-700">
+          <div className="rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] px-4 py-3">
+            <p className="flex items-center gap-2 text-sm font-bold text-emerald-400">
               <Check size={15} aria-hidden="true" /> Resolved
             </p>
             {post.resolverName ? (
-              <p className="mt-0.5 text-xs text-emerald-800">Resolved by {post.resolverName}</p>
+              <p className="mt-0.5 text-xs text-emerald-200/80">Resolved by {post.resolverName}</p>
             ) : null}
           </div>
         ) : null}

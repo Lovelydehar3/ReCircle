@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { Check, Plus, Search, X } from 'lucide-react';
 import SectionHeading from '../ui/SectionHeading';
 
-export function PageContainer({ children, className = '' }) {
+export function PageContainer({ children, className = '', ...rest }) {
   return (
-    <section className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 ${className}`}>
+    <section className={`mx-auto w-full max-w-[1280px] px-4 sm:px-6 lg:px-8 ${className}`} {...rest}>
       {children}
     </section>
   );
@@ -18,9 +18,9 @@ export function PageHeader({ title, subtitle, createTo, id, className = '' }) {
       {createTo ? (
         <Link
           to={createTo}
-          className="hidden h-9 shrink-0 items-center gap-1.5 rounded-full bg-accent-600 px-3.5 text-xs font-semibold text-white transition-colors duration-150 hover:bg-accent-700 md:inline-flex"
+          className="btn-primary hidden h-11 w-auto shrink-0 items-center gap-1.5 rounded-xl px-5 text-xs md:inline-flex"
         >
-          <Plus size={15} aria-hidden="true" />
+          <Plus size={16} aria-hidden="true" />
           New post
         </Link>
       ) : null}
@@ -46,9 +46,9 @@ export function SearchBar({
         {label || placeholder}
       </label>
       <Search
-        size={15}
+        size={16}
         aria-hidden="true"
-        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-neutral-500"
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/50"
       />
       <input
         id={inputId}
@@ -56,14 +56,14 @@ export function SearchBar({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="block h-10 w-full rounded-full border border-neutral-300 bg-white pl-10 pr-10 text-sm text-neutral-950 [color-scheme:light] focus:outline-none focus-visible:border-[#8430f5] focus-visible:ring-2 focus-visible:ring-[#8430f5]/30"
+        className="block h-11 w-full rounded-full border border-white/[0.08] bg-white/[0.04] pl-11 pr-11 text-sm text-white placeholder:text-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none hover:border-white/20 focus:border-[#7c3aed]/70 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(124,58,237,0.15),0_0_24px_rgba(124,58,237,0.15)]"
       />
       {value ? (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => onChange('')}
-          className="absolute right-2.5 top-1/2 flex h-6 w-6 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/60 transition-colors duration-150 hover:bg-white/10 hover:text-white"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -90,9 +90,11 @@ export function SearchBar({
 }
 
 const PILL_BASE =
-  'inline-flex h-[30px] shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[11px] font-semibold uppercase tracking-[0.12em] transition-colors duration-150 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400';
-const PILL_INACTIVE = 'border-line bg-surface text-ink-dim hover:border-white/25 hover:text-ink';
-const PILL_ACTIVE = 'border-transparent bg-accent-600 text-white';
+  'inline-flex h-9 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-4 text-[11px] font-bold uppercase tracking-[0.12em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]';
+const PILL_INACTIVE =
+  'border-white/10 bg-white/[0.04] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white';
+const PILL_ACTIVE =
+  'border-transparent bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_22px_rgba(124,58,237,0.35)]';
 
 export function FilterPills({ options, value, onChange, ariaLabel = 'Filter options', className = '' }) {
   return (
@@ -168,7 +170,7 @@ export function CategorySelect({
   };
 
   return (
-    <div ref={rootRef} className={`relative w-full sm:w-52 ${className}`}>
+    <div ref={rootRef} className={`relative w-full sm:w-56 ${className}`}>
       <button
         ref={triggerRef}
         type="button"
@@ -177,13 +179,19 @@ export function CategorySelect({
         aria-controls={open ? listboxId : undefined}
         aria-label={ariaLabel}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-9 w-full appearance-none items-center rounded-full border bg-white px-3.5 text-left text-[13px] transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#8430f5]/35 ${
+        className={`flex h-10 w-full appearance-none items-center justify-between gap-2 rounded-full border px-4 text-left text-[13px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]/50 ${
           open
-            ? 'border-[#8430f5] ring-2 ring-[#8430f5]/30'
-            : 'border-neutral-300 hover:border-neutral-400 focus-visible:border-[#8430f5]'
-        } ${selected ? 'text-neutral-950' : 'text-neutral-500'}`}
+            ? 'border-[#7c3aed]/70 bg-[#7c3aed]/10 text-white shadow-[0_0_0_3px_rgba(124,58,237,0.15)]'
+            : 'border-white/10 bg-white/[0.04] hover:border-white/25 focus-visible:border-[#7c3aed]/70'
+        } ${selected ? 'text-white' : 'text-white/55'}`}
       >
         <span className="truncate">{displayLabel}</span>
+        <span
+          aria-hidden="true"
+          className={`text-[10px] text-white/50 transition-transform duration-200 ${open ? 'rotate-180 text-[#a855f7]' : ''}`}
+        >
+          ▾
+        </span>
       </button>
 
       {open ? (
@@ -191,7 +199,7 @@ export function CategorySelect({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-1.5 max-h-56 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1 shadow-2xl shadow-black/40"
+          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-white/10 bg-[#111115]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -202,15 +210,15 @@ export function CategorySelect({
                   role="option"
                   aria-selected={active}
                   onClick={() => handleSelect(option.value)}
-                  className={`flex min-h-8 w-full items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#8430f5] ${
+                  className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a855f7] ${
                     active
-                      ? 'bg-[#8430f5]/12 text-[#5b21b6]'
-                      : 'text-neutral-900 hover:bg-neutral-100'
+                      ? 'bg-[#7c3aed]/15 text-[#c4b5fd]'
+                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
                   {active ? (
-                    <Check size={14} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                    <Check size={14} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
                   ) : null}
                 </button>
               </li>
@@ -225,7 +233,7 @@ export function CategorySelect({
 export function CardGrid({ children, className = '' }) {
   return (
     <ul
-      className={`grid w-full grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${className}`}
+      className={`grid w-full grid-cols-1 items-stretch gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 ${className}`}
     >
       {children}
     </ul>

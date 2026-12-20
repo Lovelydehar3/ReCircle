@@ -24,7 +24,7 @@ const PRICE_TONES = {
 
 const categoryLabels = Object.fromEntries(CATEGORIES.map((item) => [item.value, item.label]));
 
-function MyPostCard({ post }) {
+function MyPostCard({ post, index }) {
   const isRequest = post.type === 'REQUEST';
   const isDone = post.status === 'DONE';
   const activePrice = isDone ? null : getPriceDisplay(post);
@@ -61,6 +61,7 @@ function MyPostCard({ post }) {
       priceLabel={isDone ? 'Final' : 'Price'}
       priceValue={priceText}
       priceTone={priceTone}
+      index={index}
     />
   );
 }
@@ -157,8 +158,8 @@ export default function MyPostsList() {
       {items.length > 0 ? (
         <>
           <ul className="space-y-3">
-            {items.map((post) => (
-              <MyPostCard key={post._id} post={post} />
+            {items.map((post, index) => (
+              <MyPostCard key={post._id} post={post} index={index} />
             ))}
           </ul>
 
