@@ -31,8 +31,8 @@ const COLUMN_STYLES = [
 
 function MosaicCard({ item }) {
   return (
-    <div className="relative overflow-hidden rounded-[22px] border border-white/[0.08] bg-[#111115] p-1.5 shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
-      <div className="relative aspect-[4/3] overflow-hidden rounded-[16px]">
+    <div className="relative overflow-hidden rounded-[22px] bg-[#111115] shadow-[0_18px_50px_rgba(0,0,0,0.45)]">
+      <div className="relative aspect-[4/3] overflow-hidden rounded-[22px]">
         <DeviceArt category={item.category} className="absolute inset-0" />
         {/* Real photo from client/public/ewaste; hidden if the file is missing. */}
         <img

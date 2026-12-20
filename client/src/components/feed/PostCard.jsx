@@ -19,19 +19,19 @@ export default function PostCard({ post, index = 0 }) {
       <Link
         to={`/post/${post._id}`}
         state={{ from: `${location.pathname}${location.search}` }}
-        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-white/5 bg-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4 md:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-[11px] font-bold text-[#e9d5ff]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-[11px] font-bold text-[#5b21b6]"
             >
               {getInitials(owner.name)}
             </span>
             <div className="min-w-0 leading-tight">
-              <p className="truncate text-xs font-bold tracking-tight text-white">{owner.name}</p>
-              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-white/60">
+              <p className="truncate text-xs font-bold tracking-tight text-neutral-950">{owner.name}</p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.12em] text-neutral-500">
                 {[owner.department, owner.year ? `Year ${owner.year}` : null]
                   .filter(Boolean)
                   .join(' · ')}
@@ -40,13 +40,13 @@ export default function PostCard({ post, index = 0 }) {
           </div>
           <time
             dateTime={post.createdAt}
-            className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/60"
+            className="shrink-0 text-[10px] font-semibold uppercase tracking-[0.1em] text-neutral-500"
           >
             {relativeTime(post.createdAt)}
           </time>
         </div>
 
-        <div className="relative aspect-video overflow-hidden bg-[#0a0a0c]">
+        <div className="relative aspect-video overflow-hidden bg-neutral-50">
           {post.imageUrl && !imageFailed ? (
             <img
               src={post.imageUrl}
@@ -88,35 +88,35 @@ export default function PostCard({ post, index = 0 }) {
         </div>
 
         <div className="flex flex-1 flex-col p-5 md:p-8">
-          <h3 className="truncate text-base font-bold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-[#c4b5fd]">
+          <h3 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#7c3aed]">
             {post.title}
           </h3>
-          <div className="mt-2.5 space-y-1.5 text-xs text-white/65">
+          <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
             <p className="flex items-center gap-1.5 truncate">
-              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
               <span className="truncate font-medium uppercase tracking-[0.06em]">
                 {post.category ? post.category : 'Other'}
               </span>
             </p>
             {post.condition ? (
               <p className="flex items-center gap-1.5 truncate">
-                <Tag size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+                <Tag size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
                 <span className="truncate">{post.condition.replace('_', ' ')}</span>
               </p>
             ) : null}
             {post.pickupPlace ? (
               <p className="flex items-center gap-1.5 truncate">
-                <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+                <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
                 <span className="truncate">{post.pickupPlace}</span>
               </p>
             ) : null}
             <p className="flex items-center gap-1.5 truncate">
-              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
               <span className="truncate">{relativeTime(post.createdAt)}</span>
             </p>
           </div>
           <div className="mt-auto pt-4">
-            <span className="flex h-11 w-full items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-[#7c3aed] group-hover:to-[#6366f1] group-hover:shadow-[0_0_28px_rgba(124,58,237,0.45)]">
+            <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
               View details
             </span>
           </div>

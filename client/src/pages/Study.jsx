@@ -123,7 +123,7 @@ export default function Study() {
           <button
             type="button"
             onClick={clearFilters}
-            className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-white active:scale-95"
+            className="h-9 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-600 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-neutral-950 active:scale-95"
           >
             Clear filters
           </button>
@@ -135,7 +135,7 @@ export default function Study() {
             {[0, 1, 2, 3].map((n) => (
               <li
                 key={n}
-                className="h-80 overflow-hidden rounded-[28px] border border-white/5 bg-[#111111]"
+                className="h-80 overflow-hidden rounded-[28px] border border-neutral-200 bg-white"
               >
                 <div className="skeleton h-full w-full motion-safe:animate-shimmer" />
               </li>
@@ -145,16 +145,16 @@ export default function Study() {
         {query.isError ? (
           <div
             role="alert"
-            className="rounded-[32px] border border-red-500/25 bg-[#111115]/90 px-6 py-10 text-center backdrop-blur-xl"
+            className="rounded-[32px] border border-red-500/25 bg-white px-6 py-10 text-center backdrop-blur-xl"
           >
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
               <RefreshCw size={22} aria-hidden="true" />
             </span>
-            <p className="mt-4 text-sm font-semibold text-white/80">{query.error.message}</p>
+            <p className="mt-4 text-sm font-semibold text-neutral-700">{query.error.message}</p>
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Retry
@@ -162,14 +162,14 @@ export default function Study() {
           </div>
         ) : null}
         {!query.isPending && !query.isError && items.length === 0 ? (
-          <div className="rounded-[32px] border border-white/[0.08] bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(124,58,237,0.16),transparent_70%)] px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#a855f7] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+          <div className="rounded-[32px] border border-neutral-200 bg-white  px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
               <Inbox size={28} aria-hidden="true" />
             </span>
-            <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
+            <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">
               No study posts found
             </h2>
-            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
               Try a different search or list your books, notes or PYQs.
             </p>
           </div>

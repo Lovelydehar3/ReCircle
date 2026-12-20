@@ -113,7 +113,7 @@ export default function TeamsFeed() {
             {[0, 1, 2, 3].map((n) => (
               <li
                 key={n}
-                className="h-72 overflow-hidden rounded-[28px] border border-white/5 bg-[#111111]"
+                className="h-72 overflow-hidden rounded-[28px] border border-neutral-200 bg-white"
               >
                 <div className="skeleton h-full w-full motion-safe:animate-shimmer" />
               </li>
@@ -123,16 +123,16 @@ export default function TeamsFeed() {
         {query.isError ? (
           <div
             role="alert"
-            className="rounded-[32px] border border-red-500/25 bg-[#111115]/90 px-6 py-10 text-center backdrop-blur-xl"
+            className="rounded-[32px] border border-red-500/25 bg-white px-6 py-10 text-center backdrop-blur-xl"
           >
             <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
               <RefreshCw size={22} aria-hidden="true" />
             </span>
-            <p className="mt-4 text-sm font-semibold text-white/80">{query.error.message}</p>
+            <p className="mt-4 text-sm font-semibold text-neutral-700">{query.error.message}</p>
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Retry
@@ -140,19 +140,19 @@ export default function TeamsFeed() {
           </div>
         ) : null}
         {!query.isPending && !query.isError && items.length === 0 ? (
-          <div className="rounded-[32px] border border-white/[0.08] bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(124,58,237,0.16),transparent_70%)] px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#a855f7] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+          <div className="rounded-[32px] border border-neutral-200 bg-white  px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
               <Inbox size={28} aria-hidden="true" />
             </span>
-            <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">
+            <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">
               No team posts yet
             </h2>
-            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
+            <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
               Looking for teammates? Post your hackathon idea and find your squad.
             </p>
             <Link
               to="/create/team"
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               Create a team post
             </Link>
@@ -170,18 +170,18 @@ export default function TeamsFeed() {
                 <Link
                   to={`/teams/${team._id}`}
                   state={{ from: '/teams' }}
-                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-white/5 bg-[#111111] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
                 >
-                  <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-[#0a0a0c]">
+                  <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-neutral-50">
                     <div
                       aria-hidden="true"
-                      className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.42),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.32),transparent_55%)] transition-transform duration-700 ease-out group-hover:scale-110"
+                      className="absolute inset-0  transition-transform duration-700 ease-out group-hover:scale-110"
                     />
                     <span
                       aria-hidden="true"
                       className="absolute -left-8 top-3 h-24 w-24 rounded-full bg-[#7c3aed]/35 blur-3xl"
                     />
-                    <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-white/15 bg-white/[0.08] text-white shadow-[0_0_34px_rgba(124,58,237,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:scale-110">
+                    <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-neutral-300 bg-neutral-100 text-white shadow-[0_0_34px_rgba(124,58,237,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:scale-110">
                       <Users size={30} strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <div
@@ -194,14 +194,14 @@ export default function TeamsFeed() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5 md:p-6">
-                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-white transition-colors duration-200 group-hover:text-[#c4b5fd]">
+                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#5b21b6]">
                       {team.hackathonName}
                     </h2>
                     <time
                       dateTime={team.eventDate}
-                      className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-white/60"
+                      className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500"
                     >
-                      <CalendarDays size={13} aria-hidden="true" className="text-[#a855f7]" />
+                      <CalendarDays size={13} aria-hidden="true" className="text-[#5b21b6]" />
                       {team.eventDate}
                     </time>
 
@@ -210,7 +210,7 @@ export default function TeamsFeed() {
                         {team.skillsNeeded.map((skillName) => (
                           <li
                             key={skillName}
-                            className="rounded-full border border-[#7c3aed]/25 bg-[#7c3aed]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#c4b5fd]"
+                            className="rounded-full border border-[#7c3aed]/25 bg-[#7c3aed]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#5b21b6]"
                           >
                             {skillName}
                           </li>
@@ -218,17 +218,17 @@ export default function TeamsFeed() {
                       </ul>
                     ) : null}
 
-                    <p className="mt-3 text-[11px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-white/60">
+                    <p className="mt-3 text-[11px] font-semibold uppercase leading-relaxed tracking-[0.08em] text-neutral-500">
                       {team.spotsNeeded} spot(s) · Preference: {team.genderPref} · {team.mode}
                     </p>
-                    <p className="mt-1.5 truncate text-[11px] text-white/60">
+                    <p className="mt-1.5 truncate text-[11px] text-neutral-500">
                       {[team.owner?.name, team.owner?.department, team.owner?.year ? `Year ${team.owner.year}` : null]
                         .filter(Boolean)
                         .join(' · ')}
                     </p>
 
                     <div className="mt-auto pt-4">
-                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-xs font-bold uppercase tracking-[0.14em] text-white transition-all duration-300 group-hover:border-transparent group-hover:bg-gradient-to-r group-hover:from-[#7c3aed] group-hover:to-[#6366f1] group-hover:shadow-[0_0_28px_rgba(124,58,237,0.45)]">
+                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
                         View details
                       </span>
                     </div>

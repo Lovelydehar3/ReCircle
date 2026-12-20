@@ -1,6 +1,6 @@
 function SkeletonCard() {
   return (
-    <li className="flex flex-col overflow-hidden rounded-[28px] border border-white/5 bg-[#111111]">
+    <li className="flex flex-col overflow-hidden rounded-[28px] border border-neutral-200 bg-white">
       <div className="flex items-center gap-2.5 px-4 pb-3 pt-4 md:px-5">
         <div className="skeleton h-9 w-9 shrink-0 rounded-full motion-safe:animate-shimmer" />
         <div className="flex-1 space-y-1.5">

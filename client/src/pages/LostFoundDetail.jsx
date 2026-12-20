@@ -16,10 +16,10 @@ import { fadeUp } from '../lib/motion';
 import { getLostFoundById, markLostFoundDone } from '../lib/simpleFeaturesApi';
 
 const SECONDARY_BUTTON =
-  'inline-flex h-11 flex-1 items-center justify-center rounded-full border border-white/12 bg-white/[0.05] text-sm font-bold text-white/85 transition-all duration-200 hover:border-white/25 hover:bg-white/[0.08] hover:text-white active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 flex-1 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-sm font-bold text-neutral-800 transition-all duration-200 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 const PRIMARY_BUTTON =
-  'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-sm font-bold text-white shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-sm font-bold text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 function buildContactItem(contact) {
   const value = String(contact || '').trim();
@@ -90,17 +90,17 @@ export default function LostFoundDetail() {
       <section className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
         <div
           role="alert"
-          className="rounded-[32px] border border-red-500/25 bg-[#111115]/90 px-6 py-12 text-center text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+          className="rounded-[32px] border border-red-500/25 bg-white px-6 py-12 text-center text-red-300 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
         >
           <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
             <RefreshCw size={26} aria-hidden="true" />
           </span>
-          <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Couldn&apos;t load this post</h2>
-          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">{query.error.message}</p>
+          <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">Couldn&apos;t load this post</h2>
+          <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">{query.error.message}</p>
           <button
             type="button"
             onClick={() => query.refetch()}
-            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
           >
             <RefreshCw size={16} aria-hidden="true" /> Retry
           </button>
@@ -125,14 +125,14 @@ export default function LostFoundDetail() {
             <ContactSection heading="Contact" items={contactItems} />
 
             {isOwner && post.status === 'ACTIVE' ? (
-              <div className={contactItems.length > 0 ? 'mt-5 border-t border-white/[0.08] pt-5' : ''}>
+              <div className={contactItems.length > 0 ? 'mt-5 border-t border-neutral-200 pt-5' : ''}>
                 {showDone ? (
                   <m.div
                     {...fadeUp}
-                    className="space-y-3 rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5"
+                    className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5"
                   >
                     <label className="block">
-                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-white/65">
+                      <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-neutral-600">
                         Who found / returned it? (optional)
                       </span>
                       <input
@@ -140,7 +140,7 @@ export default function LostFoundDetail() {
                         onChange={(event) => setResolverName(event.target.value)}
                         maxLength={80}
                         placeholder="Name or email"
-                        className="mt-1.5 h-11 w-full rounded-xl border border-white/10 bg-white/[0.04] px-3.5 text-sm text-white placeholder:text-white/40 transition-all duration-200 hover:border-white/20 focus:border-[#8b5cf6]/80 focus:bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25"
+                        className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm text-neutral-950 placeholder:text-neutral-400 transition-all duration-200 hover:border-neutral-300 focus:border-[#8b5cf6]/80 focus:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -165,7 +165,7 @@ export default function LostFoundDetail() {
                   <button
                     type="button"
                     onClick={() => setShowDone(true)}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#a855f7]/40 bg-[#7c3aed]/15 px-5 text-sm font-bold text-[#e9d5ff] transition-all duration-200 hover:border-[#a855f7] hover:bg-[#7c3aed]/30 hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 px-5 text-sm font-bold text-[#5b21b6] transition-all duration-200 hover:border-[#7c3aed]/40 hover:bg-[#6d28d9] hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -181,11 +181,11 @@ export default function LostFoundDetail() {
         alt={post.itemName}
         onError={() => setImageFailed(true)}
         fallback={
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.3),transparent_55%)] text-[#c4b5fd]">
-            <span className="flex h-20 w-20 items-center justify-center rounded-[24px] border border-white/15 bg-white/[0.08] text-white shadow-[0_0_36px_rgba(124,58,237,0.35)] backdrop-blur-xl">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.3),transparent_55%)] text-[#5b21b6]">
+            <span className="flex h-20 w-20 items-center justify-center rounded-[24px] border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_0_36px_rgba(124,58,237,0.35)] backdrop-blur-xl">
               <Search size={38} strokeWidth={1.8} aria-hidden="true" />
             </span>
-            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-white/65">
+            <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-600">
               Lost &amp; Found item
             </span>
           </div>
@@ -197,14 +197,14 @@ export default function LostFoundDetail() {
           <span
             className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
               post.kind === 'LOST'
-                ? 'border border-[#a855f7]/40 bg-[#7c3aed]/15 text-[#e9d5ff]'
-                : 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]'
+                ? 'border border-[#a855f7]/40 bg-[#7c3aed]/15 text-[#5b21b6]'
+                : 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-neutral-950 shadow-[0_0_18px_rgba(124,58,237,0.35)]'
             }`}
           >
             {post.kind}
           </span>
           {post.category ? (
-            <span className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white/65">
+            <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-600">
               {post.category.replace('_', ' ')}
             </span>
           ) : null}
@@ -216,7 +216,7 @@ export default function LostFoundDetail() {
           ) : null}
         </div>
 
-        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
+        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
           {post.itemName}
         </h1>
 
@@ -224,10 +224,10 @@ export default function LostFoundDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c4b5fd]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
               Details
             </h2>
-            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-white/70">
+            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">
               {post.description}
             </p>
           </div>

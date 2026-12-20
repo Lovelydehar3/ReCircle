@@ -31,7 +31,7 @@ function StatsSkeleton() {
       {Array.from({ length: 6 }, (_value, index) => (
         <div
           key={index}
-          className="rounded-[24px] border border-white/[0.06] bg-[#111115] p-5 md:p-6"
+          className="rounded-[24px] border border-neutral-200 bg-white p-5 md:p-6"
         >
           <div className="skeleton h-2.5 w-2/3 rounded-md motion-safe:animate-shimmer" />
           <div className="skeleton mt-3.5 h-8 w-1/2 rounded-lg motion-safe:animate-shimmer" />
@@ -108,8 +108,8 @@ export default function StatsPanel() {
               </m.div>
             ))}
           </dl>
-          <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-white/60">
-            <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[#a855f7]" />
+          <p className="mt-4 flex items-start gap-1.5 text-[11px] leading-relaxed text-neutral-500">
+            <Info size={13} aria-hidden="true" className="mt-0.5 shrink-0 text-[#7c3aed]" />
             <span>
               Earned from my sales is self-reported from final prices of your done SELL posts.
               Fulfilled requests are not counted.

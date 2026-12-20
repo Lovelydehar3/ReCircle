@@ -69,12 +69,12 @@ function NotFoundState({ onBack }) {
   return (
     <section className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
       <BackButton onBack={onBack} />
-      <div className="cinematic-card mt-4 rounded-[32px] border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(124,58,237,0.16),transparent_70%)] px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#a855f7] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+      <div className="cinematic-card mt-4 rounded-[32px] border-neutral-200 bg-white px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
           <Inbox size={28} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Post not found</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
+        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">Post not found</h2>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
           This post may have been removed or is no longer available.
         </p>
       </div>
@@ -88,19 +88,19 @@ function ErrorState({ message, onRetry, onBack }) {
       <BackButton onBack={onBack} />
       <div
         role="alert"
-        className="mt-4 rounded-[32px] border border-red-500/25 bg-[#111115]/90 bg-[radial-gradient(480px_200px_at_50%_0%,rgba(248,113,113,0.1),transparent_70%)] px-6 py-12 text-center text-white shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
+        className="mt-4 rounded-[32px] border border-red-500/25 bg-white px-6 py-12 text-center text-red-300 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl"
       >
         <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-red-500/30 bg-red-500/10 text-red-400">
           <X size={28} aria-hidden="true" />
         </span>
-        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-white">Couldn&apos;t load this post</h2>
-        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-white/65">
+        <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">Couldn&apos;t load this post</h2>
+        <p className="mx-auto mt-2 max-w-xs text-sm leading-relaxed text-neutral-600">
           {message || 'Something went wrong. Check your connection and try again.'}
         </p>
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
         >
           <RefreshCw size={16} aria-hidden="true" />
           Retry
@@ -206,10 +206,10 @@ export default function PostDetail() {
             <ContactSection heading="Contact seller" items={contactItems} />
 
             {isOwner && post.status === 'ACTIVE' ? (
-              <div className={contactItems.length > 0 ? 'mt-5 border-t border-white/[0.08] pt-5' : ''}>
+              <div className={contactItems.length > 0 ? 'mt-5 border-t border-neutral-200 pt-5' : ''}>
                 {showDoneForm ? (
-                  <div className="rounded-2xl border border-white/[0.08] bg-white/[0.03] p-4 sm:p-5">
-                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#c4b5fd]">
+                  <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#5b21b6]">
                       Mark deal as done
                     </h2>
                     <DoneForm post={post} onCancel={() => setDoneFormFor(null)} />
@@ -218,7 +218,7 @@ export default function PostDetail() {
                   <button
                     type="button"
                     onClick={() => setDoneFormFor(post._id)}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#a855f7]/40 bg-[#7c3aed]/15 px-5 text-sm font-bold text-[#e9d5ff] transition-all duration-200 hover:border-[#a855f7] hover:bg-[#7c3aed]/30 hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 px-5 text-sm font-bold text-[#5b21b6] transition-all duration-200 hover:border-[#7c3aed]/40 hover:bg-[#6d28d9] hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -238,11 +238,11 @@ export default function PostDetail() {
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]">
+          <span className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-950 shadow-[0_0_18px_rgba(124,58,237,0.35)]">
             {post.type}
           </span>
           {post.category ? (
-            <span className="rounded-full border border-[#a855f7]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#c4b5fd]">
+            <span className="rounded-full border border-[#a855f7]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b21b6]">
               {post.category.replace('_', ' ')}
             </span>
           ) : null}
@@ -254,12 +254,12 @@ export default function PostDetail() {
           ) : null}
         </div>
 
-        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
+        <h1 className="break-words text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
           {post.title}
         </h1>
 
         <div className="flex items-baseline gap-2.5">
-          <span className="text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-white/60">
+          <span className="text-[11px] font-bold uppercase leading-none tracking-[0.16em] text-neutral-500">
             {isDone ? 'Status' : post.type === 'REQUEST' ? 'Budget' : 'Price'}
           </span>
           <p
@@ -268,7 +268,7 @@ export default function PostDetail() {
                 ? 'text-emerald-400'
                 : priceDisplay.tone === 'free'
                   ? 'text-emerald-400'
-                  : 'text-[#c4b5fd]'
+                  : 'text-[#5b21b6]'
             }`}
           >
             {isDone ? 'Done' : priceDisplay.text}
@@ -279,10 +279,10 @@ export default function PostDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#c4b5fd]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
               About
             </h2>
-            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-white/70">
+            <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">
               {post.description}
             </p>
           </div>

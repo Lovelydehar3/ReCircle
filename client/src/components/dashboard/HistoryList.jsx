@@ -58,7 +58,7 @@ function HistoryCard({ post, currentUserId, tab, index }) {
   const isRequest = post.type === 'REQUEST';
   const isFreeSell = !isRequest && Number(post.finalPrice) === 0;
   const priceText = isFreeSell ? 'FREE' : formatINR(post.finalPrice);
-  const priceTone = isFreeSell ? 'text-[#34d399]' : 'text-white';
+  const priceTone = isFreeSell ? 'text-[#34d399]' : 'text-neutral-950';
   const meta = [categoryLabels[post.category] || post.category, relativeTime(post.doneAt)];
   const isOtherCounterparty =
     post.counterparty?.name && String(post.counterparty._id) !== String(currentUserId);
@@ -75,7 +75,7 @@ function HistoryCard({ post, currentUserId, tab, index }) {
       chips={[
         {
           label: isRequest ? 'Request' : 'Sell',
-          className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]',
+          className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#5b21b6]',
         },
         {
           label: 'Done',

@@ -10,7 +10,7 @@ import { fadeUp } from '../lib/motion';
 import { createTeam } from '../lib/simpleFeaturesApi';
 
 const FORM_PANEL =
-  'mt-6 space-y-5 rounded-[32px] border border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(600px_220px_at_0%_0%,rgba(124,58,237,0.13),transparent_70%)] p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
+  'mt-6 space-y-5 rounded-[32px] border border-neutral-200 bg-white p-5 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
 
 export default function CreateTeam() {
   const navigate = useNavigate();

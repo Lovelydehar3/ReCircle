@@ -40,7 +40,7 @@ const TABS = Object.freeze([
 ]);
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
-const CHIP_PURPLE = 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#c4b5fd]';
+const CHIP_PURPLE = 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#5b21b6]';
 const CHIP_DONE = 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400';
 
 function SimpleLostFoundMine() {
@@ -144,8 +144,8 @@ function SimpleTeamsMine() {
   const toggleClass = (active) =>
     `h-10 rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] ${
       active
-        ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_22px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
-        : 'border border-white/10 bg-white/[0.04] text-white/60 hover:border-white/20 hover:bg-white/[0.06] hover:text-white'
+        ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-neutral-950 shadow-[0_0_22px_rgba(124,58,237,0.35)] ring-1 ring-neutral-200'
+        : 'border border-neutral-200 bg-neutral-50 text-neutral-500 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950'
     }`;
 
   return (
@@ -232,7 +232,7 @@ function SimpleTeamsMine() {
 }
 
 const PROFILE_CHIP =
-  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#c4b5fd]';
+  'inline-flex max-w-full items-center rounded-full border border-[#7c3aed]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b21b6]';
 
 function ProfileTab({ user }) {
   const joinedDate = user?.createdAt ? new Date(user.createdAt) : null;
@@ -256,19 +256,19 @@ function ProfileTab({ user }) {
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[24px] border border-[#7c3aed]/55 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xl font-black uppercase text-[#e9d5ff] shadow-[0_0_32px_rgba(124,58,237,0.3)] sm:h-20 sm:w-20 sm:text-2xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[24px] border border-[#7c3aed]/55 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xl font-black uppercase text-[#5b21b6] shadow-[0_0_32px_rgba(124,58,237,0.3)] sm:h-20 sm:w-20 sm:text-2xl"
             >
               {getInitials(user?.name || '')}
             </span>
             <div className="min-w-0">
               <h1
                 id="profile-name"
-                className="break-words text-2xl font-black uppercase leading-tight tracking-tight text-white sm:text-3xl"
+                className="break-words text-2xl font-black uppercase leading-tight tracking-tight text-neutral-950 sm:text-3xl"
               >
                 {user?.name || 'Student'}
               </h1>
               {user?.email ? (
-                <p className="mt-1.5 break-all text-xs text-white/60 sm:text-sm">{user.email}</p>
+                <p className="mt-1.5 break-all text-xs text-neutral-500 sm:text-sm">{user.email}</p>
               ) : null}
             </div>
           </div>
@@ -283,7 +283,7 @@ function ProfileTab({ user }) {
         </div>
 
         {user?.department || user?.year || memberSince ? (
-          <div className="relative mt-5 flex flex-wrap gap-2 border-t border-white/[0.08] pt-4">
+          <div className="relative mt-5 flex flex-wrap gap-2 border-t border-neutral-200 pt-4">
             {user?.department ? <span className={PROFILE_CHIP}>{user.department}</span> : null}
             {user?.year ? <span className={PROFILE_CHIP}>Year {user.year}</span> : null}
             {memberSince ? <span className={PROFILE_CHIP}>Since {memberSince}</span> : null}

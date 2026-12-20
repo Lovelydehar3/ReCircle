@@ -48,7 +48,7 @@ export function SearchBar({
       <Search
         size={16}
         aria-hidden="true"
-        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/50"
+        className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-neutral-500"
       />
       <input
         id={inputId}
@@ -56,14 +56,14 @@ export function SearchBar({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="block h-11 w-full rounded-full border border-white/[0.08] bg-white/[0.04] pl-11 pr-11 text-sm text-white placeholder:text-white/40 shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none hover:border-white/20 focus:border-[#7c3aed]/70 focus:bg-white/[0.06] focus:outline-none focus:shadow-[0_0_0_3px_rgba(124,58,237,0.15),0_0_24px_rgba(124,58,237,0.15)]"
+        className="block h-11 w-full rounded-full border border-neutral-300 bg-white pl-11 pr-11 text-sm text-neutral-950 placeholder:text-neutral-500 [color-scheme:light] transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none hover:border-neutral-400 focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)]"
       />
       {value ? (
         <button
           type="button"
           aria-label="Clear search"
           onClick={() => onChange('')}
-          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-white/60 transition-colors duration-150 hover:bg-white/10 hover:text-white"
+          className="absolute right-2 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full text-neutral-500 transition-colors duration-150 hover:bg-neutral-100 hover:text-neutral-900"
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -199,7 +199,7 @@ export function CategorySelect({
           id={listboxId}
           role="listbox"
           aria-label={ariaLabel}
-          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-white/10 bg-[#111115]/95 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
+          className="scrollbar-purple absolute left-0 right-0 top-full z-40 mt-2 max-h-60 w-full overflow-y-auto rounded-2xl border border-neutral-200 bg-white p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.65)] backdrop-blur-xl"
         >
           {options.map((option) => {
             const active = option.value === value;
@@ -213,7 +213,7 @@ export function CategorySelect({
                   className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a855f7] ${
                     active
                       ? 'bg-[#7c3aed]/15 text-[#c4b5fd]'
-                      : 'text-white/70 hover:bg-white/[0.06] hover:text-white'
+                      : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>

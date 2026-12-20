@@ -31,25 +31,25 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
 
           <m.section
             {...fadeUp}
-            className="glass relative mt-7 w-full overflow-hidden rounded-[32px] border-white/10 bg-[#0d0d0f]/80 p-6 sm:p-8"
+            className="relative mt-7 w-full overflow-hidden rounded-[32px] border border-neutral-200 bg-white p-6 shadow-[0_24px_60px_rgba(0,0,0,0.18)] sm:p-8"
           >
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#a855f7]/60 to-transparent"
             />
             <header>
-              <h1 className="text-2xl font-black leading-tight tracking-tight text-white sm:text-3xl">
+              <h1 className="text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">
                 {title}
               </h1>
               {subtitle ? (
-                <p className="mt-2.5 text-sm leading-relaxed text-white/65">{subtitle}</p>
+                <p className="mt-2.5 text-sm leading-relaxed text-neutral-600">{subtitle}</p>
               ) : null}
             </header>
             {children}
           </m.section>
 
           {footer ? (
-            <p className="mt-6 text-center text-sm text-white/60">{footer}</p>
+            <p className="mt-6 text-center text-sm text-white/70">{footer}</p>
           ) : null}
         </div>
       </main>

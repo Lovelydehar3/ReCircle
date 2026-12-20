@@ -11,7 +11,7 @@ import { fadeUp } from '../lib/motion';
 import { createLostFound } from '../lib/simpleFeaturesApi';
 
 const FORM_PANEL =
-  'mt-6 space-y-5 rounded-[32px] border border-white/[0.06] bg-[#111115]/90 bg-[radial-gradient(600px_220px_at_0%_0%,rgba(124,58,237,0.13),transparent_70%)] p-5 text-white shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
+  'mt-6 space-y-5 rounded-[32px] border border-neutral-200 bg-white p-5 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
 
 export default function CreateLostFound() {
   const navigate = useNavigate();
@@ -64,7 +64,7 @@ export default function CreateLostFound() {
             {['LOST', 'FOUND'].map((kind) => (
               <label key={kind} className="cursor-pointer">
                 <input type="radio" name="kind" value={kind} checked={values.kind === kind} onChange={update} className="peer sr-only" />
-                <span className="flex h-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.04] text-sm font-bold uppercase tracking-[0.08em] text-white/65 transition-all duration-200 hover:border-white/25 hover:text-white peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-[#0d0d0f]">
+                <span className="flex h-11 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-sm font-bold uppercase tracking-[0.08em] text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   {kind}
                 </span>
               </label>
@@ -97,7 +97,7 @@ export default function CreateLostFound() {
         </div>
         <label className="block">
           <span className={labelClass}>Image URL (optional)</span>
-          <span className="mt-0.5 block text-xs font-normal text-white/50">Photo ka link paste karo (https)</span>
+          <span className="mt-0.5 block text-xs font-normal text-neutral-500">Photo ka link paste karo (https)</span>
           <input name="imageUrl" type="url" value={values.imageUrl} onChange={update} placeholder="https://..." className={inputClass} />
         </label>
         <label className="block">
