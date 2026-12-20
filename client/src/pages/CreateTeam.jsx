@@ -12,6 +12,15 @@ import { createTeam } from '../lib/simpleFeaturesApi';
 const FORM_PANEL =
   'mt-6 space-y-5 rounded-[32px] border border-neutral-200 bg-white p-5 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
 
+function formatSubmitError(error) {
+  const fieldErrors = Array.isArray(error?.errors)
+    ? error.errors.map(({ field, message }) => `${field}: ${message}`).join(' · ')
+    : '';
+  return [error?.message || 'Could not publish team post', fieldErrors]
+    .filter(Boolean)
+    .join(' — ');
+}
+
 export default function CreateTeam() {
   const navigate = useNavigate();
   const toast = useToast();
@@ -35,8 +44,9 @@ export default function CreateTeam() {
       toast.success('Team post published');
       navigate('/teams');
     } catch (err) {
-      setError(err.message || 'Could not publish team post');
-      toast.error(err.message || 'Could not publish team post');
+      const message = formatSubmitError(err);
+      setError(message);
+      toast.error(message);
     }
   };
 
