@@ -34,6 +34,7 @@ const postSchema = new mongoose.Schema(
     ageYears: { type: Number, min: 0, max: 20 },
     condition: { type: String, enum: POST_CONDITIONS },
     description: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
+    imageUrl: { type: String, trim: true, maxlength: 500, match: /^https:\/\//i },
     price: { type: Number, required: true, min: 0, max: 200000 },
     contact: { type: contactSchema, required: true },
     // Empty in the MVP; schema is ready for Cloudinary images (max 3).

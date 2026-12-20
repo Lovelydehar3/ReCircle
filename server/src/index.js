@@ -1,6 +1,9 @@
-const dns = require('dns');
-dns.setServers(['8.8.8.8', '8.8.4.4']);
+const dns = require('node:dns');
 const env = require('./config/env');
+
+if (env.dnsServers.length > 0) {
+  dns.setServers(env.dnsServers);
+}
 const { connectDB, disconnectDB } = require('./config/db');
 const app = require('./app');
 

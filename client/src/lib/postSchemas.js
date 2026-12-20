@@ -59,6 +59,19 @@ export const createPostSchema = z
       .trim()
       .min(10, 'Description must be 10–1000 characters')
       .max(1000, 'Description must be 10–1000 characters'),
+    imageUrl: z
+      .string()
+      .trim()
+      .refine((value) => {
+        if (!value) return true;
+        if (value.length > 500) return false;
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' && Boolean(url.hostname);
+        } catch {
+          return false;
+        }
+      }, 'Image URL must use https'),
     price: z
       .string()
       .trim()
@@ -116,6 +129,7 @@ export const POST_FORM_DEFAULTS = Object.freeze({
   ageYears: '',
   condition: '',
   description: '',
+  imageUrl: '',
   price: '',
   instagram: '',
   email: '',
@@ -145,6 +159,7 @@ export function buildPostPayload(values) {
     ...(age !== '' ? { ageYears: Number(age) } : {}),
     ...(values.condition ? { condition: values.condition } : {}),
     description: values.description.trim(),
+    ...(values.imageUrl.trim() ? { imageUrl: values.imageUrl.trim() } : {}),
     price: Number(values.price.trim()),
     contact,
   };

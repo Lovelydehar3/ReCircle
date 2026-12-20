@@ -8,6 +8,10 @@ const POST_CATEGORIES = Object.freeze([
   'EARPHONES',
   'BATTERY',
   'ACCESSORY',
+  'ASSIGNMENT',
+  'BOOKS',
+  'PYQ',
+  'DRAFTER',
   'OTHER',
 ]);
 const POST_CONDITIONS = Object.freeze(['LIKE_NEW', 'GOOD', 'FAIR', 'SCRAP']);

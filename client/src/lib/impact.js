@@ -9,10 +9,14 @@ export const EWASTE_KG_BY_CATEGORY = Object.freeze({
   EARPHONES: 0.05,
   BATTERY: 0.3,
   ACCESSORY: 0.1,
-  OTHER: 0.5,
+  ASSIGNMENT: 0,
+  BOOKS: 0,
+  PYQ: 0,
+  DRAFTER: 0,
+  OTHER: 0,
 });
 
-export const FALLBACK_DEVICE_KG = 0.5;
+export const FALLBACK_DEVICE_KG = 0;
 
 // `doneByCategory` is { CATEGORY: count } from GET /users/me/stats.
 // Each done deal is already counted once there, so we only multiply and sum.

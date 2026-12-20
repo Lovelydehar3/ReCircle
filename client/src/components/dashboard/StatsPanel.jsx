@@ -106,7 +106,7 @@ export default function StatsPanel() {
               </div>
             ))}
           </dl>
-          <p className="mt-3 text-xs leading-relaxed text-ink-dim">
+          <p className="mt-3 rounded-2xl border border-purple-200 bg-purple-100 px-4 py-3 text-xs font-medium leading-relaxed text-[#4c1d95]">
             Earned from my sales is self-reported from the final prices of your done SELL posts.
             Fulfilled requests are not counted in earnings.
           </p>

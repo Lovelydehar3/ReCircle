@@ -15,7 +15,9 @@ import {
   WakingNotice,
 } from '../components/feed/FeedStates';
 import { useToast } from '../hooks/useToast';
-import { getFeedPage } from '../lib/postsApi';
+import { getUnifiedFeed } from '../lib/simpleFeaturesApi';
+import LostFoundCard from '../components/feed/LostFoundCard';
+import TeamCard from '../components/feed/TeamCard';
 
 const WAKING_DELAY_MS = 3000;
 
@@ -39,15 +41,17 @@ export default function Home() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const filters = useMemo(() => {
-    const type = searchParams.get('type') || '';
     const category = searchParams.get('category') || '';
     const freeOnly = searchParams.get('free') === 'true';
+    const resolvedType = freeOnly && !searchParams.get('type') ? 'FREE_ONLY' : (searchParams.get('type') || '');
+    const skill = searchParams.get('skill') || '';
+    const mode = searchParams.get('mode') || '';
     const q = searchParams.get('q') || '';
-    return { type, category, freeOnly, q };
+    return { type: resolvedType, category, freeOnly, skill, mode, q };
   }, [searchParams]);
 
-  const { type, category, freeOnly, q } = filters;
-  const hasActiveFilters = Boolean(type || category || freeOnly || q);
+  const { type, category, skill, mode, q } = filters;
+  const hasActiveFilters = Boolean(type || category || skill || mode || q);
   const [searchInput, setSearchInput] = useState(q);
 
   useEffect(() => {
@@ -90,9 +94,18 @@ export default function Home() {
     }, { replace: true });
   };
 
-  const setType = (value) => updateParam('type', value);
+  const setType = (value) => {
+    setSearchParams((previous) => {
+      const next = new URLSearchParams(previous);
+      if (value) next.set('type', value); else next.delete('type');
+      next.delete('category');
+      next.delete('skill');
+      next.delete('mode');
+      next.delete('free');
+      return next;
+    }, { replace: true });
+  };
   const setCategory = (value) => updateParam('category', value);
-  const toggleFree = () => updateParam('free', freeOnly ? null : 'true');
   const clearFilters = () => {
     setSearchInput('');
     setSearchParams(new URLSearchParams(), { replace: true });
@@ -110,14 +123,15 @@ export default function Home() {
     fetchNextPage,
     refetch,
   } = useInfiniteQuery({
-    queryKey: ['posts', 'feed', filters],
+    queryKey: ['feed', 'unified', filters],
     queryFn: ({ pageParam, signal }) =>
-      getFeedPage({
+      getUnifiedFeed({
         cursor: pageParam,
         signal,
         type,
         category,
-        free: freeOnly,
+        skill,
+        mode,
         q,
       }),
     initialPageParam: null,
@@ -182,13 +196,15 @@ export default function Home() {
       <FeedFilters
         type={type}
         category={category}
-        freeOnly={freeOnly}
+        skill={skill}
+        mode={mode}
         search={searchInput}
         onSearchChange={setSearchInput}
         onSearchSubmit={commitSearch}
         onTypeChange={setType}
         onCategoryChange={setCategory}
-        onToggleFree={toggleFree}
+        onSkillChange={(value) => updateParam('skill', value)}
+        onModeChange={(value) => updateParam('mode', value)}
         onClearFilters={clearFilters}
         hasActiveFilters={hasActiveFilters}
       />
@@ -214,9 +230,11 @@ export default function Home() {
         {items.length > 0 ? (
           <>
             <ul className="space-y-6">
-              {items.map((post) => (
-                <PostCard key={post._id} post={post} />
-              ))}
+              {items.map((item) => {
+                if (item.kind === 'LOST_FOUND') return <LostFoundCard key={`lost:${item._id}`} post={item} />;
+                if (item.kind === 'TEAM') return <TeamCard key={`team:${item._id}`} team={item} />;
+                return <PostCard key={`post:${item._id}`} post={item} />;
+              })}
             </ul>
 
             {isFetchNextPageError ? (
