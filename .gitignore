@@ -1,5 +1,7 @@
 # dependencies
 node_modules/
+server/node_modules/
+client/node_modules/
 
 # environment files (never commit secrets)
 .env
@@ -9,6 +11,14 @@ node_modules/
 # build output
 dist/
 build/
+client/dist/
+
+# archives
+*.zip
+*.z01
+*.z02
+*.7z
+*.rar
 
 # tests and logs
 coverage/

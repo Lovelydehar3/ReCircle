@@ -260,6 +260,49 @@ VITE_API_URL=http://localhost:5000/api/v1
 
 Demo accounts created by the seed script are listed in the seed output.
 
+## 🚀 Deployment
+
+### MongoDB Atlas
+
+1. Create a cluster and a **separate application database user** (not your Atlas admin account).
+2. Give the user read/write access only to the ReCircle database.
+3. In **Network Access**, add `0.0.0.0/0` for the initial Render deployment. Restrict later if a fixed IP/VPC is available.
+4. Keep production and test databases separate. Store the production URI in `MONGO_URI`; never commit it.
+
+### Render (API)
+
+1. Create a Render Web Service from this repository.
+2. Render reads `render.yaml`; set `rootDir: server` automatically.
+3. Set these secret/environment values in the Render dashboard:
+   - `MONGO_URI`
+   - `JWT_SECRET` (at least 32 characters)
+   - `CLIENT_URL` = the exact Vercel origin(s), comma separated
+   - `ALLOWED_EMAIL_DOMAINS` = optional; empty allows any valid email
+   - `DNS_SERVERS` = optional comma-separated DNS servers
+   - `JWT_EXPIRES_IN=7d`
+   - `NODE_ENV=production`
+4. Render runs `npm ci`, `npm start`, and health-checks `/api/v1/health`.
+
+### Vercel (client)
+
+1. Create a Vercel project with **Root Directory** set to `client`.
+2. Set `VITE_API_URL=https://<render-service>.onrender.com/api/v1`.
+3. Deploy. `client/vercel.json` rewrites deep routes to `index.html`.
+4. Copy the deployed Vercel origin (for example `https://recircle.vercel.app`) into Render's `CLIENT_URL`. No trailing slash is required.
+
+### Production smoke test
+
+```bash
+# Server
+NODE_ENV=production npm start
+curl https://<render-service>.onrender.com/api/v1/health
+
+# Login
+curl -X POST https://<render-service>.onrender.com/api/v1/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"your@example.com","password":"your-password"}'
+```
+
 ## 📚 Docs
 
 - [`docs/SPEC.md`](docs/SPEC.md): scope, data rules, API contract, acceptance criteria
