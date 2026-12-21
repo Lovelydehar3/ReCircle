@@ -60,19 +60,22 @@ There are no in-app payments or commissions. Students contact each other directl
 ### E-waste and Study posts
 - Two post types: **Sell** (price `0` means free) and **Request**
 - Contact through Instagram, email or phone (at least one is required)
-- Optional image through an HTTPS image link
+- Optional image upload through ImgBB (resized to JPEG before upload)
+- Owners can edit active posts without changing between E-waste and Study
 - Optional details: subject, semester, paper year, pickup place, usage age, accessories, bill or warranty, negotiable
 - Infinite-scroll feed with type filter, category filter and search
 - **Done** flow with final price and optional tagging of the other student by email
 - Limits of 20 new posts in 24 hours and 30 active posts per user
 
 ### Lost & Found
-- **Lost** and **Found** posts with category, place, date and optional image link
+- **Lost** and **Found** posts with category, place, date, optional ImgBB image, and separate email/Instagram/phone contacts
+- Contact actions on details open the matching email app, Instagram profile or phone dialer
+- Owners can edit active posts; feed and dashboard lists never include contact values
 - Filter by type and category, and search
 - Owner marks the post done and can note who resolved it
 
 ### Hackathon Teams
-- Create a team post with event date, skills, spots, mode (online, offline, hybrid) and preference
+- Create and edit active team posts with event date, skills, spots, mode (online, offline, hybrid) and preference
 - Search by hackathon name, filter by skill and mode
 - Students send join requests with a message, skills and contact
 - Owner accepts or rejects requests
@@ -172,6 +175,12 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | POST | `/auth/reset-password` | Set a new password |
 | GET | `/auth/me` 🔒 | Current user |
 
+### Image uploads
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/uploads/image` 🔒 | Upload `{ image: "data:image/jpeg;base64,..." }` to ImgBB; accepts JPEG, PNG or WebP up to 1.5 MB decoded |
+
 ### Posts (E-waste and Study)
 
 | Method | Endpoint | Description |
@@ -180,6 +189,7 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | POST | `/posts` 🔒 | Create a post |
 | GET | `/posts/mine` 🔒 | Your posts |
 | GET | `/posts/:id` 🔒 | Post details with contact |
+| PATCH | `/posts/:id` 🔒 | Edit an ACTIVE post (owner only; section cannot change) |
 | POST | `/posts/:id/done` 🔒 | Mark as done (owner) |
 
 ### Users
@@ -194,9 +204,10 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | Method | Endpoint | Description |
 |---|---|---|
 | GET | `/lost-found` 🔒 | Feed. Query: `kind`, `category`, `q`, `cursor`, `limit` |
-| POST | `/lost-found` 🔒 | Create a post |
-| GET | `/lost-found/mine` 🔒 | Your posts |
-| GET | `/lost-found/:id` 🔒 | Post details |
+| POST | `/lost-found` 🔒 | Create a post with optional separate contact methods |
+| GET | `/lost-found/mine` 🔒 | Your posts (contact values omitted) |
+| GET | `/lost-found/:id` 🔒 | Post details with contact methods |
+| PATCH | `/lost-found/:id` 🔒 | Edit an ACTIVE post (owner only) |
 | POST | `/lost-found/:id/done` 🔒 | Mark as done (owner) |
 
 ### Teams
@@ -206,8 +217,9 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 | GET | `/teams` 🔒 | Feed. Query: `q`, `skill`, `mode`, `cursor`, `limit` |
 | POST | `/teams` 🔒 | Create a team post |
 | GET | `/teams/mine` 🔒 | Your team posts |
-| GET | `/teams/requests/mine` 🔒 | Your join requests |
-| GET | `/teams/:id` 🔒 | Team details |
+| GET | `/teams/requests/mine` 🔒 | Your join requests (contact values omitted) |
+| GET | `/teams/:id` 🔒 | Team details; owner's email is visible only to accepted applicants |
+| PATCH | `/teams/:id` 🔒 | Edit an ACTIVE team (owner only) |
 | POST | `/teams/:id/requests` 🔒 | Request to join |
 | GET | `/teams/:id/requests` 🔒 | View requests (owner) |
 | PATCH | `/teams/:id/requests/:requestId` 🔒 | Accept or reject (owner) |
@@ -221,7 +233,7 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 |---|---|---|
 | `User` | Student account | name, email, passwordHash, department, year, hostel, rollNo |
 | `Post` | E-waste and Study posts | type, title, category, price, contact, status, owner, counterparty |
-| `LostFoundPost` | Lost and found items | kind, itemName, category, place, eventDate, contact, status |
+| `LostFoundPost` | Lost and found items | kind, itemName, category, place, eventDate, contactEmail, contactInstagram, contactPhone, status |
 | `TeamPost` | Hackathon team post | hackathonName, eventDate, skillsNeeded, spotsNeeded, mode, status |
 | `TeamRequest` | Join request | team, applicant, message, skills, contact, status |
 | `PendingSignup` | Sign-up awaiting OTP | email, otpHash, expiry, attempts |
@@ -236,7 +248,7 @@ Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 - OTPs are stored hashed, expire in 10 minutes and allow 5 attempts
 - Request bodies and queries are validated with Zod
 - Owner checks on done actions and team request decisions
-- Marketplace and Lost & Found feed lists do not return contact details
+- Feed and list responses omit contact values; detail responses show contact actions only where allowed (team owner email only for accepted applicants)
 - Helmet headers, an allowed-origin CORS list and rate limits on sensitive routes
 
 ---
@@ -322,6 +334,8 @@ Open `http://localhost:5173`.
 | `ALLOWED_EMAIL_DOMAINS` | Optional, empty allows any email |
 | `DNS_SERVERS` | Optional custom DNS servers |
 | `BREVO_API_KEY` | Required in production |
+| `IMGBB_API_KEY` | Optional; enables authenticated image uploads |
+| `IMGBB_EXPIRATION_SECONDS` | ImgBB image lifetime, default `2419200` (28 days), range `60`–`15552000` |
 | `MAIL_FROM_EMAIL` | Verified sender, required in production |
 | `MAIL_FROM_NAME` | Sender name, default `ReCircle` |
 
@@ -358,7 +372,7 @@ npm run build
 ### API on Render
 
 1. Create the service from this repository. `render.yaml` holds the configuration.
-2. Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `BREVO_API_KEY` and `MAIL_FROM_EMAIL`.
+2. Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `BREVO_API_KEY` and `MAIL_FROM_EMAIL`. Set `IMGBB_API_KEY` in Render to enable uploads; `IMGBB_EXPIRATION_SECONDS` defaults to 28 days.
 3. Render checks `/api/v1/health`.
 
 ### Client on Vercel
