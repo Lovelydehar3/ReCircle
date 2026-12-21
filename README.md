@@ -84,14 +84,6 @@ Request posts do not ask for used for, accessories, bill or negotiable.
 
 A photo is optional. A user can upload a JPEG, PNG or WebP file, which is resized in the browser and stored on ImgBB, or paste an HTTPS image link. Uploaded images expire after 28 days by default.
 
-### E-waste estimate
-
-| Phone | Laptop | Tablet | Charger | Earphones | Battery | Accessory |
-|---|---|---|---|---|---|---|
-| 0.2 kg | 2.2 kg | 0.5 kg | 0.1 kg | 0.05 kg | 0.3 kg | 0.1 kg |
-
-Each completed deal adds the weight for its category. Study material and "Other" are not counted. This is an approximation, not a measurement.
-
 ## 5. Screenshots
 
 ### Desktop
