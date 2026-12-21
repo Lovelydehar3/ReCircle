@@ -167,11 +167,11 @@ export function DashboardListRow({
   editTo,
   index = 0,
 }) {
-  const inner = (
+  const mainContent = (
     <>
       <span
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-600/30 bg-accent-600/15 text-accent-800 shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.18)]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-accent-600/30 bg-accent-600/15 text-accent-800 shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.18)] sm:h-11 sm:w-11"
       >
         {Icon ? <Icon size={18} /> : null}
       </span>
@@ -180,11 +180,11 @@ export function DashboardListRow({
         <h3 className="truncate text-sm font-bold tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-600 sm:text-base">
           {title}
         </h3>
-        <div className="mt-1.5 flex flex-wrap items-center gap-2">
+        <div className="mt-1.5 flex flex-wrap items-center gap-1.5 sm:gap-2">
           {chips.map((chip) => (
             <span
               key={chip.label}
-              className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${chip.className}`}
+              className={`inline-flex shrink-0 items-center gap-1 rounded-full border px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-[0.12em] ${chip.className}`}
             >
               {chip.icon ? <chip.icon size={11} aria-hidden="true" /> : null}
               {chip.label}
@@ -195,15 +195,15 @@ export function DashboardListRow({
       </div>
 
       {priceValue !== undefined || to ? (
-        <div className="flex shrink-0 items-center gap-3">
+        <div className="flex shrink-0 items-center gap-2 sm:gap-3">
           {priceValue !== undefined ? (
-            <div className="text-right">
+            <div className="hidden text-right sm:block">
               {priceLabel ? (
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
                   {priceLabel}
                 </p>
               ) : null}
-              <p className={`mt-0.5 text-sm font-black tracking-tight sm:text-base ${priceTone}`}>
+              <p className={`mt-0.5 whitespace-nowrap text-sm font-black tracking-tight sm:text-base ${priceTone}`}>
                 {priceValue}
               </p>
             </div>
@@ -220,30 +220,68 @@ export function DashboardListRow({
     </>
   );
 
+  const hasMobileBar = priceValue !== undefined || Boolean(editTo);
+  const mobileBar = hasMobileBar ? (
+    <div className="flex items-center justify-between gap-3 border-t border-neutral-100 px-3.5 py-2.5 sm:hidden">
+      {priceValue !== undefined ? (
+        <div className="flex min-w-0 items-baseline gap-2">
+          {priceLabel ? (
+            <span className="text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-500">
+              {priceLabel}
+            </span>
+          ) : null}
+          <span className={`truncate whitespace-nowrap text-sm font-black tracking-tight ${priceTone}`}>
+            {priceValue}
+          </span>
+        </div>
+      ) : (
+        <span />
+      )}
+      {editTo ? (
+        <Link
+          to={editTo}
+          aria-label={`Edit ${title}`}
+          className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border border-accent-600/25 bg-accent-600/10 px-3.5 text-xs font-bold text-accent-800 hover:bg-accent-700 hover:text-white"
+        >
+          Edit
+        </Link>
+      ) : null}
+    </div>
+  ) : null;
+
   const rowCls =
-    'cinematic-card group flex items-center gap-3.5 rounded-[24px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:gap-4';
+    'cinematic-card group overflow-hidden rounded-[24px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400';
 
   return (
     <m.li {...cardReveal} transition={cardRevealTransition(index)}>
       {editTo && to ? (
-        <div className={`${rowCls} p-0`}>
-          <Link to={to} state={state} className="flex min-w-0 flex-1 items-center gap-3.5 p-4 sm:gap-4 sm:p-5">
-            {inner}
+        <div className={`${rowCls} flex flex-col sm:flex-row sm:items-center`}>
+          <Link to={to} state={state} className="flex min-w-0 flex-1 items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
+            {mainContent}
           </Link>
+          {mobileBar}
           <Link
             to={editTo}
             aria-label={`Edit ${title}`}
-            className="mr-3 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent-600/25 bg-accent-600/10 px-3 text-xs font-bold text-accent-800 hover:bg-accent-700 hover:text-white sm:mr-4 sm:px-4"
+            className="mr-4 hidden min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent-600/25 bg-accent-600/10 px-4 text-xs font-bold text-accent-800 hover:bg-accent-700 hover:text-white sm:inline-flex"
           >
             Edit
           </Link>
         </div>
       ) : to ? (
-        <Link to={to} state={state} className={`${rowCls} p-4 sm:p-5`}>
-          {inner}
-        </Link>
+        <div className={rowCls}>
+          <Link to={to} state={state} className="flex min-w-0 items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
+            {mainContent}
+          </Link>
+          {mobileBar}
+        </div>
       ) : (
-        <div className={`${rowCls} p-4 sm:p-5`}>{inner}</div>
+        <div className={rowCls}>
+          <div className="flex min-w-0 items-center gap-3 p-3.5 sm:gap-4 sm:p-5">
+            {mainContent}
+          </div>
+          {mobileBar}
+        </div>
       )}
     </m.li>
   );
