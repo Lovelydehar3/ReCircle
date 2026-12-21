@@ -9,13 +9,11 @@ const lostFoundPostSchema = new mongoose.Schema(
     eventDate: { type: String, required: true, trim: true, match: /^\d{4}-\d{2}-\d{2}$/ },
     description: { type: String, trim: true, maxlength: 500 },
     imageUrl: { type: String, trim: true, maxlength: 500 },
-    contact: {
-      type: String,
-      required: true,
-      trim: true,
-      minlength: 1,
-      maxlength: 300,
-    },
+    // `contact` is retained for legacy records; new posts use separate methods.
+    contact: { type: String, trim: true, maxlength: 300 },
+    contactEmail: { type: String, trim: true, lowercase: true, maxlength: 254 },
+    contactInstagram: { type: String, trim: true, match: /^[A-Za-z0-9._]{1,30}$/ },
+    contactPhone: { type: String, trim: true, match: /^[6-9]\d{9}$/ },
     owner: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     status: { type: String, enum: ['ACTIVE', 'DONE', 'REMOVED'], default: 'ACTIVE' },
     doneAt: { type: Date },

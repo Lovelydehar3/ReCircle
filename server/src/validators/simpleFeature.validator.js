@@ -34,7 +34,22 @@ const limitSchema = z
   .transform((value) => (value ? Number(value) : 12))
   .refine((value) => Number.isInteger(value) && value >= 1 && value <= 30, 'Limit must be 1–30');
 
-const lostFoundCreateSchema = z.object({
+const lostFoundContactFields = {
+  contactEmail: z.preprocess(
+    (value) => (typeof value === 'string' && !value.trim() ? undefined : value),
+    z.string().trim().toLowerCase().email('Enter a valid email address').max(254).optional(),
+  ),
+  contactInstagram: z.preprocess(
+    (value) => (typeof value === 'string' ? value.trim().replace(/^@/, '') || undefined : value),
+    z.string().trim().regex(/^[A-Za-z0-9._]{1,30}$/, 'Enter a valid Instagram handle').optional(),
+  ),
+  contactPhone: z.preprocess(
+    (value) => (typeof value === 'string' && !value.trim() ? undefined : value),
+    z.string().trim().regex(/^[6-9]\d{9}$/, 'Enter a 10-digit Indian mobile number').optional(),
+  ),
+};
+
+const lostFoundCoreSchema = z.object({
   kind: z.enum(['LOST', 'FOUND']),
   category: z.enum(['ELECTRONICS', 'BOOKS_NOTES', 'ID_CARDS', 'KEYS', 'BOTTLE_BAG', 'CLOTHING', 'OTHER']).optional().default('OTHER'),
   itemName: z.string().trim().min(3).max(80),
@@ -50,8 +65,22 @@ const lostFoundCreateSchema = z.object({
       return false;
     }
   }, 'Image URL must use https'),
-  contact: z.string().trim().min(1).max(300),
+  ...lostFoundContactFields,
+  contact: z.string().trim().max(300).optional(),
 });
+
+const lostFoundCreateSchema = lostFoundCoreSchema.check((ctx) => {
+  const data = ctx.value;
+  if (!data.contactEmail && !data.contactInstagram && !data.contactPhone && !data.contact) {
+    ctx.issues.push({
+      code: 'custom',
+      path: ['contact'],
+      message: 'Add at least one contact method',
+      input: data,
+    });
+  }
+});
+const lostFoundUpdateSchema = lostFoundCreateSchema;
 
 const lostFoundFeedSchema = z.object({
   kind: z.enum(['LOST', 'FOUND']).optional(),
@@ -61,9 +90,9 @@ const lostFoundFeedSchema = z.object({
   cursor: cursorSchema,
 });
 
-const teamCreateSchema = z.object({
+const teamCoreSchema = z.object({
   hackathonName: z.string().trim().min(3).max(80),
-  eventDate: z.string().trim().refine(dateOnly, 'Date must be YYYY-MM-DD').refine((value) => value >= todayOnly(), 'Event date cannot be in the past'),
+  eventDate: z.string().trim().refine(dateOnly, 'Date must be YYYY-MM-DD'),
   skillsNeeded: z.array(z.string().trim().min(1).max(30)).max(10).optional().transform((value) => {
     if (!Array.isArray(value)) return [];
     const seen = new Set();
@@ -79,6 +108,12 @@ const teamCreateSchema = z.object({
   mode: z.enum(['ONLINE', 'OFFLINE', 'HYBRID']),
   description: z.string().trim().max(500).optional(),
 });
+
+const teamCreateSchema = teamCoreSchema.extend({
+  eventDate: z.string().trim().refine(dateOnly, 'Date must be YYYY-MM-DD')
+    .refine((value) => value >= todayOnly(), 'Event date cannot be in the past'),
+});
+const teamUpdateSchema = teamCoreSchema;
 
 const teamFeedSchema = z.object({
   q: z.string().trim().optional(),
@@ -108,8 +143,10 @@ const requestDecisionSchema = z.object({
 
 module.exports = {
   lostFoundCreateSchema,
+  lostFoundUpdateSchema,
   lostFoundFeedSchema,
   teamCreateSchema,
+  teamUpdateSchema,
   teamFeedSchema,
   teamRequestSchema,
   idSchema,

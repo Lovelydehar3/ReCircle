@@ -30,6 +30,7 @@ app.use(
     allowedHeaders: ['Content-Type', 'Authorization'],
   }),
 );
+app.use('/api/v1/uploads', express.json({ limit: '2mb' }));
 app.use(express.json({ limit: '100kb' }));
 
 app.use('/health', healthRoutes);

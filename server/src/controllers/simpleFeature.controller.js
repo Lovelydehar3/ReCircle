@@ -3,8 +3,10 @@ const asyncHandler = require('../utils/asyncHandler');
 const service = require('../services/simpleFeature.service');
 const {
   lostFoundCreateSchema,
+  lostFoundUpdateSchema,
   lostFoundFeedSchema,
   teamCreateSchema,
+  teamUpdateSchema,
   teamFeedSchema,
   teamRequestSchema,
   idSchema,
@@ -19,6 +21,11 @@ function validateCursorQuery(schema, query) {
 const lostFoundCreate = asyncHandler(async (req, res) => {
   const input = lostFoundCreateSchema.parse(req.body ?? {});
   res.status(201).json(await service.lostFoundCreate(req.user, input));
+});
+const lostFoundUpdate = asyncHandler(async (req, res) => {
+  const { id } = idSchema.parse(req.params);
+  const input = lostFoundUpdateSchema.parse(req.body ?? {});
+  res.status(200).json(await service.lostFoundUpdate(req.user, id, input));
 });
 const lostFoundFeed = asyncHandler(async (req, res) => {
   res.status(200).json(await service.lostFoundFeed(validateCursorQuery(lostFoundFeedSchema, req.query)));
@@ -40,6 +47,11 @@ const lostFoundDone = asyncHandler(async (req, res) => {
 const teamCreate = asyncHandler(async (req, res) => {
   const input = teamCreateSchema.parse(req.body ?? {});
   res.status(201).json(await service.teamCreate(req.user, input));
+});
+const teamUpdate = asyncHandler(async (req, res) => {
+  const { id } = idSchema.parse(req.params);
+  const input = teamUpdateSchema.parse(req.body ?? {});
+  res.status(200).json(await service.teamUpdate(req.user, id, input));
 });
 const teamFeed = asyncHandler(async (req, res) => {
   res.status(200).json(await service.teamFeed(validateCursorQuery(teamFeedSchema, req.query)));
@@ -80,11 +92,13 @@ const teamMyRequests = asyncHandler(async (req, res) => {
 
 module.exports = {
   lostFoundCreate,
+  lostFoundUpdate,
   lostFoundFeed,
   lostFoundMine,
   lostFoundById,
   lostFoundDone,
   teamCreate,
+  teamUpdate,
   teamFeed,
   teamMine,
   teamById,

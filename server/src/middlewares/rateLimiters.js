@@ -37,6 +37,7 @@ function createOtpRateLimiters() {
 module.exports = {
   authLimiter: makeLimiter({ limit: 60 }),
   createLimiter: makeLimiter({ limit: 60 }),
+  imageUploadLimiter: makeLimiter({ limit: 10 }),
   doneLimiter: makeLimiter({ limit: 30 }),
   teamRequestLimiter: makeLimiter({ limit: 30 }),
   createOtpRateLimiters,

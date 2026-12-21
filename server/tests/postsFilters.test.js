@@ -91,6 +91,30 @@ describe('GET /posts filters', () => {
     expect(notFree.body.items).toHaveLength(2);
   });
 
+  test('free-only filters work for both E-waste and Study sections without a FREE_ONLY type', async () => {
+    const { user, token } = await makeUser();
+    await seedPost(user, { title: 'Free charger', category: 'CHARGER', price: 0 });
+    await seedPost(user, { title: 'Paid charger', category: 'CHARGER', price: 100 });
+    await seedPost(user, { title: 'Free study book', category: 'BOOKS', price: 0 });
+    await seedPost(user, { title: 'Paid study book', category: 'BOOKS', price: 100 });
+
+    const electronics = await request(app)
+      .get(`${API}/posts?free=true&section=ELECTRONICS`)
+      .set(auth(token));
+    expect(electronics.status).toBe(200);
+    expect(electronics.body.items.map((post) => post.title)).toEqual(['Free charger']);
+
+    const study = await request(app)
+      .get(`${API}/posts?free=true&section=STUDY`)
+      .set(auth(token));
+    expect(study.status).toBe(200);
+    expect(study.body.items.map((post) => post.title)).toEqual(['Free study book']);
+
+    const invalidType = await request(app).get(`${API}/posts?type=FREE_ONLY`).set(auth(token));
+    expect(invalidType.status).toBe(400);
+    expect(invalidType.body.errors.map((issue) => issue.field)).toContain('type');
+  });
+
   test('search matches title, brand and model case-insensitively', async () => {
     const { user, token } = await makeUser();
     await seedPost(user, { title: 'Redmi phone', brand: 'Xiaomi' });

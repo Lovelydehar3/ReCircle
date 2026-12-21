@@ -32,27 +32,73 @@ async function lostFoundCreate(user, input) {
     eventDate: input.eventDate,
     ...(input.description ? { description: input.description } : {}),
     ...(input.imageUrl ? { imageUrl: input.imageUrl } : {}),
-    contact: input.contact,
+    ...(input.contactEmail ? { contactEmail: input.contactEmail } : {}),
+    ...(input.contactInstagram ? { contactInstagram: input.contactInstagram } : {}),
+    ...(input.contactPhone ? { contactPhone: input.contactPhone } : {}),
+    ...(input.contact ? { contact: input.contact } : {}),
     owner: user._id,
     status: 'ACTIVE',
   });
   return { post: { ...post.toObject(), owner: ownerSummary(user) } };
 }
 
+async function lostFoundUpdate(user, id, input) {
+  const current = await LostFoundPost.findById(id).lean();
+  if (!current || current.status === 'REMOVED') {
+    throw new AppError(404, 'Lost & Found post not found', { code: 'LOST_FOUND_NOT_FOUND' });
+  }
+  if (String(current.owner) !== String(user._id)) {
+    throw new AppError(403, 'Only the owner can edit this post', { code: 'NOT_LOST_FOUND_OWNER' });
+  }
+  if (current.status !== 'ACTIVE') {
+    throw new AppError(409, 'Only active posts can be edited', { code: 'LOST_FOUND_NOT_ACTIVE' });
+  }
+
+  const set = {
+    kind: input.kind,
+    category: input.category,
+    itemName: input.itemName,
+    place: input.place,
+    eventDate: input.eventDate,
+  };
+  const unset = {};
+  for (const field of ['description', 'imageUrl', 'contactEmail', 'contactInstagram', 'contactPhone', 'contact']) {
+    if (input[field] === undefined || input[field] === '') unset[field] = 1;
+    else set[field] = input[field];
+  }
+  const update = { $set: set };
+  if (Object.keys(unset).length) update.$unset = unset;
+  const updated = await LostFoundPost.findOneAndUpdate(
+    { _id: current._id, owner: user._id, status: 'ACTIVE' },
+    update,
+    { returnDocument: 'after', runValidators: true },
+  )
+    .populate('owner', 'name department year')
+    .lean();
+
+  if (!updated) {
+    throw new AppError(409, 'Only active posts can be edited', { code: 'LOST_FOUND_NOT_ACTIVE' });
+  }
+  return { post: { ...updated, owner: ownerSummary(updated.owner) } };
+}
+
 async function lostFoundFeed(input) {
-  const filter = { status: 'ACTIVE' };
-  if (input.kind) filter.kind = input.kind;
-  if (input.category) filter.category = input.category;
+  const conditions = [{ status: 'ACTIVE' }];
+  if (input.kind) conditions.push({ kind: input.kind });
+  if (input.category) conditions.push({ category: input.category });
   if (input.q) {
     const re = new RegExp(escapeRegex(input.q), 'i');
-    filter.$or = [{ itemName: re }, { place: re }];
+    conditions.push({ $or: [{ itemName: re }, { place: re }] });
   }
   if (input.cursor) {
-    filter.$or = [
-      { createdAt: { $lt: input.cursor.createdAt } },
-      { createdAt: input.cursor.createdAt, _id: { $lt: input.cursor.id } },
-    ];
+    conditions.push({
+      $or: [
+        { createdAt: { $lt: input.cursor.createdAt } },
+        { createdAt: input.cursor.createdAt, _id: { $lt: input.cursor.id } },
+      ],
+    });
   }
+  const filter = conditions.length === 1 ? conditions[0] : { $and: conditions };
   const rows = await LostFoundPost.find(filter)
     .sort({ createdAt: -1, _id: -1 })
     .limit(input.limit + 1)
@@ -62,7 +108,14 @@ async function lostFoundFeed(input) {
   const page = hasMore ? rows.slice(0, input.limit) : rows;
   const last = page[page.length - 1];
   return {
-    items: page.map((post) => ({ ...post, owner: ownerSummary(post.owner), contact: undefined })),
+    items: page.map((post) => ({
+      ...post,
+      owner: ownerSummary(post.owner),
+      contact: undefined,
+      contactEmail: undefined,
+      contactInstagram: undefined,
+      contactPhone: undefined,
+    })),
     nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
   };
 }
@@ -96,7 +149,16 @@ async function lostFoundMine(user, input) {
   const hasMore = rows.length > input.limit;
   const page = hasMore ? rows.slice(0, input.limit) : rows;
   const last = page[page.length - 1];
-  return { items: page, nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null };
+  return {
+    items: page.map((post) => ({
+      ...post,
+      contact: undefined,
+      contactEmail: undefined,
+      contactInstagram: undefined,
+      contactPhone: undefined,
+    })),
+    nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
+  };
 }
 
 async function lostFoundDone(user, id, input) {
@@ -115,6 +177,50 @@ async function lostFoundDone(user, id, input) {
 async function teamCreate(user, input) {
   const team = await TeamPost.create({ ...input, owner: user._id, status: 'ACTIVE' });
   return { team: { ...team.toObject(), owner: ownerSummary(user) } };
+}
+
+async function teamUpdate(user, id, input) {
+  const current = await TeamPost.findById(id).lean();
+  if (!current || current.status === 'REMOVED') {
+    throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
+  }
+  if (String(current.owner) !== String(user._id)) {
+    throw new AppError(403, 'Only the owner can edit this team', { code: 'NOT_TEAM_OWNER' });
+  }
+  if (current.status !== 'ACTIVE') {
+    throw new AppError(409, 'Only active teams can be edited', { code: 'TEAM_NOT_ACTIVE' });
+  }
+  const today = new Date().toISOString().slice(0, 10);
+  if (input.eventDate < today && input.eventDate !== current.eventDate) {
+    throw new AppError(400, 'Validation failed', {
+      code: 'VALIDATION_ERROR',
+      errors: [{ field: 'eventDate', message: 'Event date cannot be in the past' }],
+    });
+  }
+
+  const set = {
+    hackathonName: input.hackathonName,
+    eventDate: input.eventDate,
+    skillsNeeded: input.skillsNeeded || [],
+    spotsNeeded: input.spotsNeeded,
+    genderPref: input.genderPref || 'ANY',
+    mode: input.mode,
+  };
+  const update = { $set: set };
+  if (input.description === undefined || input.description === '') update.$unset = { description: 1 };
+  else set.description = input.description;
+
+  const updated = await TeamPost.findOneAndUpdate(
+    { _id: current._id, owner: user._id, status: 'ACTIVE' },
+    update,
+    { returnDocument: 'after', runValidators: true },
+  )
+    .populate('owner', 'name department year')
+    .lean();
+  if (!updated) {
+    throw new AppError(409, 'Only active teams can be edited', { code: 'TEAM_NOT_ACTIVE' });
+  }
+  return { team: { ...updated, owner: ownerSummary(updated.owner) } };
 }
 
 async function teamFeed(input) {
@@ -183,7 +289,13 @@ async function teamRequests(user, teamId) {
   if (!team) throw new AppError(404, 'Team not found', { code: 'TEAM_NOT_FOUND' });
   if (!team.owner || String(team.owner) !== String(user._id)) throw new AppError(403, 'Only the owner can view requests', { code: 'NOT_TEAM_OWNER' });
   const rows = await TeamRequest.find({ team: teamId }).populate('applicant', 'name department year').sort({ createdAt: -1 }).lean();
-  return { requests: rows.map((request) => ({ ...request, applicant: ownerSummary(request.applicant) })) };
+  return {
+    requests: rows.map((request) => ({
+      ...request,
+      contact: undefined,
+      applicant: ownerSummary(request.applicant),
+    })),
+  };
 }
 
 async function teamRequestDecision(user, teamId, requestId, input) {
@@ -222,18 +334,20 @@ async function teamMyRequests(user, input) {
   const page = hasMore ? rows.slice(0, input.limit) : rows;
   const last = page[page.length - 1];
   return {
-    items: page.filter((row) => row.team),
+    items: page.filter((row) => row.team).map((row) => ({ ...row, contact: undefined })),
     nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
   };
 }
 
 module.exports = {
   lostFoundCreate,
+  lostFoundUpdate,
   lostFoundFeed,
   lostFoundById,
   lostFoundMine,
   lostFoundDone,
   teamCreate,
+  teamUpdate,
   teamFeed,
   teamMine,
   teamById,

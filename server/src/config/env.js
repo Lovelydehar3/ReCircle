@@ -26,6 +26,8 @@ const envSchema = z.object({
   ALLOWED_EMAIL_DOMAINS: z.string().optional().default(''),
   DNS_SERVERS: z.string().optional().default(''),
   BREVO_API_KEY: z.string().optional().default(''),
+  IMGBB_API_KEY: z.string().trim().optional().default(''),
+  IMGBB_EXPIRATION_SECONDS: z.coerce.number().int().min(60).max(15552000).default(2419200),
   MAIL_FROM_EMAIL: z.string().optional().default(''),
   MAIL_FROM_NAME: z.string().optional().default('ReCircle'),
 });
@@ -81,6 +83,8 @@ module.exports = Object.freeze({
   allowedEmailDomains: Object.freeze(allowedEmailDomains),
   dnsServers: Object.freeze(parseCsv(data.DNS_SERVERS)),
   brevoApiKey: data.BREVO_API_KEY,
+  imgbbApiKey: data.IMGBB_API_KEY,
+  imgbbExpirationSeconds: data.IMGBB_EXPIRATION_SECONDS,
   mailFromEmail: data.MAIL_FROM_EMAIL,
   mailFromName: data.MAIL_FROM_NAME.trim() || 'ReCircle',
 });

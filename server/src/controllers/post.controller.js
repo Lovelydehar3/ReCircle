@@ -14,6 +14,12 @@ const createPost = asyncHandler(async (req, res) => {
   res.status(201).json({ post });
 });
 
+const updatePost = asyncHandler(async (req, res) => {
+  const { id } = postIdSchema.parse(req.params ?? {});
+  const input = createPostSchema.parse(req.body ?? {});
+  res.status(200).json(await postService.updatePost(req.user, id, input));
+});
+
 const listPosts = asyncHandler(async (req, res) => {
   const query = feedQuerySchema.parse(req.query ?? {});
   const result = await postService.getFeed(query);
@@ -39,4 +45,4 @@ const listMyPosts = asyncHandler(async (req, res) => {
   res.status(200).json(result);
 });
 
-module.exports = { createPost, listPosts, getPostById, markPostDone, listMyPosts };
+module.exports = { createPost, updatePost, listPosts, getPostById, markPostDone, listMyPosts };

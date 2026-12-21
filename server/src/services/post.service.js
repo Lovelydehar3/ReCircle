@@ -3,7 +3,7 @@ const User = require('../models/User');
 const AppError = require('../utils/AppError');
 const { encodeCursor } = require('../validators/post.validator');
 const { escapeRegExp } = require('../utils/escapeRegExp');
-const { MAX_POSTS_PER_DAY, MAX_ACTIVE_POSTS, DAY_MS, CONTACT_METHODS, STUDY_CATEGORIES } = require('../utils/postConstants');
+const { MAX_POSTS_PER_DAY, MAX_ACTIVE_POSTS, DAY_MS, CONTACT_METHODS, STUDY_CATEGORIES, getPostSection } = require('../utils/postConstants');
 
 function toOwnerSummary(owner) {
   if (!owner) {
@@ -195,6 +195,69 @@ async function getFeed({ limit, cursor, type, category, section, free, q }) {
     items: page.map((row) => toPostSummary(row)),
     nextCursor: hasMore && last ? encodeCursor(last.createdAt, last._id) : null,
   };
+}
+
+async function updatePost(user, id, input) {
+  const current = await Post.findById(id).lean();
+  if (!current || current.status === 'REMOVED') {
+    throw new AppError(404, 'Post not found', { code: 'POST_NOT_FOUND' });
+  }
+  if (!sameId(current.owner, user._id)) {
+    throw new AppError(403, 'Only the post owner can edit it', { code: 'NOT_POST_OWNER' });
+  }
+  if (current.status !== 'ACTIVE') {
+    throw new AppError(409, 'Only active posts can be edited', { code: 'POST_NOT_ACTIVE' });
+  }
+  if (getPostSection(current.category) !== getPostSection(input.category)) {
+    throw new AppError(400, 'Validation failed', {
+      code: 'VALIDATION_ERROR',
+      errors: [{ field: 'section', message: 'A post cannot move between E-waste and Study' }],
+    });
+  }
+
+  const editableFields = [
+    'brand',
+    'model',
+    'ageYears',
+    'condition',
+    'imageUrl',
+    'subject',
+    'semester',
+    'paperYear',
+    'pickupPlace',
+    'usageAge',
+    'accessories',
+    'hasBill',
+    'negotiable',
+  ];
+  const set = {
+    type: input.type,
+    title: input.title,
+    category: input.category,
+    description: input.description,
+    price: input.price,
+    contact: input.contact || {},
+  };
+  const unset = {};
+  for (const field of editableFields) {
+    if (input[field] === undefined || input[field] === '') unset[field] = 1;
+    else set[field] = input[field];
+  }
+
+  const update = { $set: set };
+  if (Object.keys(unset).length) update.$unset = unset;
+  const updated = await Post.findOneAndUpdate(
+    { _id: current._id, owner: user._id, status: 'ACTIVE' },
+    update,
+    { returnDocument: 'after', runValidators: true },
+  )
+    .populate('owner', 'name department year')
+    .lean();
+
+  if (!updated) {
+    throw new AppError(409, 'Only active posts can be edited', { code: 'POST_NOT_ACTIVE' });
+  }
+  return { post: toPostDetail(updated) };
 }
 
 async function getPostById(id, user) {
@@ -460,6 +523,7 @@ async function getUserStats(user) {
 
 module.exports = {
   createPost,
+  updatePost,
   getFeed,
   getPostById,
   markPostDone,
