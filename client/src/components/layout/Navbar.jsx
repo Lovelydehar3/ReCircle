@@ -93,16 +93,22 @@ export default function Navbar({ user, onLogout }) {
           ))}
         </nav>
 
-        <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-400/35 bg-gradient-to-br from-accent-600 to-alt-500 text-xs font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]">
-            {getInitials(user?.name)}
-          </span>
-          <div className="hidden max-w-[150px] leading-tight lg:block">
-            <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
-            <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
-              {user?.role === 'ADMIN' ? 'Admin' : `Student · Year ${user?.year}`}
-            </p>
-          </div>
+        <div className="flex items-center gap-2">
+          <Link
+            to="/dashboard"
+            aria-label="Go to dashboard"
+            className="flex items-center gap-3 rounded-xl px-1.5 py-1 transition-colors duration-150 hover:bg-white/[0.06] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
+          >
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-400/35 bg-gradient-to-br from-accent-600 to-alt-500 text-xs font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]">
+              {getInitials(user?.name)}
+            </span>
+            <div className="hidden max-w-[150px] leading-tight lg:block">
+              <p className="truncate text-sm font-semibold text-white">{user?.name}</p>
+              <p className="mt-0.5 truncate text-[10px] font-semibold uppercase tracking-[0.2em] text-white/60">
+                {user?.role === 'ADMIN' ? 'Admin' : `Student · Year ${user?.year}`}
+              </p>
+            </div>
+          </Link>
           <IconButton
             label="Log out"
             variant="ghost"
