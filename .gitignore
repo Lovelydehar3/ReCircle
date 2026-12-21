@@ -24,6 +24,7 @@ client/dist/
 coverage/
 *.log
 npm-debug.log*
+server/scripts/e2e.js
 
 # editors and OS files
 .vscode/

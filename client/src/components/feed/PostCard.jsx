@@ -1,14 +1,18 @@
 import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { CalendarClock, MapPin, PackageCheck, Tag } from 'lucide-react';
+import { BookOpen, CalendarClock, PackageCheck, Tag } from 'lucide-react';
 import { m } from 'framer-motion';
 import DeviceArt from '../art/DeviceArt';
+import { getCategoryLabel, STUDY_CATEGORY_VALUES } from '../../lib/constants';
+import { getPostDetails } from '../../lib/categoryFields';
 import { cardReveal, cardRevealTransition } from '../../lib/motion';
 import { getInitials, getPriceDisplay, relativeTime } from '../../lib/postFormat';
 
 // Instagram-style card: owner row, big image area, then the details.
 export default function PostCard({ post, index = 0 }) {
   const location = useLocation();
+  const isStudy = STUDY_CATEGORY_VALUES.includes(post.category);
+  const details = getPostDetails(post).filter((item) => !['hasBill', 'accessories'].includes(item.field)).slice(0, 4);
   const isRequest = post.type === 'REQUEST';
   const price = getPriceDisplay(post);
   const owner = post.owner || {};
@@ -56,6 +60,14 @@ export default function PostCard({ post, index = 0 }) {
               className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
               alt={post.title}
             />
+          ) : isStudy ? (
+            <div className="flex h-full w-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-amber-100 to-orange-200 px-6 text-center">
+              <BookOpen size={30} aria-hidden="true" className="text-amber-800" />
+              <p className="text-lg font-bold text-amber-950">{getCategoryLabel(post.category)}</p>
+              <p className="w-full truncate text-xs font-semibold text-amber-900">
+                {[post.subject, post.semester && `Semester ${post.semester}`].filter(Boolean).join(' · ')}
+              </p>
+            </div>
           ) : (
             <DeviceArt
               category={post.category}
@@ -64,6 +76,7 @@ export default function PostCard({ post, index = 0 }) {
           )}
           <div
             aria-hidden="true"
+            hidden={isStudy && (!post.imageUrl || imageFailed)}
             className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#111111] via-[#111111]/20 to-transparent"
           />
           <span
@@ -95,20 +108,18 @@ export default function PostCard({ post, index = 0 }) {
             <p className="flex items-center gap-1.5 truncate">
               <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
               <span className="truncate font-medium uppercase tracking-[0.06em]">
-                {post.category ? post.category : 'Other'}
+                {getCategoryLabel(post.category)}
               </span>
             </p>
-            {post.condition ? (
-              <p className="flex items-center gap-1.5 truncate">
-                <Tag size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
-                <span className="truncate">{post.condition.replace('_', ' ')}</span>
-              </p>
-            ) : null}
-            {post.pickupPlace ? (
-              <p className="flex items-center gap-1.5 truncate">
-                <MapPin size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
-                <span className="truncate">{post.pickupPlace}</span>
-              </p>
+            {details.length > 0 ? (
+              <dl className="flex flex-wrap gap-1.5 py-1">
+                {details.map((item) => (
+                  <div key={item.field} className={`flex max-w-full gap-1 rounded-full border px-2.5 py-1 ${isStudy ? 'border-amber-300 bg-amber-50' : 'border-neutral-200 bg-neutral-50'}`}>
+                    <dt className="text-neutral-500">{item.label}:</dt>
+                    <dd className="truncate font-semibold text-neutral-800">{item.value}</dd>
+                  </div>
+                ))}
+              </dl>
             ) : null}
             <p className="flex items-center gap-1.5 truncate">
               <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-accent-600" />

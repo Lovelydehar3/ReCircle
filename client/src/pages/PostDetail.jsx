@@ -25,7 +25,9 @@ import { getPostById } from '../lib/postsApi';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
+import { getCategoryLabel } from '../lib/constants';
 import { getPriceDisplay } from '../lib/postFormat';
+import { getPostDetails } from '../lib/categoryFields';
 
 const CONTACT_ICONS = {
   instagram: { icon: AtSign, label: 'Instagram' },
@@ -112,21 +114,9 @@ function ErrorState({ message, onRetry, onBack }) {
 }
 
 function buildInfoTiles(post) {
-  const isStudy = post.section === 'STUDY';
   const tiles = [];
-  if (post.category) tiles.push({ label: 'Category', value: post.category.replace('_', ' ') });
-  if (post.brand) tiles.push({ label: isStudy ? 'Subject / Author' : 'Brand', value: post.brand });
-  if (post.model) tiles.push({ label: isStudy ? 'Batch / Semester' : 'Model', value: post.model });
-  if (post.condition) tiles.push({ label: 'Condition', value: post.condition.replace('_', ' ') });
-  if (typeof post.ageYears === 'number') tiles.push({ label: 'Used for', value: `${post.ageYears} yr` });
-  if (post.usageAge) tiles.push({ label: 'Used for', value: post.usageAge });
-  if (post.pickupPlace) tiles.push({ label: 'Pickup place', value: post.pickupPlace });
-  if (post.accessories) tiles.push({ label: 'Accessories', value: post.accessories });
-  if (typeof post.hasBill === 'boolean') tiles.push({ label: 'Bill / Warranty', value: post.hasBill ? 'Available' : 'Not available' });
-  if (typeof post.negotiable === 'boolean') tiles.push({ label: 'Negotiable', value: post.negotiable ? 'Yes' : 'No' });
-  if (post.subject) tiles.push({ label: 'Subject', value: post.subject });
-  if (post.semester) tiles.push({ label: 'Semester', value: post.semester });
-  if (post.paperYear) tiles.push({ label: 'Paper year', value: post.paperYear });
+  if (post.category) tiles.push({ label: 'Category', value: getCategoryLabel(post.category) });
+  tiles.push(...getPostDetails(post));
   return tiles;
 }
 
@@ -251,7 +241,7 @@ export default function PostDetail() {
           </span>
           {post.category ? (
             <span className="rounded-full border border-accent-400/35 bg-accent-600/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-800">
-              {post.category.replace('_', ' ')}
+              {getCategoryLabel(post.category)}
             </span>
           ) : null}
           {isDone ? (

@@ -30,10 +30,10 @@ const postSchema = new mongoose.Schema(
     category: { type: String, enum: POST_CATEGORIES, required: true },
     brand: { type: String, trim: true, maxlength: 40 },
     model: { type: String, trim: true, maxlength: 60 },
-    // Required for SELL, optional for REQUEST; enforced by the validator.
+    // Which fields apply depends on the category (utils/categoryFields.js).
     ageYears: { type: Number, min: 0, max: 20 },
     condition: { type: String, enum: POST_CONDITIONS },
-    description: { type: String, required: true, trim: true, minlength: 10, maxlength: 1000 },
+    description: { type: String, required: true, trim: true, minlength: 3, maxlength: 1000 },
     subject: { type: String, trim: true, maxlength: 60 },
     semester: { type: String, trim: true, maxlength: 20 },
     paperYear: { type: String, trim: true, maxlength: 20 },
@@ -45,7 +45,7 @@ const postSchema = new mongoose.Schema(
     imageUrl: { type: String, trim: true, maxlength: 500, match: /^https:\/\//i },
     price: { type: Number, required: true, min: 0, max: 200000 },
     contact: { type: contactSchema, required: true },
-    // Empty in the MVP; schema is ready for Cloudinary images (max 3).
+    // Unused; posts store a single imageUrl.
     images: {
       type: [imageSchema],
       default: [],

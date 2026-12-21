@@ -35,7 +35,7 @@ export default function ImageUploadField({
   onChange,
   onBusyChange,
   disabled = false,
-  label = 'Photo (optional)',
+  label = 'Image (optional)',
 }) {
   const inputRef = useRef(null);
   const previewRef = useRef('');
@@ -129,8 +129,18 @@ export default function ImageUploadField({
         </label>
       )}
       <p id={`${id}-helper`} className="mt-1.5 text-xs leading-relaxed text-neutral-500">
-        Optional. JPEG, PNG or WebP; resized before upload.
+        Upload a JPEG, PNG or WebP photo, or paste an image link below.
       </p>
+      <input
+        type="url"
+        value={value}
+        onChange={(event) => { setError(''); onChange(event.target.value); }}
+        disabled={disabled || uploading}
+        maxLength={500}
+        placeholder="https://example.com/photo.jpg"
+        aria-label="Image link"
+        className="mt-2 h-11 w-full rounded-xl border border-neutral-200 bg-white px-4 text-sm text-neutral-950 focus:border-neutral-400 focus:outline-none"
+      />
       {error ? <p id={`${id}-error`} role="alert" className="mt-1.5 text-xs font-medium text-red-600">{error}</p> : null}
     </div>
   );

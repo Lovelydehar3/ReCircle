@@ -16,7 +16,7 @@ import {
 } from '../components/auth/formStyles';
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
-import { CATEGORIES, CONDITIONS } from '../lib/constants';
+import { CATEGORIES, CONDITIONS, STUDY_CATEGORY_VALUES } from '../lib/constants';
 import { createPost, getPostById, updatePost } from '../lib/postsApi';
 import {
   POST_FORM_DEFAULTS,
@@ -24,6 +24,7 @@ import {
   createPostSchema,
   toFormField,
 } from '../lib/postSchemas';
+import { fieldsFor, getFieldLabel, isConditionAllowed, isConditionRequired } from '../lib/categoryFields';
 
 const FORM_FIELDS = new Set([
   'type',
@@ -45,12 +46,22 @@ const FORM_FIELDS = new Set([
   'accessories',
   'hasBill',
   'negotiable',
-  'imageUrl',
   'instagram',
   'email',
   'phone',
   'contact',
 ]);
+
+const TEXT_FIELDS = [
+  ['subject', 60, 'e.g. Data Structures'],
+  ['brand', 40, ''],
+  ['model', 60, ''],
+  ['semester', 20, 'e.g. 3'],
+  ['paperYear', 20, 'e.g. 2025'],
+  ['ageYears', 4, 'e.g. 1'],
+  ['pickupPlace', 80, 'e.g. Library'],
+  ['accessories', 120, 'e.g. Box, charger'],
+];
 
 const helperClass = 'mt-1.5 text-xs leading-relaxed text-neutral-500';
 
@@ -120,23 +131,26 @@ export default function CreatePost() {
   });
 
   const type = useWatch({ control, name: 'type' });
-  const editSection = editQuery.data && ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(editQuery.data.category)
+  const editSection = editQuery.data && STUDY_CATEGORY_VALUES.includes(editQuery.data.category)
     ? 'STUDY'
     : 'ELECTRONICS';
   const section = isEditing ? editSection : initialSection;
   const isStudy = section === 'STUDY';
-  const studyCategories = CATEGORIES.filter((item) => ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER', 'OTHER'].includes(item.value));
-  const electronicsCategories = CATEGORIES.filter((item) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(item.value));
+  const studyCategories = CATEGORIES.filter((item) => STUDY_CATEGORY_VALUES.includes(item.value));
+  const electronicsCategories = CATEGORIES.filter((item) => !STUDY_CATEGORY_VALUES.includes(item.value));
   const selectedCategory = useWatch({ control, name: 'category' }) || '';
   const imageUrl = useWatch({ control, name: 'imageUrl' }) || '';
   const isSell = type === 'SELL';
+  const fields = fieldsFor(selectedCategory, type);
+  const condition = useWatch({ control, name: 'condition' }) || '';
+  const conditionOptions = CONDITIONS.filter((item) => isConditionAllowed(selectedCategory, item.value));
   const descriptionLength = (useWatch({ control, name: 'description' }) || '').length;
   const busy = isSubmitting || mutation.isPending || isImageUploading;
 
   useEffect(() => {
     if (!isEditing || !editQuery.data) return;
     const post = editQuery.data;
-    const postSection = ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(post.category)
+    const postSection = STUDY_CATEGORY_VALUES.includes(post.category)
       ? 'STUDY'
       : 'ELECTRONICS';
     reset({
@@ -174,6 +188,61 @@ export default function CreatePost() {
 
   const id = (name) => `${baseId}-${name}`;
 
+  const revealAndFocusFirstError = (errorFields) => {
+    const focusOrder = [
+      'title',
+      'category',
+      'brand',
+      'model',
+      'ageYears',
+      'price',
+      'condition',
+      'description',
+      'imageUrl',
+      'subject',
+      'semester',
+      'paperYear',
+      'pickupPlace',
+      'usageAge',
+      'accessories',
+      'instagram',
+      'email',
+      'phone',
+      'contact',
+      'section',
+    ];
+    const firstField = focusOrder.find((field) => errorFields.includes(field)) || errorFields[0];
+
+    requestAnimationFrame(() => {
+      const formErrorEl = document.getElementById(id('form-error'));
+      if (firstField === 'section' || !firstField) {
+        formErrorEl?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        formErrorEl?.focus();
+        return;
+      }
+      const targetId = firstField === 'condition' ? id('condition-error') : firstField === 'contact' ? id('contact-error') : id(firstField);
+      const element = document.getElementById(targetId) || formErrorEl;
+      if (!element) return;
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (typeof element.focus === 'function') {
+        element.focus({ preventScroll: true });
+      }
+    });
+  };
+
+  const onInvalid = (invalidErrors) => {
+    const errorFields = Object.keys(invalidErrors || {});
+    const messages = errorFields
+      .map((field) => invalidErrors[field]?.message)
+      .filter(Boolean);
+    const summary = messages.length > 0
+      ? `Please fix: ${messages[0]}`
+      : 'Please fix the highlighted fields.';
+    setFormError(invalidErrors.section?.message || summary);
+    toast.error(invalidErrors.section?.message || summary);
+    revealAndFocusFirstError(errorFields);
+  };
+
   const onSubmit = async (values) => {
     setFormError('');
     clearErrors();
@@ -186,23 +255,31 @@ export default function CreatePost() {
       const message =
         error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
       const issues = error instanceof ApiError && Array.isArray(error.errors) ? error.errors : [];
-      let hasFieldIssue = false;
-      let hasUnmappedIssue = false;
+      const mappedFields = [];
+      const unmappedMessages = [];
       for (const issue of issues) {
         const field = toFormField(issue.field);
         if (field && FORM_FIELDS.has(field)) {
           setError(field, { type: 'server', message: issue.message });
-          hasFieldIssue = true;
-        } else {
-          hasUnmappedIssue = true;
+          mappedFields.push(field);
+        } else if (issue?.message) {
+          unmappedMessages.push(issue.field ? `${issue.field}: ${issue.message}` : issue.message);
         }
       }
-      if (!hasFieldIssue || hasUnmappedIssue) {
+      if (unmappedMessages.length > 0) {
+        const combined = `${message} — ${unmappedMessages.join(' · ')}`;
+        setFormError(combined);
+        toast.error(combined);
+      } else if (mappedFields.length === 0) {
         setFormError(message);
+        toast.error(message);
       } else {
-        setFormError('Please fix the highlighted fields.');
+        const firstMappedMessage = issues.find((issue) => mappedFields.includes(toFormField(issue.field)))?.message;
+        const summary = firstMappedMessage ? `${message} — ${firstMappedMessage}` : 'Please fix the highlighted fields.';
+        setFormError(summary);
+        toast.error(summary);
       }
-      toast.error(message);
+      revealAndFocusFirstError(mappedFields);
     }
   };
 
@@ -229,20 +306,22 @@ export default function CreatePost() {
       />
 
       <form
-        onSubmit={handleSubmit(onSubmit)}
+        onSubmit={handleSubmit(onSubmit, onInvalid)}
         onChange={() => {
           if (formError) setFormError('');
         }}
         noValidate
         className="mt-6 space-y-6 rounded-[32px] border border-neutral-200 bg-white p-5 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8"
       >
-        {formError ? (
+        {formError || errors.section ? (
           <div
+            id={id('form-error')}
+            tabIndex={-1}
             role="alert"
-            className="flex items-start gap-2 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3 text-sm font-medium text-red-300"
+            className="flex items-start gap-2 rounded-xl border border-red-300 bg-red-50 px-3.5 py-3 text-sm font-medium text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-400"
           >
             <CircleAlert size={18} aria-hidden="true" className="mt-0.5 shrink-0" />
-            <p>{formError}</p>
+            <p>{formError || errors.section?.message}</p>
           </div>
         ) : null}
 
@@ -268,6 +347,27 @@ export default function CreatePost() {
             ))}
           </div>
         </fieldset>
+
+        <Field id={id('category')} label="Category" error={errors.category?.message}>
+          <RoundedSelect
+            id={id('category')}
+            value={selectedCategory}
+            onChange={(nextValue) =>
+              setValue('category', nextValue, {
+                shouldValidate: true,
+                shouldDirty: true,
+                shouldTouch: true,
+              })
+            }
+            placeholder="Select a category"
+            ariaLabel="Category"
+            ariaInvalid={invalid('category')}
+            ariaDescribedBy={describedBy(id('category'), errors.category, false)}
+            hasError={Boolean(errors.category)}
+            options={section === 'STUDY' ? studyCategories : electronicsCategories}
+            triggerClassName="h-12 text-base"
+          />
+        </Field>
 
         <Field
           id={id('title')}
@@ -304,142 +404,89 @@ export default function CreatePost() {
           />
         </Field>
 
-        <Field id={id('category')} label="Category" error={errors.category?.message}>
-          <RoundedSelect
-            id={id('category')}
-            value={selectedCategory}
-            onChange={(nextValue) =>
-              setValue('category', nextValue, {
-                shouldValidate: true,
-                shouldDirty: true,
-                shouldTouch: true,
-              })
-            }
-            placeholder="Select a category"
-            ariaLabel="Category"
-            ariaInvalid={invalid('category')}
-            ariaDescribedBy={describedBy(id('category'), errors.category, false)}
-            hasError={Boolean(errors.category)}
-            options={section === 'STUDY' ? studyCategories : electronicsCategories}
-            triggerClassName="h-12 text-base"
+        <Field
+          id={id('price')}
+          label={isSell ? 'Price (₹)' : 'Budget (₹)'}
+          error={errors.price?.message}
+          helper={isSell ? 'Enter 0 to give it away for free.' : 'Enter 0 for an open budget.'}
+        >
+          <input
+            id={id('price')}
+            type="text"
+            inputMode="decimal"
+            autoComplete="off"
+            placeholder="0"
+            aria-invalid={invalid('price')}
+            aria-describedby={describedBy(id('price'), errors.price, true)}
+            className={authFieldClass(Boolean(errors.price))}
+            {...register('price')}
           />
         </Field>
 
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field
-            id={id('brand')}
-            label={isStudy ? 'Subject / Author' : 'Brand'}
-            hint="(optional)"
-            error={errors.brand?.message}
-          >
-            <input
-              id={id('brand')}
-              type="text"
-              maxLength={40}
-              autoComplete="off"
-              placeholder={isStudy ? 'e.g. DSA / B.S. Grewal' : 'Xiaomi'}
-              aria-invalid={invalid('brand')}
-              aria-describedby={describedBy(id('brand'), errors.brand, false)}
-              className={authFieldClass(Boolean(errors.brand))}
-              {...register('brand')}
-            />
-          </Field>
-          <Field
-            id={id('model')}
-            label={isStudy ? 'Batch / Semester' : 'Model'}
-            hint="(optional)"
-            error={errors.model?.message}
-          >
-            <input
-              id={id('model')}
-              type="text"
-              maxLength={60}
-              autoComplete="off"
-              placeholder={isStudy ? 'e.g. 2024–28 / Sem 3' : 'Note 10'}
-              aria-invalid={invalid('model')}
-              aria-describedby={describedBy(id('model'), errors.model, false)}
-              className={authFieldClass(Boolean(errors.model))}
-              {...register('model')}
-            />
-          </Field>
-        </div>
-
-        <div className="grid gap-6 sm:grid-cols-2">
-          <Field
-            id={id('ageYears')}
-            label={isSell ? 'Used for (years)' : 'Max used for (years)'}
-            hint={isSell ? undefined : '(optional)'}
-            error={errors.ageYears?.message}
-            helper={
-              isSell
-                ? isStudy
-                  ? 'Use 0 if latest edition or under a year.'
-                  : 'Use 0 if brand new or under a year.'
-                : undefined
-            }
-          >
-            <input
-              id={id('ageYears')}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder={isStudy ? (isSell ? '1' : '2') : isSell ? '2' : '3'}
-              aria-invalid={invalid('ageYears')}
-              aria-describedby={describedBy(id('ageYears'), errors.ageYears, isSell)}
-              className={authFieldClass(Boolean(errors.ageYears))}
-              {...register('ageYears')}
-            />
-          </Field>
-
-          <Field
-            id={id('price')}
-            label={isSell ? 'Price (₹)' : 'Budget (₹)'}
-            error={errors.price?.message}
-            helper={isSell ? '0 = free' : '0 = open budget'}
-          >
-            <input
-              id={id('price')}
-              type="text"
-              inputMode="decimal"
-              autoComplete="off"
-              placeholder="0"
-              aria-invalid={invalid('price')}
-              aria-describedby={describedBy(id('price'), errors.price, true)}
-              className={authFieldClass(Boolean(errors.price))}
-              {...register('price')}
-            />
-          </Field>
-        </div>
-
-        <fieldset aria-describedby={errors.condition ? id('condition-error') : undefined}>
-          <legend className={authLabelClass}>
-            Condition
-            {isSell ? null : (
-              <span className="ml-1.5 font-normal text-neutral-500">(optional)</span>
-            )}
-          </legend>
-          <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4">
-            {(isSell ? CONDITIONS : [{ value: '', label: 'Any' }, ...CONDITIONS]).map((option) => (
-              <label key={option.value || 'any'} className="relative block cursor-pointer">
+        {fields.length > 0 ? (
+          <div className="grid gap-6 sm:grid-cols-2">
+            {TEXT_FIELDS.filter(([name]) => fields.includes(name)).map(([name, maxLength, placeholder]) => (
+              <Field
+                key={name}
+                id={id(name)}
+                label={name === 'ageYears' ? 'Used for (years)' : getFieldLabel(name, selectedCategory)}
+                hint="(optional)"
+                error={errors[name]?.message}
+              >
                 <input
-                  type="radio"
-                  value={option.value}
-                  aria-invalid={invalid('condition')}
-                  className="peer sr-only"
-                  {...register('condition')}
+                  id={id(name)}
+                  type="text"
+                  inputMode={name === 'ageYears' ? 'decimal' : undefined}
+                  maxLength={maxLength}
+                  placeholder={placeholder}
+                  autoComplete="off"
+                  aria-invalid={invalid(name)}
+                  className={authFieldClass(Boolean(errors[name]))}
+                  {...register(name)}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-sm font-semibold text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-accent-600 peer-checked:to-alt-500 peer-checked:text-white peer-checked:shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
-                  {option.label}
-                </span>
+              </Field>
+            ))}
+            {['hasBill', 'negotiable'].filter((name) => fields.includes(name)).map((name) => (
+              <label key={name} className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700">
+                <input type="checkbox" {...register(name)} className="h-4 w-4 accent-accent-600" />
+                {getFieldLabel(name, selectedCategory)}
               </label>
             ))}
           </div>
-          {errors.condition ? (
-            <p id={id('condition-error')} role="alert" className={authErrorClass}>
-              {errors.condition.message}
-            </p>
-          ) : null}
-        </fieldset>
+        ) : null}
+
+        {fields.includes('condition') ? (
+          <fieldset>
+            <legend className={authLabelClass}>
+              Condition
+              {isConditionRequired(selectedCategory, type) ? null : (
+                <span className="ml-1.5 font-normal text-neutral-500">(optional)</span>
+              )}
+            </legend>
+            <div className="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-3">
+              {conditionOptions.map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  aria-pressed={condition === option.value}
+                  onClick={() => setValue('condition', condition === option.value ? '' : option.value, { shouldDirty: true, shouldValidate: true })}
+                  className={`h-11 rounded-xl border text-sm font-semibold transition-colors ${
+                    condition === option.value
+                      ? 'border-transparent bg-gradient-to-r from-accent-600 to-alt-500 text-white'
+                      : 'border-neutral-200 bg-neutral-50 text-neutral-600 hover:border-neutral-300'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+            {errors.condition ? (
+              <p id={id('condition-error')} tabIndex={-1} role="alert" className={authErrorClass}>
+                {errors.condition.message}
+              </p>
+            ) : null}
+          </fieldset>
+        ) : null}
 
         <Field id={id('description')} label="Description" error={errors.description?.message}>
           <textarea
@@ -461,35 +508,16 @@ export default function CreatePost() {
           </p>
         </Field>
 
-        <details className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
-          <summary className="cursor-pointer text-sm font-bold text-neutral-700 transition-colors duration-200 hover:text-neutral-950">More details (optional)</summary>
-          <div className="mt-4 space-y-5">
-            <ImageUploadField
-              id={id('imageUrl')}
-              value={imageUrl}
-              disabled={isSubmitting || mutation.isPending}
-              onBusyChange={setIsImageUploading}
-              onChange={(nextUrl) => setValue('imageUrl', nextUrl, { shouldDirty: true, shouldValidate: true })}
-              label="Image (optional)"
-            />
-            {errors.imageUrl ? <p role="alert" className={authErrorClass}>{errors.imageUrl.message}</p> : null}
-            {section === 'STUDY' ? (
-              <div className="grid gap-4 sm:grid-cols-3">
-                <Field id={id('subject')} label="Subject" hint="(optional)" error={errors.subject?.message}><input id={id('subject')} maxLength={60} className={authFieldClass(Boolean(errors.subject))} {...register('subject')} /></Field>
-                <Field id={id('semester')} label="Semester" hint="(optional)" error={errors.semester?.message}><input id={id('semester')} maxLength={20} className={authFieldClass(Boolean(errors.semester))} {...register('semester')} /></Field>
-                {selectedCategory === 'PYQ' ? <Field id={id('paperYear')} label="Paper year" hint="(optional)" error={errors.paperYear?.message}><input id={id('paperYear')} maxLength={20} className={authFieldClass(Boolean(errors.paperYear))} {...register('paperYear')} /></Field> : null}
-              </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field id={id('pickupPlace')} label="Pickup place" hint="(optional)" error={errors.pickupPlace?.message}><input id={id('pickupPlace')} maxLength={80} className={authFieldClass(Boolean(errors.pickupPlace))} {...register('pickupPlace')} /></Field>
-                <Field id={id('usageAge')} label="Usage age" hint="(optional)" error={errors.usageAge?.message}><input id={id('usageAge')} maxLength={40} placeholder="6 months / 2 years" className={authFieldClass(Boolean(errors.usageAge))} {...register('usageAge')} /></Field>
-                <Field id={id('accessories')} label="Accessories" hint="(optional)" error={errors.accessories?.message}><input id={id('accessories')} maxLength={120} className={authFieldClass(Boolean(errors.accessories))} {...register('accessories')} /></Field>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-accent-600" />Bill / warranty</label>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-accent-600" />Negotiable</label>
-              </div>
-            )}
-          </div>
-        </details>
+        <div>
+          <ImageUploadField
+            id={id('imageUrl')}
+            value={imageUrl}
+            disabled={isSubmitting || mutation.isPending}
+            onBusyChange={setIsImageUploading}
+            onChange={(nextUrl) => setValue('imageUrl', nextUrl, { shouldDirty: true, shouldValidate: true })}
+          />
+          {errors.imageUrl ? <p role="alert" className={authErrorClass}>{errors.imageUrl.message}</p> : null}
+        </div>
 
         <fieldset
           aria-describedby={`${id('contact-help')}${errors.contact ? ` ${id('contact-error')}` : ''}`}
@@ -545,7 +573,7 @@ export default function CreatePost() {
           </Field>
 
           {errors.contact ? (
-            <p id={id('contact-error')} role="alert" className={`${authErrorClass} flex items-center gap-2`}>
+            <p id={id('contact-error')} tabIndex={-1} role="alert" className={`${authErrorClass} flex items-center gap-2`}>
               <CircleAlert size={16} aria-hidden="true" className="shrink-0" />
               {errors.contact.message}
             </p>

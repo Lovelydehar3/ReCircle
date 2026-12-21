@@ -148,17 +148,17 @@ describe('POST /posts', () => {
     expect(asString.status).toBe(400);
   });
 
-  test('SELL requires ageYears and condition; REQUEST does not', async () => {
+  test('SELL requires condition but not age; REQUEST requires neither', async () => {
     const { token } = await makeUser();
     const sell = await post(token, validSell({ ageYears: undefined, condition: undefined }));
     expect(sell.status).toBe(400);
-    expect(fieldsOf(sell)).toEqual(expect.arrayContaining(['ageYears', 'condition']));
+    expect(fieldsOf(sell)).toEqual(['condition']);
 
     const request1 = await post(token, validRequest());
     expect(request1.status).toBe(201);
-    const withOptional = await post(token, validRequest({ ageYears: 3, condition: 'FAIR' }));
+    const withOptional = await post(token, validRequest({ condition: 'FAIR' }));
     expect(withOptional.status).toBe(201);
-    expect(withOptional.body.post).toMatchObject({ ageYears: 3, condition: 'FAIR' });
+    expect(withOptional.body.post).toMatchObject({ condition: 'FAIR' });
   });
 
   test('validates field ranges and enums', async () => {
@@ -166,7 +166,7 @@ describe('POST /posts', () => {
     const cases = [
       [{ title: 'ab' }, 'title'],
       [{ title: 'x'.repeat(81) }, 'title'],
-      [{ description: 'too short' }, 'description'],
+      [{ description: 'ab' }, 'description'],
       [{ description: 'x'.repeat(1001) }, 'description'],
       [{ category: 'FRIDGE' }, 'category'],
       [{ type: 'GIFT' }, 'type'],

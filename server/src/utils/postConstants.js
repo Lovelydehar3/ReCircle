@@ -12,12 +12,13 @@ const POST_CATEGORIES = Object.freeze([
   'BOOKS',
   'PYQ',
   'DRAFTER',
+  'STUDY_OTHER',
   'OTHER',
 ]);
 const POST_CONDITIONS = Object.freeze(['NEW', 'LIKE_NEW', 'GOOD', 'FAIR', 'SCRAP', 'FOR_PARTS']);
 const POST_STATUSES = Object.freeze(['ACTIVE', 'DONE', 'REMOVED']);
 const POST_SECTIONS = Object.freeze(['ELECTRONICS', 'STUDY']);
-const STUDY_CATEGORIES = Object.freeze(['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER']);
+const STUDY_CATEGORIES = Object.freeze(['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER', 'STUDY_OTHER']);
 
 function getPostSection(category) {
   return STUDY_CATEGORIES.includes(category) ? 'STUDY' : 'ELECTRONICS';

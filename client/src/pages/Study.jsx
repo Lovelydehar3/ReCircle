@@ -26,7 +26,6 @@ const STUDY_CATEGORIES = [
   { value: 'BOOKS', label: 'Books' },
   { value: 'PYQ', label: 'PYQ' },
   { value: 'DRAFTER', label: 'Drafter' },
-  { value: 'OTHER', label: 'Other' },
 ];
 
 export default function Study() {

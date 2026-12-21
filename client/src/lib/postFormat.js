@@ -1,4 +1,5 @@
 import { CATEGORIES, CONDITIONS } from './constants';
+import { getPostDetails } from './categoryFields';
 
 const inr = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 });
 
@@ -37,13 +38,14 @@ const conditionLabels = Object.fromEntries(CONDITIONS.map((item) => [item.value,
 export function getPostMeta(post) {
   const meta = [];
   if (categoryLabels[post.category]) meta.push(categoryLabels[post.category]);
-  const brandModel = [post.brand, post.model].filter(Boolean).join(' ');
+  const relevant = new Set(getPostDetails(post).map((item) => item.field));
+  const brandModel = [post.brand, post.model].filter((value, index) => value && relevant.has(index ? 'model' : 'brand')).join(' ');
   if (brandModel) meta.push(brandModel);
-  if (typeof post.ageYears === 'number') {
+  if (relevant.has('ageYears')) {
     const age = post.ageYears < 1 ? 'Under 1 yr old' : `${post.ageYears} yr old`;
     meta.push(post.type === 'REQUEST' ? `Up to ${age}` : age);
   }
-  if (conditionLabels[post.condition]) meta.push(conditionLabels[post.condition]);
+  if (relevant.has('condition') && conditionLabels[post.condition]) meta.push(conditionLabels[post.condition]);
   return meta;
 }
 

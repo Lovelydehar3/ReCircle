@@ -1,4 +1,4 @@
-import { CATEGORIES } from '../../lib/constants';
+import { CATEGORIES, STUDY_CATEGORY_VALUES } from '../../lib/constants';
 import { CategorySelect, FilterPills, SearchBar } from './FeedLayout';
 
 const TYPE_OPTIONS = [
@@ -9,7 +9,7 @@ const TYPE_OPTIONS = [
 ];
 
 const ELECTRONICS_CATEGORIES = CATEGORIES.filter(
-  (option) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(option.value),
+  (option) => !STUDY_CATEGORY_VALUES.includes(option.value),
 );
 
 export default function FeedFilters({

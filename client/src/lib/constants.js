@@ -10,6 +10,14 @@ export const DEPARTMENTS = Object.freeze([
   'Other',
 ]);
 
+export const STUDY_CATEGORY_VALUES = Object.freeze([
+  'ASSIGNMENT',
+  'BOOKS',
+  'PYQ',
+  'DRAFTER',
+  'STUDY_OTHER',
+]);
+
 export const CATEGORIES = Object.freeze([
   { value: 'PHONE', label: 'Phone' },
   { value: 'LAPTOP', label: 'Laptop' },
@@ -22,8 +30,16 @@ export const CATEGORIES = Object.freeze([
   { value: 'BOOKS', label: 'Books' },
   { value: 'PYQ', label: 'PYQ' },
   { value: 'DRAFTER', label: 'Drafter' },
+  { value: 'STUDY_OTHER', label: 'Other' },
   { value: 'OTHER', label: 'Other' },
 ]);
+
+const CATEGORY_LABELS = Object.fromEntries(CATEGORIES.map((item) => [item.value, item.label]));
+
+export function getCategoryLabel(value) {
+  if (!value) return 'Other';
+  return CATEGORY_LABELS[value] || value.replace(/_/g, ' ');
+}
 
 export const LOST_FOUND_CATEGORIES = Object.freeze([
   { value: 'ELECTRONICS', label: 'Electronics' },

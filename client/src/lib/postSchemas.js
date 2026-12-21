@@ -1,5 +1,17 @@
 import { z } from 'zod';
-import { CATEGORIES, CONDITIONS } from './constants';
+import { CATEGORIES, CONDITIONS, STUDY_CATEGORY_VALUES } from './constants';
+import { DETAIL_FIELDS, fieldsFor, isConditionAllowed, isConditionRequired } from './categoryFields';
+
+// Hidden fields must never block a publish.
+function dropIrrelevantFields(values) {
+  if (!values?.category) return values;
+  const allowed = fieldsFor(values.category, values.type);
+  const clean = { ...values };
+  for (const field of DETAIL_FIELDS) {
+    if (!allowed.includes(field)) clean[field] = typeof clean[field] === 'boolean' ? false : '';
+  }
+  return clean;
+}
 
 // Mirrors server/src/validators/post.validator.js.
 // Numeric inputs stay strings so an empty field is rejected while "0" is accepted.
@@ -34,7 +46,7 @@ function numberCheck({ label, min, max, required = false, requiredMessage, negat
 const text = (value) => (typeof value === 'string' ? value : '');
 const stripAt = (value) => text(value).trim().replace(/^@/, '').trim();
 
-export const createPostSchema = z
+const postFormSchema = z
   .object({
     type: z.enum(['SELL', 'REQUEST'], { error: 'Choose Sell or Request' }),
     title: z
@@ -57,8 +69,8 @@ export const createPostSchema = z
     description: z
       .string({ error: 'Describe the device' })
       .trim()
-      .min(10, 'Description must be 10–1000 characters')
-      .max(1000, 'Description must be 10–1000 characters'),
+      .min(3, 'Description must be 3–1000 characters')
+      .max(1000, 'Description must be 3–1000 characters'),
     section: z.enum(['ELECTRONICS', 'STUDY']).optional(),
     subject: z.string().trim().max(60, 'Subject must be at most 60 characters'),
     semester: z.string().trim().max(20, 'Semester must be at most 20 characters'),
@@ -110,17 +122,17 @@ export const createPostSchema = z
       .trim()
       .refine((value) => value === '' || /^[6-9]\d{9}$/.test(value), 'Enter a 10-digit Indian mobile number'),
   })
-  .refine((data) => data.type !== 'SELL' || text(data.ageYears).trim() !== '', {
-    path: ['ageYears'],
-    message: 'Age is required when selling',
-    when: () => true,
-  })
-  .refine((data) => data.type !== 'SELL' || text(data.condition) !== '', {
+  .refine((data) => !isConditionRequired(data.category, data.type) || text(data.condition) !== '', {
     path: ['condition'],
-    message: 'Condition is required when selling',
+    message: 'Select the condition',
     when: () => true,
   })
-  .refine((data) => !data.section || (data.section === 'STUDY') === ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(data.category), {
+  .refine((data) => !data.condition || isConditionAllowed(data.category, data.condition), {
+    path: ['condition'],
+    message: 'Choose a condition that suits this item',
+    when: () => true,
+  })
+  .refine((data) => !data.section || (data.section === 'STUDY') === STUDY_CATEGORY_VALUES.includes(data.category), {
     path: ['section'],
     message: 'Section does not match the selected category',
     when: () => true,
@@ -133,6 +145,8 @@ export const createPostSchema = z
       when: () => true,
     },
   );
+
+export const createPostSchema = z.preprocess(dropIrrelevantFields, postFormSchema);
 
 export const POST_FORM_DEFAULTS = Object.freeze({
   type: 'SELL',

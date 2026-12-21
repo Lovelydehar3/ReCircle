@@ -10,6 +10,17 @@ const {
   FEED_MAX_LIMIT,
   HISTORY_TABS,
 } = require('../utils/postConstants');
+const { DETAIL_FIELDS, fieldsFor, isConditionAllowed, isConditionRequired } = require('../utils/categoryFields');
+
+function dropIrrelevantFields(body) {
+  if (!body || typeof body !== 'object' || !POST_CATEGORIES.includes(body.category)) return body;
+  const allowed = fieldsFor(body.category, body.type);
+  const clean = { ...body };
+  for (const field of DETAIL_FIELDS) {
+    if (!allowed.includes(field)) delete clean[field];
+  }
+  return clean;
+}
 
 // Trims strings; whitespace-only values become undefined so optional fields are omitted.
 function blankToUndefined(value) {
@@ -72,7 +83,7 @@ const optionalNumber = (label, min, max) =>
     .max(max, `${label} must be between ${min} and ${max}`)
     .optional();
 
-const createPostSchema = z
+const postBodySchema = z
   .object({
     type: z.enum(POST_TYPES, { error: 'Choose Sell or Request' }),
     title: z
@@ -97,8 +108,8 @@ const createPostSchema = z
     description: z
       .string({ error: 'Description is required' })
       .trim()
-      .min(10, 'Description must be 10–1000 characters')
-      .max(1000, 'Description must be 10–1000 characters'),
+      .min(3, 'Description must be 3–1000 characters')
+      .max(1000, 'Description must be 3–1000 characters'),
     imageUrl: z
       .string({ error: 'Image URL must be text' })
       .trim()
@@ -130,15 +141,7 @@ const createPostSchema = z
       });
     }
     if (data.type === 'SELL') {
-      if (data.ageYears === undefined) {
-        ctx.issues.push({
-          code: 'custom',
-          path: ['ageYears'],
-          message: 'Age is required when selling',
-          input: data.ageYears,
-        });
-      }
-      if (data.condition === undefined) {
+      if (data.condition === undefined && isConditionRequired(data.category, data.type)) {
         ctx.issues.push({
           code: 'custom',
           path: ['condition'],
@@ -146,6 +149,14 @@ const createPostSchema = z
           input: data.condition,
         });
       }
+    }
+    if (data.condition && !isConditionAllowed(data.category, data.condition)) {
+      ctx.issues.push({
+        code: 'custom',
+        path: ['condition'],
+        message: 'Choose a condition that suits this item',
+        input: data.condition,
+      });
     }
     const contact = data.contact || {};
     if (!contact.instagram && !contact.email && !contact.phone) {
@@ -157,6 +168,8 @@ const createPostSchema = z
       });
     }
   });
+
+const createPostSchema = z.preprocess(dropIrrelevantFields, postBodySchema);
 
 const donePostSchema = z.object({
   finalPrice: optionalNumber('Final price', 0, 200000),

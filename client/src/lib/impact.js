@@ -13,6 +13,7 @@ export const EWASTE_KG_BY_CATEGORY = Object.freeze({
   BOOKS: 0,
   PYQ: 0,
   DRAFTER: 0,
+  STUDY_OTHER: 0,
   OTHER: 0,
 });
 

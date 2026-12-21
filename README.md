@@ -60,15 +60,30 @@ There are no in-app payments or commissions. Students contact each other directl
 ### E-waste and Study posts
 - Two post types: **Sell** (price `0` means free) and **Request**
 - Contact through Instagram, email or phone (at least one is required)
-- Optional image upload through ImgBB (resized to JPEG before upload)
+- Optional image: upload a photo (ImgBB, resized before upload) or paste an HTTPS image link
 - Owners can edit active posts without changing between E-waste and Study
-- Optional details: subject, semester, paper year, pickup place, usage age, accessories, bill or warranty, negotiable
+- The form and cards show only the details that suit the category (see below)
+- Study posts without a photo get their own study-style card
 - Infinite-scroll feed with type filter, category filter and search
 - **Done** flow with final price and optional tagging of the other student by email
 - Limits of 20 new posts in 24 hours and 30 active posts per user
 
+#### Details by category
+
+| Category | Details | Condition when selling |
+|---|---|---|
+| Phone, Laptop, Tablet | Brand, model, used for, pickup, accessories, bill, negotiable | Required |
+| Charger, Earphones, Battery, Accessory, Other | Brand, model, used for, pickup, negotiable | Required |
+| Books | Subject, author, semester, pickup, negotiable | Required (New to Fair) |
+| Drafter | Brand, pickup, negotiable | Required (New to Fair) |
+| Study: Other | Subject, semester, pickup, negotiable | Optional (New to Fair) |
+| PYQ | Subject, semester, paper year, negotiable | Not asked |
+| Assignment | Subject, semester, negotiable | Not asked |
+
+Request posts do not ask for used for, accessories, bill or negotiable.
+
 ### Lost & Found
-- **Lost** and **Found** posts with category, place, date, optional ImgBB image, and separate email/Instagram/phone contacts
+- **Lost** and **Found** posts with category, place, date, optional image (upload or link), and separate email/Instagram/phone contacts
 - Contact actions on details open the matching email app, Instagram profile or phone dialer
 - Owners can edit active posts; feed and dashboard lists never include contact values
 - Filter by type and category, and search
