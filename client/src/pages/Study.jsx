@@ -123,7 +123,7 @@ export default function Study() {
           <button
             type="button"
             onClick={clearFilters}
-            className="h-9 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-600 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-neutral-950 active:scale-95"
+            className="h-9 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-neutral-600 transition-colors duration-200 hover:border-accent-600/50 hover:bg-accent-600/10 hover:text-neutral-950 active:scale-95"
           >
             Clear filters
           </button>
@@ -154,7 +154,7 @@ export default function Study() {
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Retry
@@ -163,7 +163,7 @@ export default function Study() {
         ) : null}
         {!query.isPending && !query.isError && items.length === 0 ? (
           <div className="rounded-[32px] border border-neutral-200 bg-white  px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.28)]">
               <Inbox size={28} aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">

@@ -5,13 +5,13 @@ const CARD =
   'rounded-[32px] border border-neutral-200 bg-white px-6 py-12 text-center text-red-300 shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl';
 
 const BUTTON_BASE =
-  'inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 items-center justify-center gap-2 rounded-full px-6 text-sm font-bold transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 disabled:cursor-not-allowed disabled:opacity-60';
 
 const BUTTON_PRIMARY =
-  'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] hover:brightness-110 hover:shadow-[0_12px_36px_rgba(124,58,237,0.5)] active:scale-95';
+  'bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_8px_28px_rgb(var(--accent-600-rgb)/0.3)] hover:brightness-110 hover:shadow-[0_12px_36px_rgb(var(--accent-600-rgb)/0.5)] active:scale-95';
 
 const ICON_BOX =
-  'mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]';
+  'mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.28)]';
 
 export function EmptyState() {
   return (
@@ -70,7 +70,7 @@ export function PaginationError({ onRetry, retrying = false }) {
         type="button"
         onClick={onRetry}
         disabled={retrying}
-        className={`${BUTTON_BASE} h-10 border border-neutral-300 bg-neutral-100 px-5 text-xs text-neutral-950 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/15`}
+        className={`${BUTTON_BASE} h-10 border border-neutral-300 bg-neutral-100 px-5 text-xs text-neutral-950 hover:border-accent-600/50 hover:bg-accent-600/15`}
       >
         <RefreshCw size={15} aria-hidden="true" className={retrying ? 'animate-spin' : undefined} />
         Retry
@@ -83,7 +83,7 @@ export function WakingNotice() {
   return (
     <p
       role="status"
-      className="mb-4 flex items-center gap-3 rounded-2xl border border-[#7c3aed]/30 bg-[#7c3aed]/10 px-4 py-3 text-sm text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.12)]"
+      className="mb-4 flex items-center gap-3 rounded-2xl border border-accent-600/30 bg-accent-600/10 px-4 py-3 text-sm text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.12)]"
     >
       <LoaderCircle size={18} aria-hidden="true" className="shrink-0 animate-spin" />
       The server is waking up. This can take up to a minute on the first visit.
@@ -122,7 +122,7 @@ export function FilteredEmptyState({ onClearFilters }) {
       <button
         type="button"
         onClick={onClearFilters}
-        className={`${BUTTON_BASE} mt-6 border border-neutral-300 bg-neutral-100 text-neutral-950 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/15`}
+        className={`${BUTTON_BASE} mt-6 border border-neutral-300 bg-neutral-100 text-neutral-950 hover:border-accent-600/50 hover:bg-accent-600/15`}
       >
         <Plus size={18} aria-hidden="true" />
         Clear filters

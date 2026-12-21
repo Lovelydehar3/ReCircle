@@ -62,7 +62,7 @@ export default function ImpactCard() {
             type="button"
             onClick={() => refetch()}
             disabled={isFetching}
-            className={`${BUTTON_BASE} shrink-0 border border-neutral-300 bg-neutral-100 text-neutral-950 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/15`}
+            className={`${BUTTON_BASE} shrink-0 border border-neutral-300 bg-neutral-100 text-neutral-950 hover:border-accent-600/50 hover:bg-accent-600/15`}
           >
             <RefreshCw
               size={15}

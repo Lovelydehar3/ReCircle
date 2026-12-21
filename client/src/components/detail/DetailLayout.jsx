@@ -6,7 +6,7 @@ export function BackButton({ onBack }) {
     <button
       type="button"
       onClick={onBack}
-      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-xs font-bold uppercase tracking-[0.12em] text-neutral-700 backdrop-blur-xl transition-all duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95"
+      className="inline-flex h-10 items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-xs font-bold uppercase tracking-[0.12em] text-neutral-700 backdrop-blur-xl transition-all duration-200 hover:border-accent-600/50 hover:bg-accent-600/10 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 active:scale-95"
     >
       <ArrowLeft size={15} aria-hidden="true" />
       Back
@@ -60,11 +60,11 @@ export function DetailImage({ src, alt, onError, fallback, className = '' }) {
 export function InfoTile({ label, value, icon: Icon = null, fullWidth = false }) {
   return (
     <div
-      className={`rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 transition-colors duration-200 hover:border-[#7c3aed]/35 ${
+      className={`rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3 transition-colors duration-200 hover:border-accent-600/35 ${
         fullWidth ? 'col-span-2' : ''
       }`}
     >
-      <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
+      <p className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-[0.16em] text-accent-800">
         {Icon ? <Icon size={12} aria-hidden="true" className="shrink-0" /> : null}
         <span className="truncate">{label}</span>
       </p>
@@ -102,7 +102,7 @@ export function SellerCard({ name, department, year }) {
     <div className="flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 px-4 py-3">
       <span
         aria-hidden="true"
-        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xs font-bold text-[#5b21b6] shadow-[0_0_18px_rgba(124,58,237,0.2)]"
+        className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent-600/35 bg-gradient-to-br from-accent-600/30 to-alt-500/15 text-xs font-bold text-accent-800 shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.2)]"
       >
         {getInitials(displayName)}
       </span>
@@ -123,7 +123,7 @@ export function ContactSection({ heading = 'Contact seller', items = [] }) {
 
   return (
     <div>
-      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
+      <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-800">
         {heading}
       </p>
       <div className="mt-2.5 flex flex-wrap gap-2">
@@ -137,7 +137,7 @@ export function ContactSection({ heading = 'Contact seller', items = [] }) {
             </>
           );
           const cls =
-            'inline-flex h-10 w-full max-w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-4 text-xs font-bold text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_30px_rgba(124,58,237,0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95 sm:w-auto sm:justify-start sm:text-sm';
+            'inline-flex h-10 w-full max-w-full items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-4 text-xs font-bold text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_10px_30px_rgb(var(--accent-600-rgb)/0.45)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 active:scale-95 sm:w-auto sm:justify-start sm:text-sm';
 
           if (item.href) {
             return (

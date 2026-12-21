@@ -82,7 +82,7 @@ export default function CreateMenu({ placement = 'down' }) {
           isUp
             ? `relative flex h-11 w-11 items-center justify-center rounded-2xl transition-colors duration-200 ${
                 open || isCreateActive
-                  ? 'bg-gradient-to-b from-[#7c3aed]/25 to-[#6366f1]/10 text-[#e9d5ff] ring-1 ring-inset ring-[#a855f7]/35'
+                  ? 'bg-gradient-to-b from-accent-600/25 to-alt-500/10 text-accent-200 ring-1 ring-inset ring-accent-400/35'
                   : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
               }`
             : `relative flex h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-200 ${
@@ -96,7 +96,7 @@ export default function CreateMenu({ placement = 'down' }) {
           size={20}
           aria-hidden="true"
           className={`transition-transform duration-200 ${
-            open || isCreateActive ? 'text-[#a855f7]' : ''
+            open || isCreateActive ? 'text-accent-400' : ''
           }`}
           style={open ? { transform: 'rotate(45deg)' } : undefined}
         />
@@ -107,7 +107,7 @@ export default function CreateMenu({ placement = 'down' }) {
             <span className="font-bold">Create</span>
             <span
               aria-hidden="true"
-              className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#7c3aed] to-[#a855f7] shadow-[0_-2px_12px_rgba(168,85,247,0.7)]"
+              className="absolute inset-x-2 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-accent-600 to-accent-400 shadow-[0_-2px_12px_rgb(var(--accent-400-rgb)/0.7)]"
             />
           </>
         ) : (
@@ -116,7 +116,7 @@ export default function CreateMenu({ placement = 'down' }) {
         {isUp && (open || isCreateActive) ? (
           <span
             aria-hidden="true"
-            className="absolute bottom-1 h-[2px] w-4 rounded-full bg-[#a855f7] shadow-[0_0_10px_rgba(168,85,247,0.9)]"
+            className="absolute bottom-1 h-[2px] w-4 rounded-full bg-accent-400 shadow-[0_0_10px_rgb(var(--accent-400-rgb)/0.9)]"
           />
         ) : null}
       </button>
@@ -160,9 +160,9 @@ export default function CreateMenu({ placement = 'down' }) {
                       key={option.to}
                       to={option.to}
                       onClick={() => setOpen(false)}
-                      className="flex items-center gap-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 transition-colors duration-150 hover:border-[#7c3aed]/45 hover:bg-[#7c3aed]/10 active:bg-[#7c3aed]/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
+                      className="flex items-center gap-3.5 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5 transition-colors duration-150 hover:border-accent-600/45 hover:bg-accent-600/10 active:bg-accent-600/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
                     >
-                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/30 bg-[#7c3aed]/15 text-[#5b21b6]">
+                      <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-600/30 bg-accent-600/15 text-accent-800">
                         <option.icon size={20} aria-hidden="true" />
                       </span>
                       <span className="min-w-0 flex-1 leading-tight">
@@ -187,7 +187,7 @@ export default function CreateMenu({ placement = 'down' }) {
         <div
           role="menu"
           aria-label="Create options"
-          className="animate-fade-in absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-neutral-200 bg-white p-1.5 text-neutral-950 shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_40px_rgba(124,58,237,0.12)] backdrop-blur-2xl"
+          className="animate-fade-in absolute right-0 top-full z-50 mt-2 w-64 rounded-2xl border border-neutral-200 bg-white p-1.5 text-neutral-950 shadow-[0_24px_70px_rgba(0,0,0,0.7),0_0_40px_rgb(var(--accent-600-rgb)/0.12)] backdrop-blur-2xl"
         >
           <p className="px-3 pb-1 pt-2 text-[10px] font-bold uppercase tracking-[0.2em] text-neutral-500">
             Create
@@ -198,9 +198,9 @@ export default function CreateMenu({ placement = 'down' }) {
               to={option.to}
               role="menuitem"
               onClick={() => setOpen(false)}
-              className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-[#7c3aed]/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]"
+              className="flex items-start gap-3 rounded-xl px-3 py-2.5 transition-colors duration-150 hover:bg-accent-600/12 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent-400"
             >
-              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#7c3aed]/30 bg-[#7c3aed]/15 text-[#5b21b6]">
+              <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-accent-600/30 bg-accent-600/15 text-accent-800">
                 <option.icon size={18} aria-hidden="true" />
               </span>
               <span className="min-w-0 leading-tight">

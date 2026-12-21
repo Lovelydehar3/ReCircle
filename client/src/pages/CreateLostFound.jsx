@@ -64,7 +64,7 @@ export default function CreateLostFound() {
             {['LOST', 'FOUND'].map((kind) => (
               <label key={kind} className="cursor-pointer">
                 <input type="radio" name="kind" value={kind} checked={values.kind === kind} onChange={update} className="peer sr-only" />
-                <span className="flex h-11 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-sm font-bold uppercase tracking-[0.08em] text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center rounded-full border border-neutral-200 bg-neutral-50 text-sm font-bold uppercase tracking-[0.08em] text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-accent-600 peer-checked:to-alt-500 peer-checked:text-white peer-checked:shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   {kind}
                 </span>
               </label>

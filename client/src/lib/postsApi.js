@@ -10,12 +10,15 @@ export function getFeedPage({
   section,
   q,
 } = {}) {
+  // "Free only" is a UI chip, not a post type: send it as free=true, never as type.
+  const freeOnly = free === true || type === 'FREE_ONLY';
+  const postType = type === 'SELL' || type === 'REQUEST' ? type : '';
   const params = new URLSearchParams();
   params.set('limit', String(limit));
   if (cursor) params.set('cursor', cursor);
-  if (type) params.set('type', type);
+  if (postType) params.set('type', postType);
   if (category) params.set('category', category);
-  if (free === true) params.set('free', 'true');
+  if (freeOnly) params.set('free', 'true');
   if (section) params.set('section', section);
   const search = typeof q === 'string' ? q.trim() : '';
   if (search) params.set('q', search);

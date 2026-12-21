@@ -3,7 +3,7 @@ export default function SectionHeading({ as: Heading = 'h2', title, subtitle, id
     <div className={`flex items-start gap-3 ${className}`}>
       <span
         aria-hidden="true"
-        className="h-6 w-1.5 shrink-0 rounded-full bg-[#7c3aed] shadow-[0_0_15px_rgba(124,58,237,0.6)] md:h-8"
+        className="h-6 w-1.5 shrink-0 rounded-full bg-accent-600 shadow-[0_0_15px_rgb(var(--accent-600-rgb)/0.6)] md:h-8"
       />
       <div className="min-w-0">
         <Heading

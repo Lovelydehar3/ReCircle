@@ -1,347 +1,374 @@
-# ♻️ ReCircle — Campus Device Exchange
+# ♻️ ReCircle
 
-> A free campus-style marketplace where students buy, sell, donate and request second-hand electronics, so working devices get reused instead of becoming e-waste.
+**A campus exchange where students sell, donate and request electronics and study material, report lost and found items, and find hackathon teammates.**
 
-![Stack](https://img.shields.io/badge/stack-MERN-blue) ![Status](https://img.shields.io/badge/status-in%20development-orange) ![License](https://img.shields.io/badge/license-MIT-blue)
+![Stack](https://img.shields.io/badge/stack-MERN-blue)
+![Node](https://img.shields.io/badge/node-%3E%3D20.19-green)
 
 ---
 
 ## 📌 Table of Contents
-1. [Problem](#-problem)
-2. [Solution](#-solution)
-3. [Objectives](#-objectives)
-4. [Features](#-features-mvp)
-5. [How It Works](#-how-it-works)
-6. [Environment Impact](#-environment-impact-estimate)
-7. [Tech Stack](#-tech-stack)
-8. [Architecture](#-architecture)
-9. [Data Model](#-data-model)
-10. [API Overview](#-api-overview)
-11. [Folder Structure](#-folder-structure)
-12. [Design System](#-design-system)
-13. [Security](#-security)
-14. [Roadmap](#-roadmap)
-15. [Setup](#-setup)
-16. [Docs](#-docs)
-17. [Future Ideas](#-future-ideas)
-18. [Contributing](#-contributing)
+
+- [Problem](#-problem)
+- [Solution](#-solution)
+- [Features](#-features)
+- [Tech Stack](#-tech-stack)
+- [Architecture](#-architecture)
+- [App Pages](#-app-pages)
+- [API Reference](#-api-reference)
+- [Data Models](#-data-models)
+- [Security](#-security)
+- [Folder Structure](#-folder-structure)
+- [Getting Started](#-getting-started)
+- [Testing](#-testing)
+- [Deployment](#-deployment)
+- [Image Credits](#-image-credits)
 
 ---
 
 ## 🌍 Problem
 
-- Students keep old phones, chargers, laptops and earphones in drawers because they don't know who needs them.
-- Other students at the same college are looking for exactly those devices and buy new ones.
-- Working devices end up as e-waste, and most e-waste in India is handled by the unorganized sector.
-- There is no simple, trusted, campus-only place to give a device a second life.
+- Students keep old phones, chargers, laptops and earphones in drawers, while others on the same campus buy new ones.
+- Books, notes, previous year papers and drafters sit unused after a semester ends.
+- Working devices end up as e-waste.
+- Lost items and hackathon team searches get buried in chat groups.
 
 ## 💡 Solution
 
-ReCircle is a **free feed** where students post either:
+ReCircle brings these into one place with four sections:
 
-- **SELL**: "I have this device" (price can be **₹0** for a free giveaway), or
-- **REQUEST**: "I need this device".
+| Section | What you can do |
+|---|---|
+| **E-waste** | Sell, donate or request electronics |
+| **Study** | Sell, donate or request assignments, books, PYQs and drafters |
+| **Lost & Found** | Post lost or found items on campus |
+| **Teams** | Find hackathon teammates and manage join requests |
 
-Students contact each other directly (Instagram, email or phone), meet on campus, and the poster marks the post **Done**. Every user gets a dashboard with their history, earnings and an estimate of the e-waste they helped avoid.
-
-No payments, no commissions, no delivery. It stays on campus.
-
-## 🎯 Objectives
-
-1. **Reduce e-waste at the source:** keep working devices in use inside the campus instead of the bin.
-2. **Make reuse effortless:** one feed, two post types, contact in one tap.
-3. **Make devices affordable for students:** free and low-price second-hand electronics, no fees.
-4. **Show impact:** every student sees what they bought, sold, earned and how much e-waste they avoided.
-5. **Build a trusted community:** reporting and admin moderation, with an optional email-domain gate that can be switched on later.
+There are no in-app payments or commissions. Students contact each other directly and meet on campus.
 
 ---
 
-## ✨ Features (MVP)
+## ✨ Features
 
-| Area | What the user gets |
-|------|--------------------|
-| **Auth** | Sign up with email + password, verify a 6-digit OTP sent by email, log in, and reset a forgotten password with an OTP. An optional email-domain restriction can be enabled later. |
-| **Home feed** | Instagram/Reddit-style infinite scroll. Newest first. `SELL` and `REQUEST` tags. |
-| **Create post** | Choose Sell or Request. Device name, category, age, condition, description, price (0 allowed) and at least one contact (Instagram, email or phone). |
-| **Filters & search** | By type, category, free only, and text search. |
-| **Done flow** | Owner taps **Done**, enters the final price and optionally tags the other student. The post leaves the feed and goes to history. |
-| **Dashboard** | Profile, active posts, history (Bought, Sold, Requests, Fulfilled), earnings, spending and the monthly impact card. |
-| **Moderation** | Report button on every post. Admin can remove posts and ban users. |
-| **Responsive** | Mobile-first UI with a bottom navigation bar on phones. |
+### Accounts
+- Sign up with a 6-digit OTP sent by email
+- Resend OTP with a 60-second cooldown
+- Log in and log out
+- Forgot password and reset with an email OTP
+- Optional restriction to chosen email domains
 
-Photos (Cloudinary) are added right after the MVP.
+### E-waste and Study posts
+- Two post types: **Sell** (price `0` means free) and **Request**
+- Contact through Instagram, email or phone (at least one is required)
+- Optional image through an HTTPS image link
+- Optional details: subject, semester, paper year, pickup place, usage age, accessories, bill or warranty, negotiable
+- Infinite-scroll feed with type filter, category filter and search
+- **Done** flow with final price and optional tagging of the other student by email
+- Limits of 20 new posts in 24 hours and 30 active posts per user
 
-## 🔄 How It Works
+### Lost & Found
+- **Lost** and **Found** posts with category, place, date and optional image link
+- Filter by type and category, and search
+- Owner marks the post done and can note who resolved it
 
-```
-Register / Login
-   │
-   ├── Browse feed ──► open a post ──► tap Contact (Instagram / Email / Phone)
-   │
-   ├── Create ──► SELL (price may be 0)  or  REQUEST
-   │
-   └── Done ──► post leaves the feed ──► appears in both users' history
-                                         (earnings + impact update)
-```
+### Hackathon Teams
+- Create a team post with event date, skills, spots, mode (online, offline, hybrid) and preference
+- Search by hackathon name, filter by skill and mode
+- Students send join requests with a message, skills and contact
+- Owner accepts or rejects requests
+- Accepted applicants can see the owner's email
+- Closing a team post rejects all pending requests
 
-## 🌱 Environment Impact (estimate)
+### Dashboard
+- Profile and your own posts
+- Bought, Sold and Fulfilled history
+- Your Lost & Found posts, team posts and join requests
+- Stats: total posts, done deals, bought, sold, fulfilled and earnings
+- **E-waste kept in use:** an estimate in kg
 
-The impact card is a **temporary, clearly-labelled estimate**:
+#### How the e-waste estimate works
 
-- Each category has an average device weight (for example phone 0.2 kg, laptop 2.2 kg).
-- Every **Done** post counts as one reuse event for the owner and the tagged student.
-- The dashboard shows devices reused this month, approximate kg of e-waste avoided, and the user's share of the campus total.
+Each completed deal adds an approximate weight based on its category.
 
-The formula lives in one file (`server/src/utils/impact.js`) so it can be improved later without touching the rest of the app.
+| Phone | Laptop | Tablet | Charger | Earphones | Battery | Accessory |
+|---|---|---|---|---|---|---|
+| 0.2 kg | 2.2 kg | 0.5 kg | 0.1 kg | 0.05 kg | 0.3 kg | 0.1 kg |
+
+Study material and "Other" items are not counted. This is an estimate, not a measured value.
 
 ---
 
 ## 🧰 Tech Stack
 
 | Layer | Technology |
-|-------|-----------|
-| Frontend | React (Vite), Tailwind CSS v4, React Router, TanStack Query, lucide-react |
-| Backend | Node.js, Express |
+|---|---|
+| Frontend | React 19, Vite, Tailwind CSS v4, React Router, TanStack Query |
+| Forms and UI | React Hook Form, Zod, Framer Motion, Lucide icons |
+| Backend | Node.js, Express 5 |
 | Database | MongoDB Atlas, Mongoose |
-| Auth | JWT (Bearer), bcrypt |
-| Validation | Zod (server and client forms) |
-| Storage (after MVP) | Cloudinary |
-| Hosting | Vercel (client), Render (server), Atlas free tier |
-| Testing | Jest, Supertest for critical flows; Postman collection for the rest |
+| Auth | JWT, bcrypt |
+| Email | Brevo HTTP API |
+| Security | Helmet, CORS, express-rate-limit, Zod validation |
+| Testing | Jest, Supertest |
+| Hosting | Vercel (client), Render (API) |
 
-Everything runs on free tiers.
+---
 
 ## 🏗️ Architecture
 
 ```mermaid
 flowchart LR
-    A[React + Vite client] -->|REST + Bearer JWT| B[Express API]
+    A[React client] -->|REST + JWT| B[Express API]
     B --> C[(MongoDB Atlas)]
-    B -.after MVP.-> D[Cloudinary - images]
+    B --> D[Brevo email API]
 ```
 
-- **API layers:** routes → controllers → services → models. Business rules live in services.
-- **Feed pagination:** cursor-based (`createdAt` + `_id`), never `skip`, so infinite scroll has no duplicates.
-- **Stats:** MongoDB aggregation pipelines. No extra services.
+- **Layers:** routes → controllers → services → models
+- **Pagination:** cursor-based on the feeds, using creation time and ID
+- **Stats:** MongoDB counts and aggregation
 
-## 🗄️ Data Model
+---
 
-**User** `{ name, email, passwordHash, department, year, hostel?, rollNo?, role: STUDENT|ADMIN, isBanned, createdAt }`
+## 🧭 App Pages
 
-**Post**
-```js
-{
-  owner, type: "SELL" | "REQUEST",
-  title, category, brand?, model?, ageYears?, condition?,
-  description, price,                       // 0 = free
-  contact: { instagram?, email?, phone? },  // at least one required
-  images: [],                               // filled after MVP
-  status: "ACTIVE" | "DONE" | "REMOVED",
-  doneAt?, finalPrice?, counterparty?,
-  createdAt
-}
-```
+| Path | Page |
+|---|---|
+| `/`, `/login` | Log in |
+| `/register` | Sign up |
+| `/forgot-password` | Reset password |
+| `/home` | E-waste feed |
+| `/study` | Study material feed |
+| `/create` | New E-waste or Study post |
+| `/post/:id` | Post details |
+| `/lost-found`, `/lost-found/:id` | Lost & Found list and details |
+| `/create/lost-found` | New Lost & Found post |
+| `/teams`, `/teams/:id` | Team list and details |
+| `/create/team` | New team post |
+| `/dashboard` | Your dashboard |
 
-**Report** `{ post, reporter, reason, createdAt }`
+---
 
-Full field rules and validation: [`docs/SPEC.md`](docs/SPEC.md).
+## 🔌 API Reference
 
-## 🔌 API Overview
+**Base URL:** `/api/v1`
 
-Base URL: `/api/v1` (all routes except register/login/health need a Bearer token)
+Routes marked 🔒 need the header `Authorization: Bearer <token>`.
 
-| Module | Endpoint | Method | Description |
-|--------|----------|--------|-------------|
-| Auth | `/auth/register` | POST | Disabled (410); use the OTP flow below |
-| Auth | `/auth/register/request-otp` | POST | Start signup and email a 6-digit OTP |
-| Auth | `/auth/register/verify` | POST | Verify OTP and create the account |
-| Auth | `/auth/register/resend-otp` | POST | Resend signup OTP (60s cooldown, max 5) |
-| Auth | `/auth/forgot-password` | POST | Email a reset OTP (same response for every email) |
-| Auth | `/auth/reset-password` | POST | Verify OTP and set a new password |
-| Auth | `/auth/login` | POST | Login, returns JWT |
-| Auth | `/auth/me` | GET | Current user |
-| Posts | `/posts` | GET | Feed (cursor, type, category, free, q) |
-| Posts | `/posts` | POST | Create a post |
-| Posts | `/posts/:id` | GET / PATCH / DELETE | Detail (with contact) / edit / delete (owner) |
-| Posts | `/posts/:id/done` | POST | Mark done (final price, optional counterparty) |
-| Posts | `/posts/:id/report` | POST | Report a post |
-| Users | `/users/search?q=` | GET | Find a student to tag |
-| Users | `/users/me/dashboard` | GET | Stats, earnings, impact |
-| Users | `/users/me/history` | GET | Bought / Sold / Requests / Fulfilled |
-| Admin | `/admin/reports`, `/admin/posts/:id/remove`, `/admin/users/:id/ban` | GET / PATCH | Moderation |
+### Health
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/health` | API and database status |
+
+### Auth
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/auth/register/request-otp` | Start sign-up and send OTP |
+| POST | `/auth/register/verify` | Verify OTP and create account |
+| POST | `/auth/register/resend-otp` | Resend sign-up OTP |
+| POST | `/auth/login` | Log in and get a token |
+| POST | `/auth/forgot-password` | Send password reset OTP |
+| POST | `/auth/reset-password` | Set a new password |
+| GET | `/auth/me` 🔒 | Current user |
+
+### Posts (E-waste and Study)
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/posts` 🔒 | Feed. Query: `section`, `type`, `category`, `free`, `q`, `cursor`, `limit` |
+| POST | `/posts` 🔒 | Create a post |
+| GET | `/posts/mine` 🔒 | Your posts |
+| GET | `/posts/:id` 🔒 | Post details with contact |
+| POST | `/posts/:id/done` 🔒 | Mark as done (owner) |
+
+### Users
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/users/me/stats` 🔒 | Dashboard stats |
+| GET | `/users/me/history` 🔒 | History. Query: `tab=bought`, `sold` or `fulfilled` |
+
+### Lost & Found
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/lost-found` 🔒 | Feed. Query: `kind`, `category`, `q`, `cursor`, `limit` |
+| POST | `/lost-found` 🔒 | Create a post |
+| GET | `/lost-found/mine` 🔒 | Your posts |
+| GET | `/lost-found/:id` 🔒 | Post details |
+| POST | `/lost-found/:id/done` 🔒 | Mark as done (owner) |
+
+### Teams
+
+| Method | Endpoint | Description |
+|---|---|---|
+| GET | `/teams` 🔒 | Feed. Query: `q`, `skill`, `mode`, `cursor`, `limit` |
+| POST | `/teams` 🔒 | Create a team post |
+| GET | `/teams/mine` 🔒 | Your team posts |
+| GET | `/teams/requests/mine` 🔒 | Your join requests |
+| GET | `/teams/:id` 🔒 | Team details |
+| POST | `/teams/:id/requests` 🔒 | Request to join |
+| GET | `/teams/:id/requests` 🔒 | View requests (owner) |
+| PATCH | `/teams/:id/requests/:requestId` 🔒 | Accept or reject (owner) |
+| POST | `/teams/:id/done` 🔒 | Close the team post (owner) |
+
+---
+
+## 🗄️ Data Models
+
+| Model | Purpose | Main fields |
+|---|---|---|
+| `User` | Student account | name, email, passwordHash, department, year, hostel, rollNo |
+| `Post` | E-waste and Study posts | type, title, category, price, contact, status, owner, counterparty |
+| `LostFoundPost` | Lost and found items | kind, itemName, category, place, eventDate, contact, status |
+| `TeamPost` | Hackathon team post | hackathonName, eventDate, skillsNeeded, spotsNeeded, mode, status |
+| `TeamRequest` | Join request | team, applicant, message, skills, contact, status |
+| `PendingSignup` | Sign-up awaiting OTP | email, otpHash, expiry, attempts |
+| `PasswordReset` | Reset awaiting OTP | email, otpHash, expiry, attempts |
+
+---
+
+## 🔐 Security
+
+- Passwords are hashed with bcrypt
+- JWT sessions expire after 7 days by default, and a password reset invalidates older tokens
+- OTPs are stored hashed, expire in 10 minutes and allow 5 attempts
+- Request bodies and queries are validated with Zod
+- Owner checks on done actions and team request decisions
+- Marketplace and Lost & Found feed lists do not return contact details
+- Helmet headers, an allowed-origin CORS list and rate limits on sensitive routes
+
+---
 
 ## 📁 Folder Structure
 
 ```
-recircle/
-├── client/
+ReCircle/
+├── client/                 # React app
+│   ├── public/             # favicon and sample images
+│   └── src/
+│       ├── components/     # reusable UI
+│       ├── context/        # auth and toast providers
+│       ├── hooks/
+│       ├── lib/            # API calls, schemas, helpers
+│       └── pages/
+├── server/                 # Express API
 │   ├── src/
-│   │   ├── components/   # ui/, layout/, posts/
-│   │   ├── pages/
-│   │   ├── context/      # AuthContext
-│   │   ├── hooks/
-│   │   └── lib/          # api client, formatters
-│   └── package.json
-├── server/
-│   ├── src/
-│   │   ├── config/  models/  routes/  controllers/
-│   │   ├── services/  middlewares/  validators/  utils/
-│   │   └── seed/
-│   └── package.json
-├── docs/                 # SPEC.md, DESIGN.md, SKILLS.md, OPENCODE_PROMPT.md
-├── AGENTS.md             # rules for the AI coding agent
-└── README.md
+│   │   ├── config/
+│   │   ├── controllers/
+│   │   ├── middlewares/
+│   │   ├── models/
+│   │   ├── routes/
+│   │   ├── services/
+│   │   ├── utils/
+│   │   └── validators/
+│   └── tests/
+└── render.yaml             # Render deployment config
 ```
 
-## 🎨 Design System
+---
 
-Dark, glassy, rounded UI with a **blue** accent. Top navbar with icon buttons on desktop, floating bottom navigation on phones, white modals, toast notifications and uppercase pill filters. `SELL` is green, `REQUEST` is amber, and blue is the brand colour. Details in [`docs/DESIGN.md`](docs/DESIGN.md).
+## ⚙️ Getting Started
 
-## 🔐 Security
+### Requirements
 
-- Passwords hashed with bcrypt. JWT with 7-day expiry. Signup and password reset require a 6-digit email OTP (hashed at rest, 10-minute expiry, 5 attempts, 60-second resend cooldown). Password reset invalidates older tokens.
-- Optional registration gate by email domain (`ALLOWED_EMAIL_DOMAINS`, empty = open signup).
-- Every input is validated with Zod before it reaches Mongo.
-- Ownership checks on edit, delete and done. Role check on admin routes.
-- Contact details are returned only by the authenticated post-detail endpoint, never in the feed list.
-- helmet, CORS limited to `CLIENT_URL`, and rate limits on auth and post creation.
-- Reports plus admin removal and ban.
+- Node.js 20.19 or newer
+- A MongoDB connection string (for example MongoDB Atlas)
+- A Brevo API key (optional in development)
 
-## 🗺️ Roadmap
-
-### Phase 1: MVP
-- [ ] Project setup, layout shell (navbar, bottom nav, toasts)
-- [ ] Auth (register, login, protected routes)
-- [ ] Create post and infinite-scroll feed
-- [ ] Post detail, filters, search
-- [ ] Done flow and history
-- [ ] Dashboard (earnings, impact)
-- [ ] Report and admin moderation
-- [ ] Seed data, responsive audit, deploy
-
-### Phase 2
-- [ ] Image upload (Cloudinary)
-- [ ] Email verification (via an email API)
-- [ ] Notifications
-
-## ⚙️ Setup
+### 1. Clone
 
 ```bash
-# 1. Clone
-git clone https://github.com/<your-username>/recircle.git
-cd recircle
+git clone https://github.com/<your-username>/ReCircle.git
+cd ReCircle
+```
 
-# 2. Server
+### 2. Start the API
+
+```bash
 cd server
-npm install
-cp .env.example .env     # fill in values
-npm run seed             # demo users and posts
-npm run dev
-
-# 3. Client (new terminal)
-cd ../client
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-**server/.env.example**
-```
-PORT=5000
-MONGO_URI=mongodb+srv://...
-JWT_SECRET=change_me
-JWT_EXPIRES_IN=7d
-CLIENT_URL=http://localhost:5173
-# optional, comma separated; empty = any email can register
-ALLOWED_EMAIL_DOMAINS=
-MONGO_URI_TEST=mongodb+srv://.../recircle_test
-SEED_ADMIN_PASSWORD=choose_a_strong_one
-# Brevo HTTP API (required in production; empty key prints OTP to console in development)
-BREVO_API_KEY=
-MAIL_FROM_EMAIL=no-reply@example.com
-MAIL_FROM_NAME=ReCircle
+### 3. Start the client
+
+In a new terminal:
+
+```bash
+cd client
+npm install
+cp .env.example .env
+npm run dev
 ```
 
-**client/.env.example**
-```
+Open `http://localhost:5173`.
+
+### Environment variables
+
+**`server/.env`**
+
+| Variable | Description |
+|---|---|
+| `NODE_ENV` | `development` or `production` |
+| `PORT` | API port, default `5000` |
+| `MONGO_URI` | MongoDB connection string (required) |
+| `MONGO_URI_TEST` | Test database, name must end with `_test` |
+| `JWT_SECRET` | At least 32 characters (required) |
+| `JWT_EXPIRES_IN` | Token lifetime, default `7d` |
+| `CLIENT_URL` | Allowed client origins, comma-separated |
+| `ALLOWED_EMAIL_DOMAINS` | Optional, empty allows any email |
+| `DNS_SERVERS` | Optional custom DNS servers |
+| `BREVO_API_KEY` | Required in production |
+| `MAIL_FROM_EMAIL` | Verified sender, required in production |
+| `MAIL_FROM_NAME` | Sender name, default `ReCircle` |
+
+**`client/.env`**
+
+```env
 VITE_API_URL=http://localhost:5000/api/v1
 ```
 
-Demo accounts created by the seed script are listed in the seed output.
-
-## 🚀 Deployment
-
-### MongoDB Atlas
-
-1. Create a cluster and a **separate application database user** (not your Atlas admin account).
-2. Give the user read/write access only to the ReCircle database.
-3. In **Network Access**, add `0.0.0.0/0` for the initial Render deployment. Restrict later if a fixed IP/VPC is available.
-4. Keep production and test databases separate. Store the production URI in `MONGO_URI`; never commit it.
-
-### Render (API)
-
-1. Create a Render Web Service from this repository.
-2. Render reads `render.yaml`; set `rootDir: server` automatically.
-3. Set these secret/environment values in the Render dashboard:
-   - `MONGO_URI`
-   - `JWT_SECRET` (at least 32 characters)
-   - `CLIENT_URL` = the exact Vercel origin(s), comma separated
-   - `ALLOWED_EMAIL_DOMAINS` = optional; empty allows any valid email
-   - `DNS_SERVERS` = optional comma-separated DNS servers
-   - `JWT_EXPIRES_IN=7d`
-   - `NODE_ENV=production`
-   - `BREVO_API_KEY` = Brevo API key (required in production)
-   - `MAIL_FROM_EMAIL` = verified Brevo sender email (required in production)
-   - `MAIL_FROM_NAME` = sender name, for example `ReCircle`
-4. Render runs `npm ci`, `npm start`, and health-checks `/api/v1/health`.
-
-### Vercel (client)
-
-1. Create a Vercel project with **Root Directory** set to `client`.
-2. Set `VITE_API_URL=https://<render-service>.onrender.com/api/v1`.
-3. Deploy. `client/vercel.json` rewrites deep routes to `index.html`.
-4. Copy the deployed Vercel origin (for example `https://recircle.vercel.app`) into Render's `CLIENT_URL`. No trailing slash is required.
-
-### Production smoke test
-
-```bash
-# Server
-NODE_ENV=production npm start
-curl https://<render-service>.onrender.com/api/v1/health
-
-# Login
-curl -X POST https://<render-service>.onrender.com/api/v1/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"your@example.com","password":"your-password"}'
-```
-
-## 📚 Docs
-
-- [`docs/SPEC.md`](docs/SPEC.md): scope, data rules, API contract, acceptance criteria
-- [`docs/DESIGN.md`](docs/DESIGN.md): colours, components, responsive rules
-- [`docs/SKILLS.md`](docs/SKILLS.md): AI agent skills used and how to install them
-- [`AGENTS.md`](AGENTS.md): working rules for the AI coding agent
-
-## 🚀 Future Ideas
-
-- ♻️ EcoPoints and rewards redeemable for college events and certificates
-- 🏫 Event organizer portal and department/hostel leaderboards
-- 🔎 Lost & Found for devices on campus
-- 💬 In-app chat between students
-- 📍 Campus e-waste collection points with a certified recycler handover
-- 🤖 Price estimator and auto-detect device type from a photo
-- 🌐 Multi-language support (Hindi, Punjabi, English)
-
-## 🤝 Contributing
-
-1. Create a branch: `git checkout -b feature/your-feature`
-2. Commit using Conventional Commits: `git commit -m "feat: add your feature"`
-3. Push and open a Pull Request
-
-## 📄 License
-
-MIT License.
+> In development, if `BREVO_API_KEY` is empty, the OTP is printed in the server console.
 
 ---
 
-*Built with 💙 so working devices get a second life.*
+## 🧪 Testing
+
+```bash
+cd server
+npm test
+npm run lint
+```
+
+For the client:
+
+```bash
+cd client
+npm run lint
+npm run build
+```
+
+---
+
+## 🚀 Deployment
+
+### API on Render
+
+1. Create the service from this repository. `render.yaml` holds the configuration.
+2. Set `MONGO_URI`, `JWT_SECRET`, `CLIENT_URL`, `BREVO_API_KEY` and `MAIL_FROM_EMAIL`.
+3. Render checks `/api/v1/health`.
+
+### Client on Vercel
+
+1. Set the root directory to `client`.
+2. Set `VITE_API_URL` to `https://<your-render-service>.onrender.com/api/v1`.
+3. Deploy, then add the Vercel URL to `CLIENT_URL` on Render.
+
+---
+
+## 🖼️ Image Credits
+
+Sample device photos are from Unsplash. See [`client/public/ewaste/CREDITS.txt`](client/public/ewaste/CREDITS.txt).

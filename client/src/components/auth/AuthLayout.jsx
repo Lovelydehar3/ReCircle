@@ -21,7 +21,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
             className="group flex min-h-11 items-center gap-3 rounded-xl"
             aria-label="ReCircle home"
           >
-            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-[#7c3aed] shadow-[0_0_32px_rgba(124,58,237,0.5)] transition-transform duration-300 group-hover:scale-110">
+            <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-accent-600 shadow-[0_0_32px_rgb(var(--accent-600-rgb)/0.5)] transition-transform duration-300 group-hover:scale-110">
               <Recycle size={24} strokeWidth={2.5} aria-hidden="true" />
             </span>
             <span className="text-2xl font-black uppercase leading-none tracking-[0.02em] text-white">
@@ -35,7 +35,7 @@ export default function AuthLayout({ title, subtitle, children, footer }) {
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-[#a855f7]/60 to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent-400/60 to-transparent"
             />
             <header>
               <h1 className="text-2xl font-black leading-tight tracking-tight text-neutral-950 sm:text-3xl">

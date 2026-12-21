@@ -18,8 +18,8 @@ import {
 const PRICE_TONES = {
   free: 'text-[#34d399]',
   price: 'text-neutral-950',
-  budget: 'text-[#5b21b6]',
-  open: 'text-[#5b21b6]',
+  budget: 'text-accent-800',
+  open: 'text-accent-800',
 };
 
 const categoryLabels = Object.fromEntries(CATEGORIES.map((item) => [item.value, item.label]));
@@ -39,7 +39,7 @@ function MyPostCard({ post, index }) {
   const chips = [
     {
       label: isRequest ? 'Request' : 'Sell',
-      className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#5b21b6]',
+      className: 'border-accent-600/40 bg-accent-600/15 text-accent-800',
     },
   ];
   if (isDone) {

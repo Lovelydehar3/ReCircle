@@ -59,8 +59,8 @@ export default function RoundedSelect({
   const stateClass = hasError
     ? 'border-red-400/70 focus-visible:border-red-400'
     : open
-      ? 'border-[#8b5cf6]/80 bg-neutral-100 ring-2 ring-[#7c3aed]/25'
-      : 'border-neutral-200 bg-neutral-50 hover:border-neutral-300 focus-visible:border-[#8b5cf6]/80';
+      ? 'border-accent-500/80 bg-neutral-100 ring-2 ring-accent-600/25'
+      : 'border-neutral-200 bg-neutral-50 hover:border-neutral-300 focus-visible:border-accent-500/80';
 
   return (
     <div ref={rootRef} className={`relative w-full ${className}`}>
@@ -76,7 +76,7 @@ export default function RoundedSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedBy}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-11 w-full items-center justify-between gap-2 rounded-xl border px-4 text-left text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]/40 ${stateClass} ${
+        className={`flex h-11 w-full items-center justify-between gap-2 rounded-xl border px-4 text-left text-sm shadow-[inset_0_1px_0_rgba(255,255,255,0.03)] transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/40 ${stateClass} ${
           isPlaceholder && !selected ? 'text-neutral-400' : 'text-neutral-950'
         } ${triggerClassName}`}
       >
@@ -85,7 +85,7 @@ export default function RoundedSelect({
           size={16}
           aria-hidden="true"
           className={`shrink-0 transition-transform duration-200 ${
-            open ? 'rotate-180 text-[#7c3aed]' : 'text-neutral-500'
+            open ? 'rotate-180 text-accent-600' : 'text-neutral-500'
           }`}
         />
       </button>
@@ -106,15 +106,15 @@ export default function RoundedSelect({
                   role="option"
                   aria-selected={active}
                   onClick={() => handleSelect(option.value)}
-                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a855f7] ${
+                  className={`flex min-h-10 w-full items-center justify-between gap-2 rounded-xl px-3.5 py-2 text-left text-sm font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-400 ${
                     active
-                      ? 'bg-[#7c3aed]/15 text-[#5b21b6]'
+                      ? 'bg-accent-600/15 text-accent-800'
                       : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
                   {active ? (
-                    <Check size={15} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                    <Check size={15} aria-hidden="true" className="shrink-0 text-accent-600" />
                   ) : null}
                 </button>
               </li>

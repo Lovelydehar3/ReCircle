@@ -2,10 +2,10 @@ import { Link } from 'react-router-dom';
 import { CloudOff, LoaderCircle, RefreshCw } from 'lucide-react';
 
 export const BUTTON_BASE =
-  'inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-10 items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 disabled:cursor-not-allowed disabled:opacity-60';
 
 const PRIMARY_BUTTON =
-  'bg-[#8430f5]/10 border border-[#8430f5]/25 text-[#5b21b6] hover:bg-[#6d28d9] hover:text-white active:scale-95';
+  'bg-accent-600/10 border border-accent-600/25 text-accent-800 hover:bg-accent-700 hover:text-white active:scale-95';
 
 export function ListSkeleton({ count = 3 }) {
   return (
@@ -43,7 +43,7 @@ export function PaginationError({ message = "Couldn't load more.", onRetry, retr
   return (
     <div role="alert" className="flex flex-col items-center gap-3 rounded-2xl border border-red-500/25 bg-red-50 px-5 py-4 text-center sm:flex-row sm:justify-between sm:text-left">
       <p className="text-xs font-medium text-neutral-700">{message}</p>
-      <button type="button" onClick={onRetry} disabled={retrying} className={`${BUTTON_BASE} border border-neutral-300 bg-white text-neutral-700 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10`}>
+      <button type="button" onClick={onRetry} disabled={retrying} className={`${BUTTON_BASE} border border-neutral-300 bg-white text-neutral-700 hover:border-accent-600/50 hover:bg-accent-600/10`}>
         <RefreshCw size={14} aria-hidden="true" className={retrying ? 'animate-spin' : undefined} /> Retry
       </button>
     </div>
@@ -53,7 +53,7 @@ export function PaginationError({ message = "Couldn't load more.", onRetry, retr
 export function EmptyList({ icon: Icon, title = 'Nothing here yet', message, ctaTo, ctaLabel, ctaIcon: CtaIcon }) {
   return (
     <div className="rounded-[28px] border border-neutral-200 bg-white px-6 py-14 text-center shadow-lg">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-[#8430f5]/25 bg-[#8430f5]/10 text-[#7c3aed]">
+      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl border border-accent-600/25 bg-accent-600/10 text-accent-600">
         <Icon size={24} aria-hidden="true" />
       </span>
       <h2 className="mt-4 text-sm font-black uppercase tracking-[0.16em] text-neutral-950">{title}</h2>
@@ -66,5 +66,5 @@ export function EmptyList({ icon: Icon, title = 'Nothing here yet', message, cta
 }
 
 export function LoadingMore({ label = 'Loading more…' }) {
-  return <p role="status" className="flex items-center justify-center gap-2 py-6 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500"><LoaderCircle size={16} aria-hidden="true" className="animate-spin text-[#7c3aed]" />{label}</p>;
+  return <p role="status" className="flex items-center justify-center gap-2 py-6 text-xs font-semibold uppercase tracking-[0.12em] text-neutral-500"><LoaderCircle size={16} aria-hidden="true" className="animate-spin text-accent-600" />{label}</p>;
 }

@@ -30,9 +30,9 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
               aria-current={active ? 'page' : undefined}
               aria-label={tab.label}
               title={tab.label}
-              className={`inline-flex h-10 w-full items-center justify-center rounded-2xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:h-11 ${
+              className={`inline-flex h-10 w-full items-center justify-center rounded-2xl transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:h-11 ${
                 active
-                  ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_20px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
+                  ? 'bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_0_20px_rgb(var(--accent-600-rgb)/0.35)] ring-1 ring-white/15'
                   : 'border border-white/[0.08] bg-white/[0.04] text-white/55 hover:border-white/20 hover:bg-white/[0.08] hover:text-white'
               }`}
             >
@@ -49,7 +49,7 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
           <div className={`${GLASS_CARD} flex items-center gap-3 rounded-[24px] p-4`}>
             <span
               aria-hidden="true"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/50 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-sm font-bold uppercase text-[#5b21b6] shadow-[0_0_22px_rgba(124,58,237,0.25)]"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-600/50 bg-gradient-to-br from-accent-600/30 to-alt-500/15 text-sm font-bold uppercase text-accent-800 shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.25)]"
             >
               {getInitials(displayName)}
             </span>
@@ -74,9 +74,9 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
                       type="button"
                       onClick={() => onSelectTab(tab.value)}
                       aria-current={active ? 'page' : undefined}
-                      className={`flex h-11 w-full items-center gap-3 rounded-2xl px-3.5 text-left text-[11px] font-bold uppercase tracking-[0.16em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] ${
+                      className={`flex h-11 w-full items-center gap-3 rounded-2xl px-3.5 text-left text-[11px] font-bold uppercase tracking-[0.16em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
                         active
-                          ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_24px_rgba(124,58,237,0.35)] ring-1 ring-white/15'
+                          ? 'bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_0_24px_rgb(var(--accent-600-rgb)/0.35)] ring-1 ring-white/15'
                           : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-950'
                       }`}
                     >
@@ -84,7 +84,7 @@ export function DashboardSidebar({ user, tabs, activeTab, onSelectTab }) {
                         <Icon
                           size={16}
                           aria-hidden="true"
-                          className={active ? 'text-white' : 'text-[#5b21b6]'}
+                          className={active ? 'text-white' : 'text-accent-800'}
                         />
                       ) : null}
                       <span className="truncate">{tab.label}</span>
@@ -136,7 +136,7 @@ export function DashboardSection({
       {title ? (
         <div className="flex flex-wrap items-center gap-3">
           {Icon ? (
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_24px_rgba(124,58,237,0.22)]">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_24px_rgb(var(--accent-600-rgb)/0.22)]">
               <Icon size={19} aria-hidden="true" />
             </span>
           ) : null}
@@ -170,13 +170,13 @@ export function DashboardListRow({
     <>
       <span
         aria-hidden="true"
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/30 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_18px_rgba(124,58,237,0.18)]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl border border-accent-600/30 bg-accent-600/15 text-accent-800 shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.18)]"
       >
         {Icon ? <Icon size={18} /> : null}
       </span>
 
       <div className="min-w-0 flex-1">
-        <h3 className="truncate text-sm font-bold tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#7c3aed] sm:text-base">
+        <h3 className="truncate text-sm font-bold tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-600 sm:text-base">
           {title}
         </h3>
         <div className="mt-1.5 flex flex-wrap items-center gap-2">
@@ -211,7 +211,7 @@ export function DashboardListRow({
             <ChevronRight
               size={16}
               aria-hidden="true"
-              className="text-neutral-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-[#7c3aed]"
+              className="text-neutral-400 transition-all duration-200 group-hover:translate-x-0.5 group-hover:text-accent-600"
             />
           ) : null}
         </div>
@@ -220,7 +220,7 @@ export function DashboardListRow({
   );
 
   const rowCls =
-    'cinematic-card group flex items-center gap-3.5 rounded-[24px] border-neutral-200 bg-white p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:gap-4 sm:p-5';
+    'cinematic-card group flex items-center gap-3.5 rounded-[24px] border-neutral-200 bg-white p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:gap-4 sm:p-5';
 
   return (
     <m.li {...cardReveal} transition={cardRevealTransition(index)}>

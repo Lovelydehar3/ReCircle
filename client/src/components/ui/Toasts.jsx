@@ -13,7 +13,7 @@ export default function Toasts({ toasts }) {
           <div
             key={toast.id}
             role={isError ? 'alert' : 'status'}
-            className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-[#111115]/95 px-4 py-3 text-sm text-white shadow-[0_20px_50px_rgba(0,0,0,0.55),0_0_32px_rgba(124,58,237,0.12)] backdrop-blur-xl motion-safe:animate-toast-in"
+            className="pointer-events-auto flex max-w-sm items-start gap-3 rounded-2xl border border-white/10 bg-[#111115]/95 px-4 py-3 text-sm text-white shadow-[0_20px_50px_rgba(0,0,0,0.55),0_0_32px_rgb(var(--accent-600-rgb)/0.12)] backdrop-blur-xl motion-safe:animate-toast-in"
           >
             <span
               aria-hidden="true"

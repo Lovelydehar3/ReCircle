@@ -75,7 +75,7 @@ function HistoryCard({ post, currentUserId, tab, index }) {
       chips={[
         {
           label: isRequest ? 'Request' : 'Sell',
-          className: 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#5b21b6]',
+          className: 'border-accent-600/40 bg-accent-600/15 text-accent-800',
         },
         {
           label: 'Done',

@@ -24,6 +24,7 @@ import ImpactCard from '../components/dashboard/ImpactCard';
 import { EmptyList, ListError, ListSkeleton } from '../components/dashboard/ListStates';
 import MyPostsList from '../components/dashboard/MyPostsList';
 import StatsPanel from '../components/dashboard/StatsPanel';
+import ThemeSwitcher from '../components/dashboard/ThemeSwitcher';
 import { useAuth } from '../hooks/useAuth';
 import { fadeUp } from '../lib/motion';
 import { getInitials } from '../lib/postFormat';
@@ -40,7 +41,7 @@ const TABS = Object.freeze([
 ]);
 const TAB_VALUES = new Set(TABS.map((tab) => tab.value));
 
-const CHIP_PURPLE = 'border-[#7c3aed]/40 bg-[#7c3aed]/15 text-[#5b21b6]';
+const CHIP_PURPLE = 'border-accent-600/40 bg-accent-600/15 text-accent-800';
 const CHIP_DONE = 'border-emerald-500/35 bg-emerald-500/12 text-emerald-400';
 
 function SimpleLostFoundMine() {
@@ -142,9 +143,9 @@ function SimpleTeamsMine() {
     : `${items.length} ${isTeams ? (items.length === 1 ? 'team post' : 'team posts') : (items.length === 1 ? 'request' : 'requests')}`;
 
   const toggleClass = (active) =>
-    `h-10 rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] ${
+    `h-10 rounded-full px-4 text-[11px] font-bold uppercase tracking-[0.14em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 ${
       active
-        ? 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-neutral-950 shadow-[0_0_22px_rgba(124,58,237,0.35)] ring-1 ring-neutral-200'
+        ? 'bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)] ring-1 ring-neutral-200'
         : 'border border-neutral-200 bg-neutral-50 text-neutral-500 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950'
     }`;
 
@@ -256,7 +257,7 @@ function ProfileTab({ user }) {
           <div className="flex min-w-0 items-center gap-4">
             <span
               aria-hidden="true"
-              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[24px] border border-[#7c3aed]/55 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xl font-black uppercase text-[#5b21b6] shadow-[0_0_32px_rgba(124,58,237,0.3)] sm:h-20 sm:w-20 sm:text-2xl"
+              className="flex h-16 w-16 shrink-0 items-center justify-center rounded-[24px] border border-accent-600/55 bg-gradient-to-br from-accent-600/30 to-alt-500/15 text-xl font-black uppercase text-accent-800 shadow-[0_0_32px_rgb(var(--accent-600-rgb)/0.3)] sm:h-20 sm:w-20 sm:text-2xl"
             >
               {getInitials(user?.name || '')}
             </span>
@@ -289,6 +290,11 @@ function ProfileTab({ user }) {
             {memberSince ? <span className={PROFILE_CHIP}>Since {memberSince}</span> : null}
           </div>
         ) : null}
+
+        <div className="relative mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-neutral-200 pt-4">
+          <span className="text-[10px] font-black uppercase tracking-[0.2em] text-neutral-500">Colour theme</span>
+          <ThemeSwitcher />
+        </div>
       </m.section>
 
       <StatsPanel />

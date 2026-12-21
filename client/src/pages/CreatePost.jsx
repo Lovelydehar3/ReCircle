@@ -203,7 +203,7 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('type')}
                 />
-                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold text-neutral-500 transition-all duration-200 hover:text-neutral-950 peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center gap-2 rounded-full text-sm font-bold text-neutral-500 transition-all duration-200 hover:text-neutral-950 peer-checked:bg-gradient-to-r peer-checked:from-accent-600 peer-checked:to-alt-500 peer-checked:text-white peer-checked:shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   <option.icon size={16} aria-hidden="true" />
                   {option.label}
                 </span>
@@ -371,7 +371,7 @@ export default function CreatePost() {
                   className="peer sr-only"
                   {...register('condition')}
                 />
-                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-sm font-semibold text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-[#7c3aed] peer-checked:to-[#6366f1] peer-checked:text-white peer-checked:shadow-[0_0_22px_rgba(124,58,237,0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-[#a855f7] peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
+                <span className="flex h-11 items-center justify-center rounded-xl border border-neutral-200 bg-neutral-50 text-sm font-semibold text-neutral-600 transition-all duration-200 hover:border-neutral-300 hover:text-neutral-950 peer-checked:border-transparent peer-checked:bg-gradient-to-r peer-checked:from-accent-600 peer-checked:to-alt-500 peer-checked:text-white peer-checked:shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)] peer-focus-visible:ring-2 peer-focus-visible:ring-accent-400 peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-white">
                   {option.label}
                 </span>
               </label>
@@ -421,8 +421,8 @@ export default function CreatePost() {
                 <Field id={id('pickupPlace')} label="Pickup place" hint="(optional)" error={errors.pickupPlace?.message}><input id={id('pickupPlace')} maxLength={80} className={authFieldClass(Boolean(errors.pickupPlace))} {...register('pickupPlace')} /></Field>
                 <Field id={id('usageAge')} label="Usage age" hint="(optional)" error={errors.usageAge?.message}><input id={id('usageAge')} maxLength={40} placeholder="6 months / 2 years" className={authFieldClass(Boolean(errors.usageAge))} {...register('usageAge')} /></Field>
                 <Field id={id('accessories')} label="Accessories" hint="(optional)" error={errors.accessories?.message}><input id={id('accessories')} maxLength={120} className={authFieldClass(Boolean(errors.accessories))} {...register('accessories')} /></Field>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-[#7c3aed]" />Bill / warranty</label>
-                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-[#7c3aed]" />Negotiable</label>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('hasBill')} className="h-4 w-4 accent-accent-600" />Bill / warranty</label>
+                <label className="flex h-11 items-center gap-2 text-sm font-semibold text-neutral-700"><input type="checkbox" {...register('negotiable')} className="h-4 w-4 accent-accent-600" />Negotiable</label>
               </div>
             )}
           </div>

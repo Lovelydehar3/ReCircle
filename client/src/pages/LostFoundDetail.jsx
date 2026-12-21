@@ -19,7 +19,7 @@ const SECONDARY_BUTTON =
   'inline-flex h-11 flex-1 items-center justify-center rounded-full border border-neutral-300 bg-neutral-100 text-sm font-bold text-neutral-800 transition-all duration-200 hover:border-neutral-300 hover:bg-neutral-100 hover:text-neutral-950 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 const PRIMARY_BUTTON =
-  'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-sm font-bold text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
+  'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 text-sm font-bold text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
 function buildContactItem(contact) {
   const value = String(contact || '').trim();
@@ -100,7 +100,7 @@ export default function LostFoundDetail() {
           <button
             type="button"
             onClick={() => query.refetch()}
-            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+            className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
           >
             <RefreshCw size={16} aria-hidden="true" /> Retry
           </button>
@@ -140,7 +140,7 @@ export default function LostFoundDetail() {
                         onChange={(event) => setResolverName(event.target.value)}
                         maxLength={80}
                         placeholder="Name or email"
-                        className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm text-neutral-950 placeholder:text-neutral-400 transition-all duration-200 hover:border-neutral-300 focus:border-[#8b5cf6]/80 focus:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25"
+                        className="mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm text-neutral-950 placeholder:text-neutral-400 transition-all duration-200 hover:border-neutral-300 focus:border-accent-500/80 focus:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent-600/25"
                       />
                     </label>
                     <div className="flex gap-2">
@@ -165,7 +165,7 @@ export default function LostFoundDetail() {
                   <button
                     type="button"
                     onClick={() => setShowDone(true)}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 px-5 text-sm font-bold text-[#5b21b6] transition-all duration-200 hover:border-[#7c3aed]/40 hover:bg-[#6d28d9] hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 px-5 text-sm font-bold text-accent-800 transition-all duration-200 hover:border-accent-600/40 hover:bg-accent-700 hover:text-white hover:shadow-[0_0_24px_rgb(var(--accent-600-rgb)/0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -181,8 +181,8 @@ export default function LostFoundDetail() {
         alt={post.itemName}
         onError={() => setImageFailed(true)}
         fallback={
-          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.3),transparent_55%)] text-[#5b21b6]">
-            <span className="flex h-20 w-20 items-center justify-center rounded-[24px] border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_0_36px_rgba(124,58,237,0.35)] backdrop-blur-xl">
+          <div className="flex h-full w-full flex-col items-center justify-center gap-3 bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent-600-rgb)/0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgb(var(--alt-500-rgb)/0.3),transparent_55%)] text-accent-800">
+            <span className="flex h-20 w-20 items-center justify-center rounded-[24px] border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_0_36px_rgb(var(--accent-600-rgb)/0.35)] backdrop-blur-xl">
               <Search size={38} strokeWidth={1.8} aria-hidden="true" />
             </span>
             <span className="text-[10px] font-bold uppercase tracking-[0.18em] text-neutral-600">
@@ -197,8 +197,8 @@ export default function LostFoundDetail() {
           <span
             className={`rounded-full px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] ${
               post.kind === 'LOST'
-                ? 'border border-[#a855f7]/40 bg-[#7c3aed]/15 text-[#5b21b6]'
-                : 'bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-neutral-950 shadow-[0_0_18px_rgba(124,58,237,0.35)]'
+                ? 'border border-accent-400/40 bg-accent-600/15 text-accent-800'
+                : 'bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]'
             }`}
           >
             {post.kind}
@@ -224,7 +224,7 @@ export default function LostFoundDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-800">
               Details
             </h2>
             <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">

@@ -132,7 +132,7 @@ export default function TeamsFeed() {
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Retry
@@ -141,7 +141,7 @@ export default function TeamsFeed() {
         ) : null}
         {!query.isPending && !query.isError && items.length === 0 ? (
           <div className="rounded-[32px] border border-neutral-200 bg-white  px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.28)]">
               <Inbox size={28} aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">
@@ -152,7 +152,7 @@ export default function TeamsFeed() {
             </p>
             <Link
               to="/create/team"
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               Create a team post
             </Link>
@@ -170,7 +170,7 @@ export default function TeamsFeed() {
                 <Link
                   to={`/teams/${team._id}`}
                   state={{ from: '/teams' }}
-                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
                 >
                   <div className="relative flex aspect-[16/9] items-center justify-center overflow-hidden bg-neutral-50">
                     <div
@@ -179,9 +179,9 @@ export default function TeamsFeed() {
                     />
                     <span
                       aria-hidden="true"
-                      className="absolute -left-8 top-3 h-24 w-24 rounded-full bg-[#7c3aed]/35 blur-3xl"
+                      className="absolute -left-8 top-3 h-24 w-24 rounded-full bg-accent-600/35 blur-3xl"
                     />
-                    <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-neutral-300 bg-neutral-100 text-white shadow-[0_0_34px_rgba(124,58,237,0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:scale-110">
+                    <span className="relative flex h-16 w-16 items-center justify-center rounded-[20px] border border-neutral-300 bg-neutral-100 text-accent-700 shadow-[0_0_34px_rgb(var(--accent-600-rgb)/0.4)] backdrop-blur-xl transition-transform duration-500 group-hover:scale-110">
                       <Users size={30} strokeWidth={1.8} aria-hidden="true" />
                     </span>
                     <div
@@ -194,14 +194,14 @@ export default function TeamsFeed() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5 md:p-6">
-                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#5b21b6]">
+                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-800">
                       {team.hackathonName}
                     </h2>
                     <time
                       dateTime={team.eventDate}
                       className="mt-1.5 flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.1em] text-neutral-500"
                     >
-                      <CalendarDays size={13} aria-hidden="true" className="text-[#5b21b6]" />
+                      <CalendarDays size={13} aria-hidden="true" className="text-accent-800" />
                       {team.eventDate}
                     </time>
 
@@ -210,7 +210,7 @@ export default function TeamsFeed() {
                         {team.skillsNeeded.map((skillName) => (
                           <li
                             key={skillName}
-                            className="rounded-full border border-[#7c3aed]/25 bg-[#7c3aed]/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#5b21b6]"
+                            className="rounded-full border border-accent-600/25 bg-accent-600/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-accent-800"
                           >
                             {skillName}
                           </li>
@@ -228,7 +228,7 @@ export default function TeamsFeed() {
                     </p>
 
                     <div className="mt-auto pt-4">
-                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
+                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 text-xs font-bold uppercase tracking-[0.14em] text-accent-800 transition-all duration-300 group-hover:border-transparent group-hover:bg-accent-700 group-hover:text-white group-hover:shadow-[0_0_28px_rgb(var(--accent-600-rgb)/0.35)]">
                         View details
                       </span>
                     </div>

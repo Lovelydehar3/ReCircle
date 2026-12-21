@@ -37,7 +37,7 @@ export default function Navbar({ user, onLogout }) {
   const items = NAV_ITEMS.filter((item) => !item.adminOnly || user?.role === 'ADMIN');
 
   return (
-    <header className="sticky top-0 z-40 hidden border-b border-white/[0.08] bg-[#050505]/70 shadow-[0_12px_45px_-24px_rgba(124,58,237,0.6)] backdrop-blur-2xl md:block">
+    <header className="sticky top-0 z-40 hidden border-b border-white/[0.08] bg-[#050505]/70 shadow-[0_12px_45px_-24px_rgb(var(--accent-600-rgb)/0.6)] backdrop-blur-2xl md:block">
       <div className="mx-auto grid h-16 max-w-6xl grid-cols-[auto_1fr_auto] items-center gap-3 px-4 md:px-6">
         <div className="flex items-center gap-2">
           <Link
@@ -45,7 +45,7 @@ export default function Navbar({ user, onLogout }) {
             className="group flex shrink-0 items-center gap-2.5 rounded-xl"
             aria-label="ReCircle home"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-[#7c3aed] shadow-[0_0_24px_rgba(124,58,237,0.45)] transition-transform duration-300 group-hover:scale-110">
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white text-accent-600 shadow-[0_0_24px_rgb(var(--accent-600-rgb)/0.45)] transition-transform duration-300 group-hover:scale-110">
               <Recycle size={20} strokeWidth={2.5} aria-hidden="true" />
             </span>
             <span className="text-lg font-black uppercase leading-none tracking-[0.05em] text-white">
@@ -64,7 +64,7 @@ export default function Navbar({ user, onLogout }) {
                 title={item.label}
                 className={({ isActive }) =>
                   `group relative flex h-16 items-center gap-2 px-3 text-sm font-semibold transition-colors duration-200 ${
-                    isActive ? 'text-white' : 'text-white/60 hover:text-[#c4b5fd]'
+                    isActive ? 'text-white' : 'text-white/60 hover:text-accent-300'
                   }`
                 }
               >
@@ -75,7 +75,7 @@ export default function Navbar({ user, onLogout }) {
                       aria-hidden="true"
                       className={`transition-all duration-200 ${
                         isActive
-                          ? 'text-[#a855f7] drop-shadow-[0_0_10px_rgba(168,85,247,0.55)]'
+                          ? 'text-accent-400 drop-shadow-[0_0_10px_rgb(var(--accent-400-rgb)/0.55)]'
                           : 'group-hover:scale-110'
                       }`}
                     />
@@ -83,7 +83,7 @@ export default function Navbar({ user, onLogout }) {
                     {isActive ? (
                       <span
                         aria-hidden="true"
-                        className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-[#7c3aed] to-[#a855f7] shadow-[0_-2px_12px_rgba(168,85,247,0.7)]"
+                        className="absolute inset-x-3 bottom-0 h-[3px] rounded-t-full bg-gradient-to-r from-accent-600 to-accent-400 shadow-[0_-2px_12px_rgb(var(--accent-400-rgb)/0.7)]"
                       />
                     ) : null}
                   </>
@@ -94,7 +94,7 @@ export default function Navbar({ user, onLogout }) {
         </nav>
 
         <div className="flex items-center gap-3">
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#a855f7]/35 bg-gradient-to-br from-[#7c3aed] to-[#6366f1] text-xs font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgba(124,58,237,0.35)]">
+          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-400/35 bg-gradient-to-br from-accent-600 to-alt-500 text-xs font-bold uppercase tracking-wide text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]">
             {getInitials(user?.name)}
           </span>
           <div className="hidden max-w-[150px] leading-tight lg:block">

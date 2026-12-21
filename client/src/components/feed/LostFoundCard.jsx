@@ -15,7 +15,7 @@ export default function LostFoundCard({ post, index = 0 }) {
       <Link
         to={`/lost-found/${post._id}`}
         state={{ from: `${location.pathname}${location.search}` }}
-        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
       >
         <div className="relative aspect-video overflow-hidden bg-neutral-50">
           {post.imageUrl && !imageFailed ? (
@@ -28,8 +28,8 @@ export default function LostFoundCard({ post, index = 0 }) {
               alt={post.itemName}
             />
           ) : (
-            <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgba(124,58,237,0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgba(99,102,241,0.3),transparent_55%)] transition-transform duration-700 ease-out group-hover:scale-110">
-              <span className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_0_32px_rgba(124,58,237,0.35)] backdrop-blur-xl">
+            <div className="flex h-full w-full items-center justify-center bg-[radial-gradient(circle_at_30%_20%,rgb(var(--accent-600-rgb)/0.4),transparent_55%),radial-gradient(circle_at_80%_80%,rgb(var(--alt-500-rgb)/0.3),transparent_55%)] transition-transform duration-700 ease-out group-hover:scale-110">
+              <span className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-neutral-300 bg-neutral-100 text-neutral-950 shadow-[0_0_32px_rgb(var(--accent-600-rgb)/0.35)] backdrop-blur-xl">
                 <Search size={30} strokeWidth={1.8} aria-hidden="true" />
               </span>
             </div>
@@ -41,8 +41,8 @@ export default function LostFoundCard({ post, index = 0 }) {
           <span
             className={`absolute left-3 top-3 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-md ${
               isLost
-                ? 'border border-[#8430f5]/25 bg-[#8430f5]/10 text-[#5b21b6]'
-                : 'border-[#a855f7]/40 bg-[#7c3aed]/80 text-white shadow-[0_0_20px_rgba(124,58,237,0.4)]'
+                ? 'border border-accent-600/25 bg-accent-600/10 text-accent-800'
+                : 'border-accent-400/40 bg-accent-600/80 text-white shadow-[0_0_20px_rgb(var(--accent-600-rgb)/0.4)]'
             }`}
           >
             {kind}
@@ -55,16 +55,16 @@ export default function LostFoundCard({ post, index = 0 }) {
         </div>
 
         <div className="flex flex-1 flex-col p-5 md:p-8">
-          <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#7c3aed]">
+          <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-600">
             {post.itemName}
           </h2>
           <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
             <p className="flex items-center gap-1.5 truncate">
-              <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+              <MapPin size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
               <span className="truncate">{post.place}</span>
             </p>
             <p className="flex items-center gap-1.5 truncate">
-              <CalendarDays size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+              <CalendarDays size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
               <time dateTime={post.eventDate} className="truncate">
                 {post.eventDate}
               </time>
@@ -76,7 +76,7 @@ export default function LostFoundCard({ post, index = 0 }) {
               .join(' · ')}
           </p>
           <div className="mt-auto pt-4">
-            <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
+            <span className="flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 text-xs font-bold uppercase tracking-[0.14em] text-accent-800 transition-all duration-300 group-hover:border-transparent group-hover:bg-accent-700 group-hover:text-white group-hover:shadow-[0_0_28px_rgb(var(--accent-600-rgb)/0.35)]">
               View details
             </span>
           </div>

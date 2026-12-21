@@ -70,7 +70,7 @@ function NotFoundState({ onBack }) {
     <section className="mx-auto w-full max-w-[1100px] px-4 sm:px-6 lg:px-8">
       <BackButton onBack={onBack} />
       <div className="cinematic-card mt-4 rounded-[32px] border-neutral-200 bg-white px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+        <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.28)]">
           <Inbox size={28} aria-hidden="true" />
         </span>
         <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">Post not found</h2>
@@ -100,7 +100,7 @@ function ErrorState({ message, onRetry, onBack }) {
         <button
           type="button"
           onClick={onRetry}
-          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+          className="mt-6 inline-flex h-11 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
         >
           <RefreshCw size={16} aria-hidden="true" />
           Retry
@@ -209,7 +209,7 @@ export default function PostDetail() {
               <div className={contactItems.length > 0 ? 'mt-5 border-t border-neutral-200 pt-5' : ''}>
                 {showDoneForm ? (
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
-                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#5b21b6]">
+                    <h2 className="text-sm font-black uppercase tracking-[0.14em] text-accent-800">
                       Mark deal as done
                     </h2>
                     <DoneForm post={post} onCancel={() => setDoneFormFor(null)} />
@@ -218,7 +218,7 @@ export default function PostDetail() {
                   <button
                     type="button"
                     onClick={() => setDoneFormFor(post._id)}
-                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 px-5 text-sm font-bold text-[#5b21b6] transition-all duration-200 hover:border-[#7c3aed]/40 hover:bg-[#6d28d9] hover:text-white hover:shadow-[0_0_24px_rgba(124,58,237,0.3)] active:scale-95 sm:w-auto"
+                    className="inline-flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 px-5 text-sm font-bold text-accent-800 transition-all duration-200 hover:border-accent-600/40 hover:bg-accent-700 hover:text-white hover:shadow-[0_0_24px_rgb(var(--accent-600-rgb)/0.3)] active:scale-95 sm:w-auto"
                   >
                     Mark as done
                   </button>
@@ -238,11 +238,11 @@ export default function PostDetail() {
 
       <div className="flex min-w-0 flex-col gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-950 shadow-[0_0_18px_rgba(124,58,237,0.35)]">
+          <span className="rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]">
             {post.type}
           </span>
           {post.category ? (
-            <span className="rounded-full border border-[#a855f7]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b21b6]">
+            <span className="rounded-full border border-accent-400/35 bg-accent-600/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-800">
               {post.category.replace('_', ' ')}
             </span>
           ) : null}
@@ -268,7 +268,7 @@ export default function PostDetail() {
                 ? 'text-emerald-400'
                 : priceDisplay.tone === 'free'
                   ? 'text-emerald-400'
-                  : 'text-[#5b21b6]'
+                  : 'text-accent-800'
             }`}
           >
             {isDone ? 'Done' : priceDisplay.text}
@@ -279,7 +279,7 @@ export default function PostDetail() {
 
         {post.description ? (
           <div>
-            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
+            <h2 className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-800">
               About
             </h2>
             <p className="mt-1.5 whitespace-pre-line break-words text-sm leading-relaxed text-neutral-600">

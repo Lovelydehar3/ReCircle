@@ -14,10 +14,10 @@ export default function NotFound() {
         <div className="glow-indigo bottom-[-8rem] right-[-6rem] h-[22rem] w-[22rem] rounded-full blur-3xl" />
       </div>
 
-      <span className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-[#7c3aed] shadow-[0_0_40px_rgba(124,58,237,0.5)]">
+      <span className="flex h-16 w-16 items-center justify-center rounded-[22px] bg-white text-accent-600 shadow-[0_0_40px_rgb(var(--accent-600-rgb)/0.5)]">
         <Recycle size={30} strokeWidth={2.5} aria-hidden="true" />
       </span>
-      <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.26em] text-[#c4b5fd]">404</p>
+      <p className="mt-6 text-[11px] font-bold uppercase tracking-[0.26em] text-accent-300">404</p>
       <h1 className="mt-2 max-w-lg text-3xl font-black uppercase tracking-tight text-white md:text-4xl">
         This page has been recycled
       </h1>
@@ -26,7 +26,7 @@ export default function NotFound() {
       </p>
       <Link
         to="/"
-        className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-white shadow-[0_10px_32px_rgba(124,58,237,0.4)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_14px_40px_rgba(124,58,237,0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95"
+        className="mt-8 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-6 text-sm font-bold text-white shadow-[0_10px_32px_rgb(var(--accent-600-rgb)/0.4)] transition-all duration-200 hover:brightness-110 hover:shadow-[0_14px_40px_rgb(var(--accent-600-rgb)/0.55)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 active:scale-95"
       >
         <ArrowLeft size={18} aria-hidden="true" />
         Back to home

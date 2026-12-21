@@ -56,7 +56,7 @@ export function SearchBar({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="block h-11 w-full rounded-full border border-neutral-300 bg-white pl-11 pr-11 text-sm text-neutral-950 placeholder:text-neutral-500 [color-scheme:light] transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none hover:border-neutral-400 focus:border-[#7c3aed] focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgba(124,58,237,0.2)]"
+        className="block h-11 w-full rounded-full border border-neutral-300 bg-white pl-11 pr-11 text-sm text-neutral-950 placeholder:text-neutral-500 [color-scheme:light] transition-all duration-200 [&::-webkit-search-cancel-button]:appearance-none hover:border-neutral-400 focus:border-accent-600 focus:bg-white focus:outline-none focus:shadow-[0_0_0_3px_rgb(var(--accent-600-rgb)/0.2)]"
       />
       {value ? (
         <button
@@ -90,11 +90,11 @@ export function SearchBar({
 }
 
 const PILL_BASE =
-  'inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[10px] font-bold uppercase tracking-[0.08em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] sm:h-9 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]';
+  'inline-flex h-8 shrink-0 items-center justify-center whitespace-nowrap rounded-full border px-3 text-[10px] font-bold uppercase tracking-[0.08em] transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:h-9 sm:px-4 sm:text-[11px] sm:tracking-[0.12em]';
 const PILL_INACTIVE =
   'border-white/10 bg-white/[0.04] text-white/65 hover:border-white/25 hover:bg-white/[0.06] hover:text-white';
 const PILL_ACTIVE =
-  'border-transparent bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-white shadow-[0_0_22px_rgba(124,58,237,0.35)]';
+  'border-transparent bg-gradient-to-r from-accent-600 to-alt-500 text-white shadow-[0_0_22px_rgb(var(--accent-600-rgb)/0.35)]';
 
 export function FilterPills({ options, value, onChange, ariaLabel = 'Filter options', className = '' }) {
   return (
@@ -179,16 +179,16 @@ export function CategorySelect({
         aria-controls={open ? listboxId : undefined}
         aria-label={ariaLabel}
         onClick={() => setOpen((current) => !current)}
-        className={`flex h-10 w-full appearance-none items-center justify-between gap-2 rounded-full border px-4 text-left text-[13px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#a855f7]/50 ${
+        className={`flex h-10 w-full appearance-none items-center justify-between gap-2 rounded-full border px-4 text-left text-[13px] font-medium transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-accent-400/50 ${
           open
-            ? 'border-[#7c3aed]/70 bg-[#7c3aed]/10 text-white shadow-[0_0_0_3px_rgba(124,58,237,0.15)]'
-            : 'border-white/10 bg-white/[0.04] hover:border-white/25 focus-visible:border-[#7c3aed]/70'
+            ? 'border-accent-600/70 bg-accent-600/10 text-white shadow-[0_0_0_3px_rgb(var(--accent-600-rgb)/0.15)]'
+            : 'border-white/10 bg-white/[0.04] hover:border-white/25 focus-visible:border-accent-600/70'
         } ${selected ? 'text-white' : 'text-white/55'}`}
       >
         <span className="truncate">{displayLabel}</span>
         <span
           aria-hidden="true"
-          className={`text-[10px] text-white/50 transition-transform duration-200 ${open ? 'rotate-180 text-[#a855f7]' : ''}`}
+          className={`text-[10px] text-white/50 transition-transform duration-200 ${open ? 'rotate-180 text-accent-400' : ''}`}
         >
           ▾
         </span>
@@ -210,15 +210,15 @@ export function CategorySelect({
                   role="option"
                   aria-selected={active}
                   onClick={() => handleSelect(option.value)}
-                  className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-[#a855f7] ${
+                  className={`flex min-h-9 w-full items-center justify-between gap-2 rounded-xl px-3 py-2 text-left text-[13px] font-medium transition-colors duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent-400 ${
                     active
-                      ? 'bg-[#7c3aed]/15 text-[#c4b5fd]'
+                      ? 'bg-accent-600/15 text-accent-300'
                       : 'text-neutral-600 hover:bg-neutral-100 hover:text-neutral-950'
                   }`}
                 >
                   <span className="truncate">{option.label}</span>
                   {active ? (
-                    <Check size={14} aria-hidden="true" className="shrink-0 text-[#a855f7]" />
+                    <Check size={14} aria-hidden="true" className="shrink-0 text-accent-400" />
                   ) : null}
                 </button>
               </li>

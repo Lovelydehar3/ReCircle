@@ -10,7 +10,7 @@ import { getInitials } from '../lib/postFormat';
 import { applyToTeam, decideTeamRequest, getTeamById, getTeamRequests, markTeamDone } from '../lib/simpleFeaturesApi';
 
 const INPUT_CLASS =
-  'mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm text-neutral-950 placeholder:text-neutral-400  transition-all duration-200 hover:border-neutral-300 focus:border-[#8b5cf6]/80 focus:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-[#7c3aed]/25';
+  'mt-1.5 h-11 w-full rounded-xl border border-neutral-200 bg-neutral-50 px-3.5 text-sm text-neutral-950 placeholder:text-neutral-400  transition-all duration-200 hover:border-neutral-300 focus:border-accent-500/80 focus:bg-neutral-100 focus:outline-none focus:ring-2 focus:ring-accent-600/25';
 
 const PANEL_CLASS = 'rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5';
 
@@ -106,7 +106,7 @@ export default function TeamDetail() {
       <button
         type="button"
         onClick={() => navigate(location.state?.from || '/teams')}
-        className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-xs font-bold uppercase tracking-[0.12em] text-neutral-700 backdrop-blur-xl transition-all duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7] active:scale-95"
+        className="inline-flex h-10 items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-4 text-xs font-bold uppercase tracking-[0.12em] text-neutral-700 backdrop-blur-xl transition-all duration-200 hover:border-accent-600/50 hover:bg-accent-600/10 hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 active:scale-95"
       >
         <ArrowLeft size={16} aria-hidden="true" /> Back
       </button>
@@ -118,10 +118,10 @@ export default function TeamDetail() {
         <div className="flex items-start justify-between gap-4">
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-950 shadow-[0_0_18px_rgba(124,58,237,0.35)]">
+              <span className="rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-white shadow-[0_0_18px_rgb(var(--accent-600-rgb)/0.35)]">
                 {team.mode}
               </span>
-              <span className="rounded-full border border-[#a855f7]/35 bg-[#7c3aed]/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#5b21b6]">
+              <span className="rounded-full border border-accent-400/35 bg-accent-600/12 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-accent-800">
                 {team.spotsNeeded} spot{team.spotsNeeded === 1 ? '' : 's'}
               </span>
               <span className="rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-neutral-600">
@@ -132,11 +132,11 @@ export default function TeamDetail() {
               {team.hackathonName}
             </h1>
             <time dateTime={team.eventDate} className="mt-2 inline-flex items-center gap-1.5 text-sm text-neutral-500">
-              <Calendar size={14} aria-hidden="true" className="text-[#7c3aed]" />
+              <Calendar size={14} aria-hidden="true" className="text-accent-600" />
               {team.eventDate}
             </time>
           </div>
-          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_26px_rgba(124,58,237,0.28)]">
+          <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_26px_rgb(var(--accent-600-rgb)/0.28)]">
             <Users size={22} aria-hidden="true" />
           </span>
         </div>
@@ -149,14 +149,14 @@ export default function TeamDetail() {
 
         {team.skillsNeeded?.length ? (
           <div className="mt-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#5b21b6]">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-accent-800">
               Skills needed
             </p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {team.skillsNeeded.map((skillName) => (
                 <li
                   key={skillName}
-                  className="rounded-full border border-[#7c3aed]/25 bg-[#7c3aed]/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-[#5b21b6]"
+                  className="rounded-full border border-accent-600/25 bg-accent-600/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.08em] text-accent-800"
                 >
                   {skillName}
                 </li>
@@ -168,7 +168,7 @@ export default function TeamDetail() {
         <div className="mt-5 flex items-center gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5">
           <span
             aria-hidden="true"
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-xs font-bold text-[#5b21b6]"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-accent-600/35 bg-gradient-to-br from-accent-600/30 to-alt-500/15 text-xs font-bold text-accent-800"
           >
             {getInitials(team.owner?.name || '')}
           </span>
@@ -196,7 +196,7 @@ export default function TeamDetail() {
         {!isOwner && team.status === 'ACTIVE' ? (
           team.myRequestStatus === 'NONE' ? (
             <div className={`mt-6 space-y-4 ${PANEL_CLASS}`}>
-              <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#5b21b6]">
+              <h2 className="text-sm font-black uppercase tracking-[0.14em] text-accent-800">
                 Request to join
               </h2>
               <label className="block">
@@ -239,9 +239,9 @@ export default function TeamDetail() {
               </button>
             </div>
           ) : (
-            <div className="mt-6 rounded-2xl border border-[#a855f7]/30 bg-[#7c3aed]/10 p-4">
-              <p className="text-sm font-semibold text-[#5b21b6]">
-                Request status: <span className="text-[#5b21b6]">{team.myRequestStatus}</span>
+            <div className="mt-6 rounded-2xl border border-accent-400/30 bg-accent-600/10 p-4">
+              <p className="text-sm font-semibold text-accent-800">
+                Request status: <span className="text-accent-800">{team.myRequestStatus}</span>
               </p>
             </div>
           )
@@ -250,7 +250,7 @@ export default function TeamDetail() {
         {isOwner ? (
           <div className="mt-6 space-y-4 border-t border-neutral-200 pt-6">
             <div>
-              <h2 className="text-sm font-black uppercase tracking-[0.14em] text-[#5b21b6]">
+              <h2 className="text-sm font-black uppercase tracking-[0.14em] text-accent-800">
                 Requests
               </h2>
               {requestsQuery.isPending ? (
@@ -276,7 +276,7 @@ export default function TeamDetail() {
                     {request.message ? (
                       <p className="mt-2 text-sm text-neutral-600">{request.message}</p>
                     ) : null}
-                    <p className="mt-2 break-words text-sm font-semibold text-[#5b21b6]">
+                    <p className="mt-2 break-words text-sm font-semibold text-accent-800">
                       Contact: {request.contact}
                     </p>
                     {request.status === 'PENDING' ? (
@@ -291,7 +291,7 @@ export default function TeamDetail() {
                         <button
                           type="button"
                           onClick={() => decide(request._id, 'ACCEPTED')}
-                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] text-xs font-bold uppercase tracking-[0.08em] text-neutral-950 shadow-[0_6px_20px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+                          className="inline-flex h-10 items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 text-xs font-bold uppercase tracking-[0.08em] text-white shadow-[0_6px_20px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
                         >
                           <Check size={15} aria-hidden="true" /> Accept
                         </button>

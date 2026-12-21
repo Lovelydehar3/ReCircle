@@ -236,7 +236,7 @@ export default function Home() {
                 role="status"
                 className="flex items-center justify-center gap-2 py-6 text-xs font-semibold uppercase tracking-[0.14em] text-white/60"
               >
-                <LoaderCircle size={16} aria-hidden="true" className="animate-spin text-[#a855f7]" />
+                <LoaderCircle size={16} aria-hidden="true" className="animate-spin text-accent-400" />
                 Loading more…
               </p>
             ) : null}

@@ -57,7 +57,7 @@ export default function FeedFilters({
         <button
           type="button"
           onClick={onClearFilters}
-          className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors duration-200 hover:border-[#7c3aed]/50 hover:bg-[#7c3aed]/10 hover:text-white"
+          className="h-9 rounded-full border border-white/10 bg-white/[0.04] px-4 text-[11px] font-bold uppercase tracking-[0.12em] text-white/70 transition-colors duration-200 hover:border-accent-600/50 hover:bg-accent-600/10 hover:text-white"
         >
           Clear filters
         </button>

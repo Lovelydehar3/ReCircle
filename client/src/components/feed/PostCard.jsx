@@ -19,13 +19,13 @@ export default function PostCard({ post, index = 0 }) {
       <Link
         to={`/post/${post._id}`}
         state={{ from: `${location.pathname}${location.search}` }}
-        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+        className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
       >
         <div className="flex items-center justify-between gap-2 px-4 pb-3 pt-4 md:px-5">
           <div className="flex min-w-0 items-center gap-2.5">
             <span
               aria-hidden="true"
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-[#7c3aed]/35 bg-gradient-to-br from-[#7c3aed]/30 to-[#6366f1]/15 text-[11px] font-bold text-[#5b21b6]"
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-accent-600/35 bg-gradient-to-br from-accent-600/30 to-alt-500/15 text-[11px] font-bold text-accent-800"
             >
               {getInitials(owner.name)}
             </span>
@@ -70,7 +70,7 @@ export default function PostCard({ post, index = 0 }) {
             className={`absolute left-3 top-3 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.12em] backdrop-blur-md ${
               isRequest
                 ? 'border-white/15 bg-black/55 text-white'
-                : 'border-[#a855f7]/40 bg-[#7c3aed]/80 text-white shadow-[0_0_20px_rgba(124,58,237,0.4)]'
+                : 'border-accent-400/40 bg-accent-600/80 text-white shadow-[0_0_20px_rgb(var(--accent-600-rgb)/0.4)]'
             }`}
           >
             <Tag size={11} aria-hidden="true" />
@@ -88,35 +88,35 @@ export default function PostCard({ post, index = 0 }) {
         </div>
 
         <div className="flex flex-1 flex-col p-5 md:p-8">
-          <h3 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#7c3aed]">
+          <h3 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-600">
             {post.title}
           </h3>
           <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
             <p className="flex items-center gap-1.5 truncate">
-              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+              <PackageCheck size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
               <span className="truncate font-medium uppercase tracking-[0.06em]">
                 {post.category ? post.category : 'Other'}
               </span>
             </p>
             {post.condition ? (
               <p className="flex items-center gap-1.5 truncate">
-                <Tag size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                <Tag size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
                 <span className="truncate">{post.condition.replace('_', ' ')}</span>
               </p>
             ) : null}
             {post.pickupPlace ? (
               <p className="flex items-center gap-1.5 truncate">
-                <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+                <MapPin size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
                 <span className="truncate">{post.pickupPlace}</span>
               </p>
             ) : null}
             <p className="flex items-center gap-1.5 truncate">
-              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-[#7c3aed]" />
+              <CalendarClock size={13} aria-hidden="true" className="shrink-0 text-accent-600" />
               <span className="truncate">{relativeTime(post.createdAt)}</span>
             </p>
           </div>
           <div className="mt-auto pt-4">
-            <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
+            <span className="flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 text-xs font-bold uppercase tracking-[0.14em] text-accent-800 transition-all duration-300 group-hover:border-transparent group-hover:bg-accent-700 group-hover:text-white group-hover:shadow-[0_0_28px_rgb(var(--accent-600-rgb)/0.35)]">
               View details
             </span>
           </div>

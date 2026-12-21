@@ -27,7 +27,7 @@ function LostFoundArt() {
       className="flex h-full w-full items-center justify-center "
       aria-hidden="true"
     >
-      <span className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-neutral-300 bg-neutral-100 text-white shadow-[0_0_32px_rgba(124,58,237,0.35)] backdrop-blur-xl">
+      <span className="flex h-16 w-16 items-center justify-center rounded-[22px] border border-neutral-300 bg-neutral-100 text-accent-700 shadow-[0_0_32px_rgb(var(--accent-600-rgb)/0.35)] backdrop-blur-xl">
         <Search size={28} strokeWidth={1.8} />
       </span>
     </div>
@@ -149,7 +149,7 @@ export default function LostFoundFeed() {
             <button
               type="button"
               onClick={() => query.refetch()}
-              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-5 text-xs font-bold uppercase tracking-[0.12em] text-neutral-950 shadow-[0_8px_24px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-4 inline-flex h-10 items-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-5 text-xs font-bold uppercase tracking-[0.12em] text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               <RefreshCw size={14} aria-hidden="true" />
               Retry
@@ -158,7 +158,7 @@ export default function LostFoundFeed() {
         ) : null}
         {!query.isPending && !query.isError && items.length === 0 ? (
           <div className="rounded-[32px] border border-neutral-200 bg-white  px-6 py-12 text-center shadow-[0_32px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
-            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-[#7c3aed]/35 bg-[#7c3aed]/15 text-[#5b21b6] shadow-[0_0_30px_rgba(124,58,237,0.28)]">
+            <span className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-accent-600/35 bg-accent-600/15 text-accent-800 shadow-[0_0_30px_rgb(var(--accent-600-rgb)/0.28)]">
               <Inbox size={28} aria-hidden="true" />
             </span>
             <h2 className="mt-5 text-xl font-black uppercase tracking-tight text-neutral-950">
@@ -169,7 +169,7 @@ export default function LostFoundFeed() {
             </p>
             <Link
               to="/create/lost-found"
-              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-[#7c3aed] to-[#6366f1] px-6 text-sm font-bold text-neutral-950 shadow-[0_8px_28px_rgba(124,58,237,0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
+              className="mt-6 inline-flex h-11 items-center justify-center rounded-full bg-gradient-to-r from-accent-600 to-alt-500 px-6 text-sm font-bold text-white shadow-[0_8px_28px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95"
             >
               Create a post
             </Link>
@@ -188,7 +188,7 @@ export default function LostFoundFeed() {
                 <Link
                   to={`/lost-found/${post._id}`}
                   state={{ from: '/lost-found' }}
-                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#a855f7]"
+                  className="cinematic-card group flex h-full w-full flex-col overflow-hidden rounded-[28px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400"
                 >
                   <div className="relative aspect-video overflow-hidden bg-neutral-50">
                     {post.imageUrl ? (
@@ -214,8 +214,8 @@ export default function LostFoundFeed() {
                     <span
                       className={`absolute left-3 top-3 rounded-full border px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] backdrop-blur-md ${
                         post.kind === 'LOST'
-                          ? 'border border-[#8430f5]/25 bg-[#8430f5]/10 text-[#5b21b6]'
-                          : 'border-[#a855f7]/40 bg-[#7c3aed]/80 text-white shadow-[0_0_20px_rgba(124,58,237,0.4)]'
+                          ? 'border border-accent-600/25 bg-accent-600/10 text-accent-800'
+                          : 'border-accent-400/40 bg-accent-600/80 text-white shadow-[0_0_20px_rgb(var(--accent-600-rgb)/0.4)]'
                       }`}
                     >
                       {post.kind}
@@ -226,16 +226,16 @@ export default function LostFoundFeed() {
                   </div>
 
                   <div className="flex flex-1 flex-col p-5 md:p-6">
-                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-[#5b21b6]">
+                    <h2 className="truncate text-base font-bold leading-snug tracking-tight text-neutral-950 transition-colors duration-200 group-hover:text-accent-800">
                       {post.itemName}
                     </h2>
                     <div className="mt-2.5 space-y-1.5 text-xs text-neutral-600">
                       <p className="flex items-center gap-1.5 truncate">
-                        <MapPin size={13} aria-hidden="true" className="shrink-0 text-[#5b21b6]" />
+                        <MapPin size={13} aria-hidden="true" className="shrink-0 text-accent-800" />
                         <span className="truncate">{post.place}</span>
                       </p>
                       <p className="flex items-center gap-1.5 truncate">
-                        <CalendarDays size={13} aria-hidden="true" className="shrink-0 text-[#5b21b6]" />
+                        <CalendarDays size={13} aria-hidden="true" className="shrink-0 text-accent-800" />
                         <time dateTime={post.eventDate} className="truncate">
                           {post.eventDate}
                         </time>
@@ -247,7 +247,7 @@ export default function LostFoundFeed() {
                         .join(' · ')}
                     </p>
                     <div className="mt-auto pt-4">
-                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-[#8430f5]/25 bg-[#8430f5]/10 text-xs font-bold uppercase tracking-[0.14em] text-[#5b21b6] transition-all duration-300 group-hover:border-transparent group-hover:bg-[#6d28d9] group-hover:text-white group-hover:shadow-[0_0_28px_rgba(124,58,237,0.35)]">
+                      <span className="flex h-11 w-full items-center justify-center rounded-full border border-accent-600/25 bg-accent-600/10 text-xs font-bold uppercase tracking-[0.14em] text-accent-800 transition-all duration-300 group-hover:border-transparent group-hover:bg-accent-700 group-hover:text-white group-hover:shadow-[0_0_28px_rgb(var(--accent-600-rgb)/0.35)]">
                         View details
                       </span>
                     </div>

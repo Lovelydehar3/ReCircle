@@ -2,16 +2,16 @@
 // Each category gets its own tint so the feed reads like a visual grid.
 
 const TINTS = {
-  PHONE: ['#4c1d95', '#a855f7'],
-  LAPTOP: ['#1e3a8a', '#6366f1'],
-  TABLET: ['#5b21b6', '#c084fc'],
+  PHONE: ['var(--color-accent-900)', 'var(--color-accent-400)'],
+  LAPTOP: ['#1e3a8a', 'var(--color-alt-500)'],
+  TABLET: ['var(--color-accent-800)', '#c084fc'],
   CHARGER: ['#064e3b', '#34d399'],
   EARPHONES: ['#831843', '#f472b6'],
   BATTERY: ['#78350f', '#fbbf24'],
   ACCESSORY: ['#134e4a', '#2dd4bf'],
   ASSIGNMENT: ['#3f3f46', '#a1a1aa'],
-  BOOKS: ['#4c1d95', '#a855f7'],
-  PYQ: ['#27272a', '#8b5cf6'],
+  BOOKS: ['var(--color-accent-900)', 'var(--color-accent-400)'],
+  PYQ: ['#27272a', 'var(--color-accent-500)'],
   DRAFTER: ['#27272a', '#d4d4d8'],
   OTHER: ['#27272a', '#a1a1aa'],
 };
