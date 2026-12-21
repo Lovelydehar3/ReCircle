@@ -30,6 +30,11 @@ export async function createPost(payload) {
   return data.post;
 }
 
+export async function updatePost(id, payload) {
+  const data = await apiRequest(`/posts/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload });
+  return data.post;
+}
+
 export async function getPostById(id, { signal } = {}) {
   const data = await apiRequest(`/posts/${encodeURIComponent(id)}`, { signal });
   return data.post;

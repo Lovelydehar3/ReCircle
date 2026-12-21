@@ -40,12 +40,15 @@ export default function App() {
               <Route path="/home" element={<Home />} />
               <Route path="/study" element={<Study />} />
               <Route path="/create" element={<CreatePost />} />
+              <Route path="/post/:id/edit" element={<CreatePost />} />
               <Route path="/post/:id" element={<PostDetail />} />
               <Route path="/dashboard" element={<Dashboard />} />
               <Route path="/lost-found" element={<LostFoundFeed />} />
+              <Route path="/lost-found/:id/edit" element={<CreateLostFound />} />
               <Route path="/lost-found/:id" element={<LostFoundDetail />} />
               <Route path="/create/lost-found" element={<CreateLostFound />} />
               <Route path="/teams" element={<TeamsFeed />} />
+              <Route path="/teams/:id/edit" element={<CreateTeam />} />
               <Route path="/teams/:id" element={<TeamDetail />} />
               <Route path="/create/team" element={<CreateTeam />} />
               <Route element={<ProtectedRoute adminOnly />}>

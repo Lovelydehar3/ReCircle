@@ -127,7 +127,7 @@ export default function Home() {
       getFeedPage({
         cursor: pageParam,
         signal,
-        type,
+        type: type === 'FREE_ONLY' ? '' : type,
         category,
         free: type === 'FREE_ONLY',
         section: 'ELECTRONICS',

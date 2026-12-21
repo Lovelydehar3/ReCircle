@@ -164,6 +164,7 @@ export function DashboardListRow({
   priceLabel,
   priceValue,
   priceTone = 'text-neutral-950',
+  editTo,
   index = 0,
 }) {
   const inner = (
@@ -220,16 +221,29 @@ export function DashboardListRow({
   );
 
   const rowCls =
-    'cinematic-card group flex items-center gap-3.5 rounded-[24px] border-neutral-200 bg-white p-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:gap-4 sm:p-5';
+    'cinematic-card group flex items-center gap-3.5 rounded-[24px] border-neutral-200 bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent-400 sm:gap-4';
 
   return (
     <m.li {...cardReveal} transition={cardRevealTransition(index)}>
-      {to ? (
-        <Link to={to} state={state} className={rowCls}>
+      {editTo && to ? (
+        <div className={`${rowCls} p-0`}>
+          <Link to={to} state={state} className="flex min-w-0 flex-1 items-center gap-3.5 p-4 sm:gap-4 sm:p-5">
+            {inner}
+          </Link>
+          <Link
+            to={editTo}
+            aria-label={`Edit ${title}`}
+            className="mr-3 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-accent-600/25 bg-accent-600/10 px-3 text-xs font-bold text-accent-800 hover:bg-accent-700 hover:text-white sm:mr-4 sm:px-4"
+          >
+            Edit
+          </Link>
+        </div>
+      ) : to ? (
+        <Link to={to} state={state} className={`${rowCls} p-4 sm:p-5`}>
           {inner}
         </Link>
       ) : (
-        <div className={rowCls}>{inner}</div>
+        <div className={`${rowCls} p-4 sm:p-5`}>{inner}</div>
       )}
     </m.li>
   );

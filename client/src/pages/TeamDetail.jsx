@@ -2,11 +2,12 @@ import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { m } from 'framer-motion';
-import { ArrowLeft, Calendar, Check, LoaderCircle, Users, X } from 'lucide-react';
+import { ArrowLeft, Calendar, Check, LoaderCircle, Mail, Pencil, Users, X } from 'lucide-react';
 import { useAuth } from '../hooks/useAuth';
 import { useToast } from '../hooks/useToast';
 import { fadeUp } from '../lib/motion';
 import { getInitials } from '../lib/postFormat';
+import { ContactSection } from '../components/detail/DetailLayout';
 import { applyToTeam, decideTeamRequest, getTeamById, getTeamRequests, markTeamDone } from '../lib/simpleFeaturesApi';
 
 const INPUT_CLASS =
@@ -183,13 +184,16 @@ export default function TeamDetail() {
         </div>
 
         {team.ownerContact ? (
-          <div className="mt-5 rounded-2xl border border-emerald-500/25 bg-emerald-500/[0.08] p-4">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-emerald-400">
-              Owner contact
-            </p>
-            <p className="mt-1.5 break-words text-sm font-semibold text-neutral-950">
-              {team.ownerContact}
-            </p>
+          <div className="mt-5">
+            <ContactSection
+              heading="Owner contact"
+              items={[{
+                key: 'owner-email',
+                icon: Mail,
+                href: `mailto:${team.ownerContact}`,
+                text: `Email: ${team.ownerContact}`,
+              }]}
+            />
           </div>
         ) : null}
 
@@ -249,6 +253,15 @@ export default function TeamDetail() {
 
         {isOwner ? (
           <div className="mt-6 space-y-4 border-t border-neutral-200 pt-6">
+            {team.status === 'ACTIVE' ? (
+              <button
+                type="button"
+                onClick={() => navigate(`/teams/${id}/edit`)}
+                className="inline-flex h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-700 hover:bg-neutral-50"
+              >
+                <Pencil size={15} aria-hidden="true" /> Edit team
+              </button>
+            ) : null}
             <div>
               <h2 className="text-sm font-black uppercase tracking-[0.14em] text-accent-800">
                 Requests
@@ -276,9 +289,7 @@ export default function TeamDetail() {
                     {request.message ? (
                       <p className="mt-2 text-sm text-neutral-600">{request.message}</p>
                     ) : null}
-                    <p className="mt-2 break-words text-sm font-semibold text-accent-800">
-                      Contact: {request.contact}
-                    </p>
+
                     {request.status === 'PENDING' ? (
                       <div className="mt-3 grid grid-cols-2 gap-2">
                         <button

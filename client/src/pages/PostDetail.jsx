@@ -7,6 +7,7 @@ import {
   Inbox,
   Mail,
   Phone,
+  Pencil,
   RefreshCw,
   X,
 } from 'lucide-react';
@@ -207,6 +208,13 @@ export default function PostDetail() {
 
             {isOwner && post.status === 'ACTIVE' ? (
               <div className={contactItems.length > 0 ? 'mt-5 border-t border-neutral-200 pt-5' : ''}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/post/${post._id}/edit`)}
+                  className="mb-3 inline-flex h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-700 hover:bg-neutral-50"
+                >
+                  <Pencil size={15} aria-hidden="true" /> Edit post
+                </button>
                 {showDoneForm ? (
                   <div className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
                     <h2 className="text-sm font-black uppercase tracking-[0.14em] text-accent-800">

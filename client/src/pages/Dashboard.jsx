@@ -107,6 +107,7 @@ function SimpleLostFoundMine() {
                 title={post.itemName}
                 chips={chips}
                 meta={meta.filter(Boolean).join(' · ')}
+                editTo={post.status === 'ACTIVE' ? `/lost-found/${post._id}/edit` : undefined}
                 index={index}
               />
             );
@@ -208,6 +209,7 @@ function SimpleTeamsMine() {
                   title={item.hackathonName}
                   chips={chips}
                   meta={item.eventDate}
+                  editTo={item.status === 'ACTIVE' ? `/teams/${item._id}/edit` : undefined}
                   index={index}
                 />
               );

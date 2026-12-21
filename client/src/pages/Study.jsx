@@ -50,7 +50,7 @@ export default function Study() {
 
   const query = useInfiniteQuery({
     queryKey: ['posts', 'feed', 'study', type, category, q],
-    queryFn: ({ pageParam, signal }) => getFeedPage({ cursor: pageParam, signal, type, category, section: 'STUDY', q }),
+    queryFn: ({ pageParam, signal }) => getFeedPage({ cursor: pageParam, signal, type: type === 'FREE_ONLY' ? '' : type, free: type === 'FREE_ONLY', category, section: 'STUDY', q }),
     initialPageParam: null,
     getNextPageParam: (last) => last.nextCursor || undefined,
   });

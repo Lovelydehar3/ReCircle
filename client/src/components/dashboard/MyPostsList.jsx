@@ -61,6 +61,7 @@ function MyPostCard({ post, index }) {
       priceLabel={isDone ? 'Final' : 'Price'}
       priceValue={priceText}
       priceTone={priceTone}
+      editTo={post.status === 'ACTIVE' ? `/post/${post._id}/edit` : undefined}
       index={index}
     />
   );

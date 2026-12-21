@@ -1,13 +1,13 @@
-import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useState } from 'react';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { m } from 'framer-motion';
 import SectionHeading from '../components/ui/SectionHeading';
 import RoundedSelect from '../components/ui/RoundedSelect';
 import { errorClass, fieldClass, labelClass, primaryButtonClass } from '../components/auth/formStyles';
 import { useToast } from '../hooks/useToast';
 import { fadeUp } from '../lib/motion';
-import { createTeam } from '../lib/simpleFeaturesApi';
+import { createTeam, getTeamById, updateTeam } from '../lib/simpleFeaturesApi';
 
 const FORM_PANEL =
   'mt-6 space-y-5 rounded-[32px] border border-neutral-200 bg-white p-5 text-neutral-950 shadow-[0_24px_60px_rgba(0,0,0,0.35)] backdrop-blur-xl sm:p-8';
@@ -23,12 +23,37 @@ function formatSubmitError(error) {
 
 export default function CreateTeam() {
   const navigate = useNavigate();
+  const { id: editId } = useParams();
+  const isEditing = Boolean(editId);
   const toast = useToast();
   const queryClient = useQueryClient();
   const [values, setValues] = useState({ hackathonName: '', eventDate: '', skills: '', spotsNeeded: '2', genderPref: 'ANY', mode: 'ONLINE', description: '' });
   const [error, setError] = useState('');
-  const mutation = useMutation({ mutationFn: createTeam });
+  const editQuery = useQuery({
+    queryKey: ['teams', 'detail', editId],
+    queryFn: () => getTeamById(editId),
+    enabled: isEditing,
+  });
+  const mutation = useMutation({
+    mutationFn: (payload) => isEditing ? updateTeam(editId, payload) : createTeam(payload),
+  });
   const update = (event) => setValues((old) => ({ ...old, [event.target.name]: event.target.value }));
+
+  useEffect(() => {
+    if (!isEditing || !editQuery.data) return;
+    const team = editQuery.data;
+    // Populate the controlled form once the edit query resolves.
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    setValues({
+      hackathonName: team.hackathonName || '',
+      eventDate: team.eventDate || '',
+      skills: (team.skillsNeeded || []).join(', '),
+      spotsNeeded: String(team.spotsNeeded ?? 2),
+      genderPref: team.genderPref || 'ANY',
+      mode: team.mode || 'ONLINE',
+      description: team.description || '',
+    });
+  }, [editQuery.data, isEditing]);
 
   const submit = async (event) => {
     event.preventDefault();
@@ -40,9 +65,9 @@ export default function CreateTeam() {
     const skillsNeeded = Array.from(new Set(values.skills.split(',').map((skill) => skill.trim()).filter(Boolean).map((skill) => skill.toLowerCase()))).map((key) => values.skills.split(',').map((skill) => skill.trim()).find((skill) => skill.toLowerCase() === key)).filter(Boolean).slice(0, 10);
     try {
       await mutation.mutateAsync({ hackathonName: values.hackathonName.trim(), eventDate: values.eventDate, skillsNeeded, spotsNeeded, genderPref: values.genderPref, mode: values.mode, ...(values.description.trim() ? { description: values.description.trim() } : {}) });
-      queryClient.invalidateQueries({ queryKey: ['teams'] });
-      toast.success('Team post published');
-      navigate('/teams');
+      await queryClient.invalidateQueries({ queryKey: ['teams'] });
+      toast.success(isEditing ? 'Team post updated' : 'Team post published');
+      navigate(isEditing ? `/teams/${editId}` : '/teams');
     } catch (err) {
       const message = formatSubmitError(err);
       setError(message);
@@ -53,9 +78,16 @@ export default function CreateTeam() {
   const inputClass = `mt-1.5 ${fieldClass(false)}`;
   const textareaClass = `${inputClass} h-auto min-h-32 py-3 leading-relaxed`;
 
+  if (isEditing && editQuery.isPending) {
+    return <p role="status" className="mx-auto w-full max-w-2xl py-10 text-center text-sm text-neutral-600">Loading team post…</p>;
+  }
+  if (isEditing && editQuery.isError) {
+    return <p role="alert" className="mx-auto w-full max-w-2xl py-10 text-center text-sm text-red-600">{editQuery.error.message}</p>;
+  }
+
   return (
     <section className="mx-auto w-full max-w-2xl">
-      <SectionHeading as="h1" title="Create Team Post" subtitle="Find hackathon teammates" />
+      <SectionHeading as="h1" title={isEditing ? 'Edit Team Post' : 'Create Team Post'} subtitle="Find hackathon teammates" />
       <m.form {...fadeUp} onSubmit={submit} noValidate className={FORM_PANEL}>
         {error ? <p role="alert" className={`${errorClass} mt-0 rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-3`}>{error}</p> : null}
         <label className="block">
@@ -108,7 +140,7 @@ export default function CreateTeam() {
           <span className={labelClass}>Description</span>
           <textarea name="description" value={values.description} onChange={update} maxLength={500} rows={4} placeholder="What are you building and who do you need?" className={textareaClass} />
         </label>
-        <button type="submit" disabled={mutation.isPending} className={`${primaryButtonClass} w-full`}>{mutation.isPending ? 'Publishing…' : 'Publish team post'}</button>
+        <button type="submit" disabled={mutation.isPending} className={`${primaryButtonClass} w-full`}>{mutation.isPending ? 'Saving…' : (isEditing ? 'Save changes' : 'Publish team post')}</button>
       </m.form>
     </section>
   );

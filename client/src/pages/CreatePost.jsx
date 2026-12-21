@@ -1,11 +1,12 @@
 import { useEffect, useId, useState } from 'react';
-import { useNavigate, useSearchParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { CircleAlert, HandHeart, LoaderCircle, Tag } from 'lucide-react';
 import SectionHeading from '../components/ui/SectionHeading';
 import RoundedSelect from '../components/ui/RoundedSelect';
+import ImageUploadField from '../components/ui/ImageUploadField';
 import {
   authErrorClass,
   authFieldClass,
@@ -16,7 +17,7 @@ import {
 import { useToast } from '../hooks/useToast';
 import { ApiError } from '../lib/api';
 import { CATEGORIES, CONDITIONS } from '../lib/constants';
-import { createPost } from '../lib/postsApi';
+import { createPost, getPostById, updatePost } from '../lib/postsApi';
 import {
   POST_FORM_DEFAULTS,
   buildPostPayload,
@@ -85,11 +86,19 @@ function describedBy(id, error, helper) {
 export default function CreatePost() {
   const toast = useToast();
   const navigate = useNavigate();
+  const { id: editId } = useParams();
+  const isEditing = Boolean(editId);
   const [searchParams] = useSearchParams();
   const initialSection = searchParams.get('section') === 'STUDY' ? 'STUDY' : 'ELECTRONICS';
   const queryClient = useQueryClient();
   const baseId = useId();
   const [formError, setFormError] = useState('');
+  const [isImageUploading, setIsImageUploading] = useState(false);
+  const editQuery = useQuery({
+    queryKey: ['posts', 'detail', editId],
+    queryFn: () => getPostById(editId),
+    enabled: isEditing,
+  });
 
   const {
     register,
@@ -97,6 +106,7 @@ export default function CreatePost() {
     setError,
     setValue,
     clearErrors,
+    reset,
     control,
     formState: { errors, isSubmitting },
   } = useForm({
@@ -105,22 +115,62 @@ export default function CreatePost() {
     mode: 'onTouched',
   });
 
-  const mutation = useMutation({ mutationFn: createPost });
+  const mutation = useMutation({
+    mutationFn: (payload) => isEditing ? updatePost(editId, payload) : createPost(payload),
+  });
 
   const type = useWatch({ control, name: 'type' });
-  const section = initialSection;
+  const editSection = editQuery.data && ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(editQuery.data.category)
+    ? 'STUDY'
+    : 'ELECTRONICS';
+  const section = isEditing ? editSection : initialSection;
   const isStudy = section === 'STUDY';
   const studyCategories = CATEGORIES.filter((item) => ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER', 'OTHER'].includes(item.value));
   const electronicsCategories = CATEGORIES.filter((item) => !['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(item.value));
   const selectedCategory = useWatch({ control, name: 'category' }) || '';
+  const imageUrl = useWatch({ control, name: 'imageUrl' }) || '';
   const isSell = type === 'SELL';
   const descriptionLength = (useWatch({ control, name: 'description' }) || '').length;
-  const busy = isSubmitting || mutation.isPending;
+  const busy = isSubmitting || mutation.isPending || isImageUploading;
 
   useEffect(() => {
+    if (!isEditing || !editQuery.data) return;
+    const post = editQuery.data;
+    const postSection = ['ASSIGNMENT', 'BOOKS', 'PYQ', 'DRAFTER'].includes(post.category)
+      ? 'STUDY'
+      : 'ELECTRONICS';
+    reset({
+      ...POST_FORM_DEFAULTS,
+      type: post.type,
+      title: post.title,
+      category: post.category,
+      brand: post.brand || '',
+      model: post.model || '',
+      ageYears: post.ageYears === undefined ? '' : String(post.ageYears),
+      condition: post.condition || '',
+      description: post.description || '',
+      section: postSection,
+      subject: post.subject || '',
+      semester: post.semester || '',
+      paperYear: post.paperYear || '',
+      pickupPlace: post.pickupPlace || '',
+      usageAge: post.usageAge || '',
+      accessories: post.accessories || '',
+      hasBill: post.hasBill || false,
+      negotiable: post.negotiable || false,
+      imageUrl: post.imageUrl || '',
+      price: post.price === undefined ? '' : String(post.price),
+      instagram: post.contact?.instagram || '',
+      email: post.contact?.email || '',
+      phone: post.contact?.phone || '',
+    });
+  }, [editId, editQuery.data, isEditing, reset]);
+
+  useEffect(() => {
+    if (isEditing) return;
     setValue('section', initialSection, { shouldDirty: false, shouldValidate: false });
     setValue('category', '', { shouldDirty: false, shouldValidate: false });
-  }, [initialSection, setValue]);
+  }, [initialSection, isEditing, setValue]);
 
   const id = (name) => `${baseId}-${name}`;
 
@@ -128,10 +178,10 @@ export default function CreatePost() {
     setFormError('');
     clearErrors();
     try {
-      await mutation.mutateAsync(buildPostPayload({ ...values, section: initialSection }));
-      toast.success('Post published');
-      queryClient.invalidateQueries({ queryKey: ['posts'] });
-      navigate(isStudy ? '/study' : '/home');
+      await mutation.mutateAsync(buildPostPayload({ ...values, section }));
+      await queryClient.invalidateQueries({ queryKey: ['posts'] });
+      toast.success(isEditing ? 'Post updated' : 'Post published');
+      navigate(isEditing ? `/post/${editId}` : isStudy ? '/study' : '/home');
     } catch (error) {
       const message =
         error instanceof ApiError ? error.message : 'Something went wrong. Please try again.';
@@ -158,12 +208,19 @@ export default function CreatePost() {
 
   const invalid = (name) => (errors[name] ? 'true' : undefined);
 
+  if (isEditing && editQuery.isPending) {
+    return <p role="status" className="mx-auto w-full max-w-2xl py-10 text-center text-sm text-neutral-600">Loading post…</p>;
+  }
+  if (isEditing && editQuery.isError) {
+    return <p role="alert" className="mx-auto w-full max-w-2xl py-10 text-center text-sm text-red-600">{editQuery.error.message}</p>;
+  }
+
   return (
     <section aria-labelledby="create-heading" className="mx-auto w-full max-w-2xl">
       <SectionHeading
         as="h1"
         id="create-heading"
-        title={isStudy ? 'Create study post' : 'Create e-waste post'}
+        title={isEditing ? (isStudy ? 'Edit study post' : 'Edit e-waste post') : (isStudy ? 'Create study post' : 'Create e-waste post')}
         subtitle={
           isStudy
             ? 'Sell, donate or request books & study material'
@@ -407,9 +464,15 @@ export default function CreatePost() {
         <details className="rounded-2xl border border-neutral-200 bg-neutral-50 p-4 sm:p-5">
           <summary className="cursor-pointer text-sm font-bold text-neutral-700 transition-colors duration-200 hover:text-neutral-950">More details (optional)</summary>
           <div className="mt-4 space-y-5">
-            <Field id={id('imageUrl')} label="Image URL" hint="(optional)" error={errors.imageUrl?.message} helper="Photo ka link paste karo (https)">
-              <input id={id('imageUrl')} type="url" maxLength={500} autoComplete="off" placeholder="https://example.com/photo.jpg" aria-invalid={invalid('imageUrl')} aria-describedby={describedBy(id('imageUrl'), errors.imageUrl, true)} className={authFieldClass(Boolean(errors.imageUrl))} {...register('imageUrl')} />
-            </Field>
+            <ImageUploadField
+              id={id('imageUrl')}
+              value={imageUrl}
+              disabled={isSubmitting || mutation.isPending}
+              onBusyChange={setIsImageUploading}
+              onChange={(nextUrl) => setValue('imageUrl', nextUrl, { shouldDirty: true, shouldValidate: true })}
+              label="Image (optional)"
+            />
+            {errors.imageUrl ? <p role="alert" className={authErrorClass}>{errors.imageUrl.message}</p> : null}
             {section === 'STUDY' ? (
               <div className="grid gap-4 sm:grid-cols-3">
                 <Field id={id('subject')} label="Subject" hint="(optional)" error={errors.subject?.message}><input id={id('subject')} maxLength={60} className={authFieldClass(Boolean(errors.subject))} {...register('subject')} /></Field>
@@ -493,10 +556,10 @@ export default function CreatePost() {
           {busy ? (
             <>
               <LoaderCircle size={18} aria-hidden="true" className="animate-spin" />
-              Publishing…
+              {isEditing ? 'Saving…' : 'Publishing…'}
             </>
           ) : (
-            'Publish post'
+            isEditing ? 'Save changes' : 'Publish post'
           )}
         </button>
       </form>

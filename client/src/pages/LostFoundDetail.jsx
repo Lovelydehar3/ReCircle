@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { m } from 'framer-motion';
-import { AtSign, Calendar, Check, LoaderCircle, Mail, MapPin, Phone, RefreshCw, Search } from 'lucide-react';
+import { AtSign, Calendar, Check, LoaderCircle, Mail, MapPin, Pencil, Phone, RefreshCw, Search } from 'lucide-react';
 import {
   ContactSection,
   DetailImage,
@@ -21,20 +21,33 @@ const SECONDARY_BUTTON =
 const PRIMARY_BUTTON =
   'inline-flex h-11 flex-1 items-center justify-center gap-2 rounded-full bg-gradient-to-r from-accent-600 to-alt-500 text-sm font-bold text-white shadow-[0_8px_24px_rgb(var(--accent-600-rgb)/0.3)] transition-all duration-200 hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:opacity-60';
 
-function buildContactItem(contact) {
+function buildLegacyContactItem(contact) {
   const value = String(contact || '').trim();
   if (!value) return [];
-  if (value.includes('@') && value.includes('.') && !value.startsWith('@')) {
-    return [{ key: 'email', icon: Mail, href: `mailto:${value}`, text: `Email: ${value}` }];
+  const email = value.replace(/^email:\s*/i, '');
+  if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return [{ key: 'email', icon: Mail, href: `mailto:${email}`, text: `Email: ${email}` }];
   }
-  if (/^\+?[\d\s()-]{7,}$/.test(value)) {
-    return [{ key: 'phone', icon: Phone, href: `tel:${value.replace(/\s+/g, '')}`, text: `Phone: ${value}` }];
+  const phone = value.replace(/^phone:\s*/i, '');
+  if (/^\+?[\d\s()-]{7,}$/.test(phone)) {
+    return [{ key: 'phone', icon: Phone, href: `tel:${phone.replace(/\s+/g, '')}`, text: `Phone: ${phone}` }];
   }
-  if (value.startsWith('@')) {
-    const handle = value.slice(1);
-    return [{ key: 'instagram', icon: AtSign, href: `https://instagram.com/${handle}`, text: `Instagram: ${value}` }];
+  const handle = value.replace(/^instagram:\s*/i, '').replace(/^https?:\/\/(www\.)?instagram\.com\//i, '').replace(/^@/, '');
+  if (/^[A-Za-z0-9._]{1,30}$/.test(handle)) {
+    return [{ key: 'instagram', icon: AtSign, href: `https://instagram.com/${handle}`, text: `Instagram: @${handle}` }];
   }
   return [{ key: 'contact', icon: Mail, text: value }];
+}
+
+function buildContactItems(post) {
+  const items = [];
+  if (post.contactEmail) items.push({ key: 'email', icon: Mail, href: `mailto:${post.contactEmail}`, text: `Email: ${post.contactEmail}` });
+  if (post.contactInstagram) {
+    const handle = post.contactInstagram.replace(/^@/, '');
+    items.push({ key: 'instagram', icon: AtSign, href: `https://instagram.com/${handle}`, text: `Instagram: @${handle}` });
+  }
+  if (post.contactPhone) items.push({ key: 'phone', icon: Phone, href: `tel:${post.contactPhone.replace(/\s+/g, '')}`, text: `Phone: ${post.contactPhone}` });
+  return items.length ? items : buildLegacyContactItem(post.contact);
 }
 
 export default function LostFoundDetail() {
@@ -109,7 +122,7 @@ export default function LostFoundDetail() {
     );
   }
 
-  const contactItems = buildContactItem(post.contact);
+  const contactItems = buildContactItems(post);
   const hasFooter = contactItems.length > 0 || (isOwner && post.status === 'ACTIVE');
   const infoItems = [
     { label: 'Place', value: post.place, icon: MapPin },
@@ -126,6 +139,13 @@ export default function LostFoundDetail() {
 
             {isOwner && post.status === 'ACTIVE' ? (
               <div className={contactItems.length > 0 ? 'mt-5 border-t border-neutral-200 pt-5' : ''}>
+                <button
+                  type="button"
+                  onClick={() => navigate(`/lost-found/${id}/edit`)}
+                  className="mb-3 inline-flex h-11 items-center gap-2 rounded-full border border-neutral-300 bg-white px-5 text-sm font-bold text-neutral-700 hover:bg-neutral-50"
+                >
+                  <Pencil size={15} aria-hidden="true" /> Edit post
+                </button>
                 {showDone ? (
                   <m.div
                     {...fadeUp}
